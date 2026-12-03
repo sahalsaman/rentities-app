@@ -42,6 +42,7 @@ export async function POST(request) {
 
     const userData = await UserModel.create({
       ...body,
+      profileCompleted: true,
     });
 
     return NextResponse.json(

@@ -23,10 +23,12 @@ export async function GET(req) {
 
     if (type == "pay") {
       const payment = await getPaymentDetail(id)
+      if (!payment) return NextResponse.json({ message: "Booking not found" }, { status: 404 });
       return NextResponse.json(payment);
     }
     if (type == "ac") {
       const ac = await getRecieveAccountDetail(id)
+      if (!ac) return NextResponse.json({ message: "Account not found" }, { status: 404 });
       return NextResponse.json(ac);
     }
     if (type == "property") {
@@ -39,14 +41,12 @@ export async function GET(req) {
       return NextResponse.json(data);
     }
     return NextResponse.json(
-      { message: "type not found", details: err.message },
+      { message: "Type not found" },
       { status: 404 }
     );
   } catch (err) {
-    return NextResponse.json(
-      { message: "Failed to fetch", details: err.message },
-      { status: 500 }
-    );
+    console.error("Public API error:", err);
+    return NextResponse.json({ message: "Failed to fetch" }, { status: 500 });
   }
 }
 
@@ -65,13 +65,10 @@ async function getPaymentDetail(bookingCode) {
       whatsappNumber: 1,
       createdAt: 1,
     }
-  ).populate("propertyId").populate("unitId").populate("userId");
+  ).populate({ path: "propertyId", populate: { path: "businessId", populate: { path: "owner", select: "firstName lastName phone countryCode email" } } }).populate("unitId").populate("userId");
 
   if (!booking) {
-    return NextResponse.json(
-      { message: "Booking not found", details: err.message },
-      { status: 404 }
-    );
+    return null;
   }
 
   const invoices = await InvoiceModel.find(
@@ -101,10 +98,7 @@ async function getRecieveAccountDetail(id) {
   );
   console.log(`Fetching recieve account detail for id: ${acc}, ${id}`);
   if (!acc) {
-    return NextResponse.json(
-      { message: "Account not found" },
-      { status: 404 }
-    );
+    return null;
   }
 
   return acc;

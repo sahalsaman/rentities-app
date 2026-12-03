@@ -137,12 +137,25 @@ export interface IProperty {
     delete_url?: string;
   }[];
   videoUrl?: string[];
+  /** Flat fields are kept for older records and the property form. */
   address: string;
   city: string;
   state: string;
   floor?: string;
   country?: string;
   zipCode?: string;
+  location?: {
+    type?: "Point";
+    lat?: number;
+    lng?: number;
+    gmapLink?: string;
+    address?: string;
+    city?: string;
+    state?: string;
+    country?: string;
+    zipCode?: string;
+  };
+  gmapLink?: string;
   status: PropertyStatus;
   category: PropertyType;
   currency: string;

@@ -105,12 +105,12 @@ export default function OwnerDashboard() {
 
   const options = [
     { title: 'New Booking', path: 'BOOKING_FORM', icon: <PlusIcon className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
-    { title: 'Booking QR', path: 'BOOKING_QR', icon: <QrCodeIcon className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> }, { title: 'Calendar', path: '/owner/calendar', icon: <Calendar className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
-    { title: 'Dashboard', path: '/owner/analytics', icon: <ChartNoAxesCombined className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
-    { title: 'Broadcast', path: '/owner/announcement', icon: <MessageCircleMore className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
-    { title: 'Complaints', path: '/owner/announcement', icon: <Paperclip className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
-    { title: 'Reminders', path: '/owner/reminders', icon: <BellRing className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
-    { title: 'Finance', path: '/owner/finance', icon: <BadgeDollarSign className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
+    { title: 'Booking QR', path: 'BOOKING_QR', icon: <QrCodeIcon className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> }, { title: 'Calendar', path: '/business/calendar', icon: <Calendar className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
+    { title: 'Dashboard', path: '/business/analytics', icon: <ChartNoAxesCombined className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
+    { title: 'Broadcast', path: '/business/announcement', icon: <MessageCircleMore className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
+    { title: 'Complaints', path: '/business/announcement', icon: <Paperclip className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
+    { title: 'Reminders', path: '/business/reminders', icon: <BellRing className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
+    { title: 'Finance', path: '/business/finance', icon: <BadgeDollarSign className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
   ];
 
   if (loader) return <FullscreenLoader />;

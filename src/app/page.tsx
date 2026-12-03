@@ -11,7 +11,7 @@ export default async function AppEntry() {
     try {
       const { role } = jwt.verify(token, env.JWT_SECRET) as { role: UserRoles };
       if (role === UserRoles.ADMIN) redirect("/admin/dashboard");
-      if (role === UserRoles.OWNER || role === UserRoles.MANAGER) redirect("/owner/dashboard");
+      if (role === UserRoles.OWNER || role === UserRoles.MANAGER) redirect("/business/dashboard");
       if (role === UserRoles.USER) redirect("/user/dashboard");
     } catch {
       // Invalid/expired sessions fall through to login.

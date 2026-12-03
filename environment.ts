@@ -14,7 +14,13 @@ export const env: any = {
     CLOUDINARY_API_SECRET: process.env.CLOUDINARY_API_SECRET,
 
     WHATSAPP_PHONE_NUMBER_ID: process.env.WHATSAPP_PHONE_NUMBER_ID,
-    WHATSAPP_SYSTEM_USER_TOKEN: process.env.WHATSAPP_SYSTEM_USER_TOKEN,
+    // The legacy name is accepted during the Wabis-to-Meta migration. New
+    // deployments should use WHATSAPP_ACCESS_TOKEN exclusively.
+    WHATSAPP_ACCESS_TOKEN: process.env.WHATSAPP_ACCESS_TOKEN || process.env.WHATSAPP_SYSTEM_USER_TOKEN,
+    WHATSAPP_API_VERSION: process.env.WHATSAPP_API_VERSION || "v21.0",
+    WHATSAPP_TEMPLATE_LANGUAGE: process.env.WHATSAPP_TEMPLATE_LANGUAGE || "en_US",
+    WHATSAPP_OTP_TEMPLATE_NAME: process.env.WHATSAPP_OTP_TEMPLATE_NAME || "rentities_login_otp",
+    WHATSAPP_INVOICE_TEMPLATE_NAME: process.env.WHATSAPP_INVOICE_TEMPLATE_NAME || "rentities_payment_reminder",
     WHATSAPP_API_WEBHOOK_TOKEN: process.env.WHATSAPP_API_WEBHOOK_TOKEN,
 
     RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID,

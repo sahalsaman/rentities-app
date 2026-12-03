@@ -18,7 +18,7 @@ interface UnitCardProps {
 export default function UnitCard({ unit, property, onEdit, onDelete, onBook }: UnitCardProps) {
   const router = useRouter();
   return (
-    <Card className={`cursor-pointer border-2 py-2 shadow-sm transition-colors ${unit.status === "Booked" ? "border-emerald-200 bg-emerald-100" : unit.status === "Maintenance" ? "border-amber-200 bg-amber-100" : "border-slate-200 bg-slate-50"}`} onClick={() => router.push(`/owner/units/${unit._id}`)}>
+    <Card className={`cursor-pointer border-2 py-2 shadow-sm transition-colors ${unit.status === "Booked" ? "border-emerald-200 bg-emerald-100" : unit.status === "Maintenance" ? "border-amber-200 bg-amber-100" : "border-slate-200 bg-slate-50"}`} onClick={() => router.push(`/business/units/${unit._id}`)}>
 
       <CardContent className="px-2 sm:px-3">
 
@@ -44,7 +44,7 @@ export default function UnitCard({ unit, property, onEdit, onDelete, onBook }: U
 
           {unit.noOfSlots > 1 ? <p className="text-[10px] text-gray-500 sm:text-sm">{(unit?.currentBooking ?? 0)}/{unit.noOfSlots}</p> : <p></p>}
           <span className='hover:text-gray-700 transition  cursor-pointer '
-            onClick={() => router.push(`/owner/properties/${property._id}/${unit._id}`)}
+            onClick={() => router.push(`/business/properties/${property._id}/${unit._id}`)}
           >
             <ArrowRight size={18} />
           </span>

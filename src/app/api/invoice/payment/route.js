@@ -2,18 +2,30 @@ import { NextResponse } from "next/server";
 import Razorpay from "razorpay";
 import connectMongoDB from "@/../database/db";
 import InvoiceModel from "@/../models/Invoice";
+import BookingModel from "@/../models/Booking";
 import { env } from "../../../../../environment";
 
 export async function POST(req) {
   try {
     await connectMongoDB();
-    const { invoiceId } = await req.json();
+    const { invoiceId, bookingCode } = await req.json();
 
     const invoice = await InvoiceModel.findById(invoiceId)
 
     if (!invoice) {
       return NextResponse.json({ error: "Invoice not found" }, { status: 404 });
     }
+
+    // This endpoint is deliberately available to tenants from a WhatsApp link.
+    // Bind the invoice to that booking reference so an arbitrary invoice ID cannot
+    // be used to create an order for another tenant.
+    const booking = await BookingModel.findOne({
+      _id: invoice.bookingId,
+      code: bookingCode,
+      disabled: false,
+      deleted: false,
+    });
+    if (!booking) return NextResponse.json({ error: "Invalid booking reference" }, { status: 403 });
 
     const razorpay = new Razorpay({
       key_id: env.RAZORPAY_KEY_ID,

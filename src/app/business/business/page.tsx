@@ -43,26 +43,26 @@ export default function PropertiesPage() {
   const ownerOptions = [
     {
       title: "Properties",
-      path: "/owner/properties",
+      path: "/business/properties",
       icon: <Building className="w-6 h-6 md:w-8 md:h-8 min-w-6 min-h-6" />,
     },  {
       title: "Managers",
-      path: "/owner/managers",
+      path: "/business/managers",
       icon: <Users className="w-6 h-6 md:w-8 md:h-8 min-w-6 min-h-6" />,
     },
     {
       title: "Bank & UPI Details",
-      path: "/owner/bank-upi-list",
+      path: "/business/bank-upi-list",
       icon: <Landmark className="w-6 h-6 md:w-8 md:h-8 min-w-6 min-h-6" />,
     },
     {
       title: "Subscription Plan",
-      path: "/owner/subscription-plan",
+      path: "/business/subscription-plan",
       icon: <Crown className="w-6 h-6 md:w-8 md:h-8 min-w-6 min-h-6" />,
     },
     {
       title: "Subscription Invoices",
-      path: "/owner/subcription-invoices",
+      path: "/business/subcription-invoices",
       icon: <BadgeIndianRupee className="w-6 h-6 md:w-8 md:h-8 min-w-6 min-h-6" />,
     },
   ];

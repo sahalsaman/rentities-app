@@ -1,347 +1,88 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Script from "next/script";
+import toast from "react-hot-toast";
+import { Building2, CheckCircle2, ChevronLeft, Clock3, Copy, CreditCard, FileText, MapPin, ShieldCheck, WalletCards } from "lucide-react";
 import { apiFetch } from "@/lib/api";
 import { FullscreenLoader } from "@/components/Loader";
 import { Button } from "@/components/ui/button";
-import { Download } from "lucide-react";
-import { InvoiceStatus, PaymentRecieverOptions } from "@/utils/contants";
-import { app_config } from "../../../../../app-config";
-import toast from "react-hot-toast";
-import Script from "next/script";
 import { Dialog, DialogContent, DialogHeader } from "@/components/ui/dialog";
 import { DialogTitle } from "@radix-ui/react-dialog";
+import { InvoiceStatus, PaymentRecieverOptions } from "@/utils/contants";
 
 export default function UserBookingPayPage() {
-  const [booking, setBooking] = useState<any | null>(null);
-  const [orgAccount, setOrgAccount] = useState<any | null>(null);
-  const [loader, setLoader] = useState(true);
-  const router = useRouter();
   const params = useParams();
-  const bookingId = params.id;
-  const [userSelfPayPopup, setUserSelfPayPopup] = useState(false);
+  const router = useRouter();
+  const bookingCode = typeof params.id === "string" ? params.id : "";
+  const [booking, setBooking] = useState<any>(null);
+  const [account, setAccount] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [payingId, setPayingId] = useState("");
+  const [showTransfer, setShowTransfer] = useState(false);
 
-  const fetchBooking = async () => {
+  const loadBooking = async () => {
+    if (!bookingCode) return;
+    setLoading(true);
     try {
-      setLoader(true);
-      const res = await apiFetch(`/api/public?id=${bookingId}&&type=pay`);
-      if (!res.ok) throw new Error("Failed to fetch booking");
-      const data = await res.json();
-      setBooking(data);
-    } catch (err) {
-      console.error("Error fetching booking:", err);
-      toast.error("Failed to load details");
-      // router.push("/");
-    } finally {
-      setLoader(false);
-    }
-  };
-
-  const fetchOrgAccountDetail = async () => {
-    try {
-      setLoader(true);
-      const res = await apiFetch(`/api/public?id=${booking?.propertyId?.selctedSelfRecieveBankOrUpi}&&type=ac`);
-      if (!res.ok) throw new Error("Failed to fetch booking");
-      const data = await res.json();
-      setOrgAccount(data);
-      setUserSelfPayPopup(true);
-    } catch (err) {
-      console.error("Error fetching booking:", err);
-      toast.error("Failed to load details");
-      // router.push("/");
-    } finally {
-      setLoader(false);
-    }
+      const response = await apiFetch(`/api/public?id=${encodeURIComponent(bookingCode)}&type=pay`);
+      if (!response.ok) throw new Error("We could not find this booking.");
+      setBooking(await response.json());
+    } catch (error: any) {
+      toast.error(error.message || "Unable to load booking details.");
+      setBooking(null);
+    } finally { setLoading(false); }
   };
 
   useEffect(() => {
-    if (!bookingId) {
-      router.push("/");
-      setLoader(false);
-      return;
-    }
-    fetchBooking();
-  }, []);
+    if (bookingCode) window.localStorage.setItem("rentities_tenant_booking_code", bookingCode);
+    void loadBooking();
+  }, [bookingCode]);
 
-  if (loader) return <FullscreenLoader />;
+  const invoices = booking?.invoices || [];
+  const dueInvoices = useMemo(() => invoices.filter((invoice: any) => invoice.status === InvoiceStatus.PENDING || invoice.status === InvoiceStatus.OVERDUE), [invoices]);
+  const paidInvoices = useMemo(() => invoices.filter((invoice: any) => invoice.status === InvoiceStatus.PAID), [invoices]);
+  const totalDue = dueInvoices.reduce((total: number, invoice: any) => total + Number(invoice.amount || 0), 0);
 
-  if (!booking)
-    return (
-      <div className="h-screen flex justify-center items-center text-gray-500">
-        Booking not found
-      </div>
-    );
-
-  const payThroughRazerpay = async (invoiceId: string, amount: number) => {
+  async function getTransferDetails() {
+    const accountId = booking?.propertyId?.selctedSelfRecieveBankOrUpi;
+    if (!accountId) return toast.error("Payment details have not been set by this property.");
     try {
-      const res = await fetch("/api/invoice/payment", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ invoiceId }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-
-      const options = {
-        key: data.key,
-        amount: data.amount * 100,
-        currency: "INR",
-        name: booking.propertyId.name,
-        description: "Rent Payment",
-        order_id: data.orderId,
-        handler: async (response: any) => {
-          // Verify payment and mark invoice as paid
-          const verifyRes = await fetch("/api/invoice/payment/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              razorpay_order_id: response.razorpay_order_id,
-              razorpay_payment_id: response.razorpay_payment_id,
-              razorpay_signature: response.razorpay_signature,
-              invoiceId: data.invoiceId,
-            }),
-          });
-
-          const result = await verifyRes.json();
-          if (verifyRes.ok) {
-            toast.success("Payment successful!");
-            fetchBooking();
-          }
-          else toast.error(result.error || "Payment verification failed");
-        },
-        theme: { color: "#15803d" },
-      };
-
-      const rzp = new (window as any).Razorpay(options);
-      rzp.open();
-    } catch (err: any) {
-      toast.error(err.message || "Payment failed");
-    }
-  };
-
-  const handlePayOnline = async (invoiceId: string, amount: number) => {
-
-    if (booking?.propertyId?.is_paymentRecieveSelf) {
-      fetchOrgAccountDetail();
-    } else {
-      payThroughRazerpay(invoiceId, amount);
-    }
+      const response = await apiFetch(`/api/public?id=${encodeURIComponent(accountId)}&type=ac`);
+      if (!response.ok) throw new Error("Unable to load payment details.");
+      setAccount(await response.json());
+      setShowTransfer(true);
+    } catch (error: any) { toast.error(error.message || "Unable to load payment details."); }
   }
 
-  const handlePayViaCash = async () => {
-    alert("Cash payment recorded!");
-  };
-
-  // Helper to format date
-  const formatDate = (dateStr: string) => {
-    if (!dateStr) return "";
-    const date = new Date(dateStr);
-    return date.toLocaleDateString("en-IN", {
-      day: "2-digit",
-      month: "short",
-      year: "numeric",
-    });
-  };
-
-  const onClose = () => {
-    setUserSelfPayPopup(false);
+  async function payInvoice(invoice: any) {
+    setPayingId(invoice._id);
+    try {
+      if (booking?.propertyId?.is_paymentRecieveSelf) { await getTransferDetails(); return; }
+      const response = await fetch("/api/invoice/payment", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ invoiceId: invoice._id, bookingCode }) });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Unable to start payment.");
+      if (!(window as any).Razorpay) throw new Error("Secure payment is still loading. Please try again.");
+      new (window as any).Razorpay({ key: data.key, amount: data.amount * 100, currency: "INR", name: booking?.propertyId?.name || "Rentities", description: `${invoice.type} payment`, order_id: data.orderId, theme: { color: "#1d4ed8" }, handler: async (payment: any) => {
+        const verify = await fetch("/api/invoice/payment/verify", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...payment, invoiceId: data.invoiceId }) });
+        const result = await verify.json();
+        if (!verify.ok) return toast.error(result.error || "Payment verification failed.");
+        toast.success("Payment completed successfully.");
+        void loadBooking();
+      }}).open();
+    } catch (error: any) { toast.error(error.message || "Payment could not be started."); }
+    finally { setPayingId(""); }
   }
 
-  return (
-    <div className="min-h-screen flex justify-center bg-slate-100 h-full">
-      <Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="lazyOnload" />
-      <div className="w-full max-w-[500px] relateive bg-white ">
-        {/* Header */}
-        <div className="p-6 pb-10 flex justify-between items-center bg-blue-700 text-white">
-          <div className="flex items-center gap-4">
-            <div className="w-10 h-10 rounded-full bg-white text-blue-700 flex items-center justify-center text-lg font-medium">
-              {booking.userId?.firstName ? booking.userId?.firstName[0].toUpperCase() : "U"}
-            </div>
-            <div>
-              <h2 className="text-xl font-semibold">
-                {booking.userId?.firstName || "User"}
-              </h2>
-              <p className="text-xs -mt-1 opacity-80">
-                {booking.userId?.countryCode} {booking.userId?.phone}
-              </p>
-            </div>
-          </div>
-          <div className="text-right">
-            <p className="text-sm opacity-80">
-              {booking.propertyId?.name || "Property"}
-            </p>
-            <span className="inline-block bg-white/20 text-white text-sm rounded-md px-3 py-1 mt-2">
-              {booking.unitId?.name || "Unit"}
-            </span>
-          </div>
+  function copyValue(value: string) { navigator.clipboard?.writeText(value); toast.success("Copied to clipboard."); }
+  if (loading) return <FullscreenLoader />;
+  if (!booking) return <main className="grid min-h-dvh place-items-center bg-slate-50 p-5"><div className="max-w-sm text-center"><div className="mx-auto grid size-14 place-items-center rounded-2xl bg-blue-50 text-blue-700"><FileText size={25}/></div><h1 className="mt-5 text-xl font-bold">Booking not found</h1><p className="mt-2 text-sm leading-6 text-slate-500">Check the reference in your WhatsApp message, then try again.</p><button onClick={() => router.push("/user/dashboard")} className="mt-6 rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white">Open tenant portal</button></div></main>;
 
-        </div>
-
-        {/* Main content */}
-        <div className="absolute top-24 left-0  w-full flex justify-center">
-          <div className=" w-full max-w-[500px] rounded-t-3xl bg-white text-black p-6  overflow-y-auto">
-            {/* Pending payments */}
-            <div className="space-y-6">
-              <div>
-                <h3 className="font-semibold mb-3">Pending payments</h3>
-                {booking.invoices?.filter((i: any) => i.status === InvoiceStatus.PENDING).length === 0 && (
-                  <p className="text-gray-500 text-sm">No pending payments</p>
-                )}
-                {booking.invoices
-                  ?.filter((i: any) => i.status === InvoiceStatus.PENDING)
-                  .map((i: any, idx: number) => (
-                    <div
-                      key={idx}
-                      className="flex justify-between items-center border-b pb-3 mb-3"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="bg-blue-700 text-white px-3 py-2 rounded-md text-center">
-                          <div className="text-lg font-bold">
-                            {new Date(i.createdAt).getDate()}
-                          </div>
-                          <div className="text-sm">
-                            {new Date(i.createdAt).toLocaleString("en-US", {
-                              month: "short",
-                            })}
-                          </div>
-                        </div>
-                        <div>
-                          <p className="font-medium capitalize">{i.type}</p>
-                          <p className="text-xs text-gray-500">
-                            Due on: {formatDate(i.dueDate)}
-                          </p>
-                          <p className="font-semibold ">₹{i.amount}</p>
-                        </div>
-                      </div>
-                      <div className="flex flex-col gap-1">
-                        <Button
-                          className="bg-blue-700 hover:bg-blue-800 flex-1"
-                          onClick={() => handlePayOnline(i._id, i.amount)}
-                        >
-                          {booking?.propertyId?.is_paymentRecieveSelf ? '' : '💳'} Pay online
-                        </Button>
-                        <Button
-                          variant="outline"
-                          className="flex-1"
-                          onClick={handlePayViaCash}
-                        >
-                          Pay via cash
-                        </Button>
-                      </div>
-                    </div>
-                  ))}
-              </div>
-
-              {/* Old payments */}
-              <div className=" ">
-                <h3 className="font-semibold mb-3">Payment history</h3>
-                {booking.invoices
-                  ?.filter((i: any) => i.status !== InvoiceStatus.PENDING)
-                  .map((item: any, idx: number) => (
-                    <div
-                      key={idx}
-                      className="flex justify-between items-center border-t pt-3 mt-3 text-sm text-gray-700"
-                    >
-                      <div className="flex items-center gap-4">
-                        <div className="bg-gray-100 px-3 py-2 rounded-md text-center">
-                          <div className="text-base font-bold">
-                            {new Date(item.createdAt).getDate()}
-                          </div>
-                          <div className="text-xs">
-                            {new Date(item.createdAt).toLocaleString("en-US", {
-                              month: "short",
-                            })}
-                          </div>
-                        </div>
-                        <div>
-                          <p className="font-semibold capitalize">
-                            {item.type}
-                          </p>
-                          <p className="text-xs">
-                            {item.paymentGateway || "Manual"}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-semibold">₹{item.amount}</p>
-                        {/* <button className="text-blue-700 text-sm font-medium mt-1 flex items-center gap-1">
-                          <Download size={16} /> Receipt
-                        </button> */}
-                        <p className="text-xs" style={{ fontSize: ".6rem" }}>{formatDate(item.paidAt ?? item.updatedAt)}</p>
-                      </div>
-                    </div>
-                  ))}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-      <Dialog open={userSelfPayPopup} onOpenChange={onClose}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto overscroll-contain p-6">
-          <DialogHeader>
-            <DialogTitle>Payment Detail</DialogTitle>
-          </DialogHeader>
-          <div className="space-y-4">
-            <p>
-              Please transfer the due amount to the following account:
-            </p>
-            <div className="bg-gray-100 p-4 rounded-md">
-              {orgAccount?.accountHolderName && (
-                <p className="text-gray-600 text-sm">
-                  <b>Holder Name:</b> {orgAccount?.accountHolderName}
-                </p>
-              )}
-
-              {orgAccount?.value && (
-                <p className="text-gray-600 text-sm">
-                  <b>
-                    {orgAccount?.paymentRecieverOption === PaymentRecieverOptions.BANK
-                      ? "A/C No"
-                      : orgAccount?.paymentRecieverOption === PaymentRecieverOptions.UPIPHONE
-                        ? "UPI Phone"
-                        : orgAccount?.paymentRecieverOption === PaymentRecieverOptions.UPIQR
-                          ? "UPI QR"
-                          : "UPI ID"}
-                    :
-                  </b>{" "}
-                  {orgAccount?.paymentRecieverOption === PaymentRecieverOptions.UPIPHONE
-                    ? orgAccount?.upiPhoneCountryCode
-                    : ""}{" "}
-                  {orgAccount?.paymentRecieverOption != PaymentRecieverOptions.UPIQR ? orgAccount?.value : ""}
-                </p>
-              )}
-
-              {/* Generate QR Code dynamically for UPI QR */}
-              {orgAccount?.paymentRecieverOption === PaymentRecieverOptions.UPIQR && (
-                <div className="mt-2 flex flex-col items-center">
-                  <img
-                    src={orgAccount?.value}
-                    alt="Generated QR Code"
-                    className="w-40 h-40 object-contain "
-                  />
-                </div>
-              )}
-
-              {orgAccount?.ifsc && (
-                <p className="text-gray-600 text-sm">
-                  <b>IFSC:</b> {orgAccount?.ifsc}
-                </p>
-              )}
-              <p className="mt-4 text-xs">
-                After completing the transfer, please notify the property owner to confirm your payment.
-              </p>
-            </div>
-            <Button
-              className=" w-full"
-              onClick={onClose}
-            >
-              Close
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-    </div>
-  );
+  return <main className="min-h-dvh bg-slate-50 text-slate-950"><Script src="https://checkout.razorpay.com/v1/checkout.js" strategy="afterInteractive"/><div className="mx-auto w-full max-w-md pb-[max(2rem,env(safe-area-inset-bottom))]"><header className="bg-gradient-to-br from-blue-700 to-indigo-800 px-4 pb-20 pt-[max(1rem,env(safe-area-inset-top))] text-white sm:px-6"><button onClick={() => router.push("/user/dashboard")} className="flex items-center gap-1 rounded-lg py-2 text-sm font-semibold text-blue-100"><ChevronLeft size={18}/>Tenant portal</button><div className="mt-6 flex items-start justify-between gap-4"><div><p className="text-sm font-semibold text-blue-100">Welcome, {booking.userId?.firstName || "Tenant"}</p><h1 className="mt-1 text-2xl font-extrabold">Your rent overview</h1></div><div className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/15"><Building2 size={22}/></div></div><p className="mt-3 flex items-center gap-1.5 text-sm text-blue-100"><MapPin size={15}/>{booking.propertyId?.name || "Your property"} · {booking.unitId?.name || "Unit"}</p></header><div className="-mt-12 space-y-5 px-4 sm:px-6"><section className="rounded-[1.75rem] bg-white p-5 shadow-xl shadow-blue-950/10"><div className="flex items-start justify-between"><div><p className="text-sm font-semibold text-slate-500">Total amount due</p><p className="mt-1 text-3xl font-extrabold tracking-tight">₹{totalDue.toLocaleString("en-IN")}</p></div><div className="grid size-11 place-items-center rounded-2xl bg-amber-50 text-amber-600"><WalletCards size={21}/></div></div><div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-4 text-sm text-slate-500"><Clock3 size={16}/>{dueInvoices.length ? `${dueInvoices.length} payment${dueInvoices.length > 1 ? "s" : ""} awaiting payment` : "No payments awaiting"}</div></section><section><div className="mb-3 flex items-center justify-between"><h2 className="text-base font-extrabold">Current payments</h2>{dueInvoices.length > 0 && <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-700">Action needed</span>}</div><div className="space-y-3">{dueInvoices.length ? dueInvoices.map((invoice: any) => <InvoiceCard key={invoice._id} invoice={invoice} loading={payingId === invoice._id} onPay={() => payInvoice(invoice)}/>) : <Empty icon={<CheckCircle2 size={22}/>} text="You are all caught up. No payments are due right now."/>}</div></section><section className="pb-2"><div className="mb-3 flex items-center gap-2"><CheckCircle2 size={18} className="text-emerald-600"/><h2 className="text-base font-extrabold">Payment history</h2></div><div className="space-y-2">{paidInvoices.length ? paidInvoices.map((invoice: any) => <div key={invoice._id} className="flex items-center justify-between rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-100"><div><p className="font-bold capitalize">{invoice.type || "Rent"}</p><p className="mt-1 text-xs text-slate-500">Paid {formatDate(invoice.paidAt || invoice.updatedAt)}</p></div><div className="text-right"><p className="font-extrabold">₹{Number(invoice.amount).toLocaleString("en-IN")}</p><p className="mt-1 text-xs font-semibold text-emerald-600">Paid</p></div></div>) : <Empty icon={<FileText size={21}/>} text="Completed payments will appear here."/>}</div></section><p className="flex items-center justify-center gap-1.5 px-2 text-center text-xs leading-5 text-slate-400"><ShieldCheck size={14}/>Payments are processed securely by your property&apos;s payment provider.</p></div></div><Dialog open={showTransfer} onOpenChange={setShowTransfer}><DialogContent className="max-h-[90dvh] overflow-y-auto rounded-3xl p-6 sm:max-w-md"><DialogHeader><DialogTitle>Pay by bank or UPI</DialogTitle></DialogHeader><p className="text-sm leading-6 text-slate-500">Transfer the exact amount, then contact your property manager to confirm the payment.</p><div className="mt-2 space-y-3 rounded-2xl bg-slate-50 p-4 text-sm">{account?.accountHolderName && <Detail label="Account holder" value={account.accountHolderName}/>}<Detail label={account?.paymentRecieverOption === PaymentRecieverOptions.BANK ? "Account number" : "UPI ID / number"} value={account?.value} copy={account?.paymentRecieverOption !== PaymentRecieverOptions.UPIQR}/>{account?.ifsc && <Detail label="IFSC" value={account.ifsc} copy/>}{account?.paymentRecieverOption === PaymentRecieverOptions.UPIQR && <img src={account?.value} alt="UPI payment QR code" className="mx-auto mt-3 size-48 rounded-xl bg-white object-contain p-2"/>}</div><Button className="mt-4 w-full" variant="blue" onClick={() => setShowTransfer(false)}>I understand</Button></DialogContent></Dialog></main>;
 }
+
+function InvoiceCard({ invoice, loading, onPay }: { invoice: any; loading: boolean; onPay: () => void }) { const overdue = invoice.status === InvoiceStatus.OVERDUE; return <article className="rounded-3xl bg-white p-4 shadow-sm ring-1 ring-slate-100"><div className="flex justify-between gap-3"><div><p className="font-extrabold capitalize">{invoice.type || "Rent"}</p><p className={`mt-1 text-xs font-semibold ${overdue ? "text-rose-600" : "text-slate-500"}`}>{overdue ? "Overdue" : `Due ${formatDate(invoice.dueDate)}`}</p></div><p className="text-lg font-extrabold">₹{Number(invoice.amount).toLocaleString("en-IN")}</p></div><button disabled={loading} onClick={onPay} className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 text-sm font-bold text-white shadow-md shadow-blue-100 disabled:opacity-60"><CreditCard size={17}/>{loading ? "Opening secure payment…" : "Pay securely"}</button></article>; }
+function Empty({ icon, text }: { icon: React.ReactNode; text: string }) { return <div className="rounded-2xl border border-dashed border-slate-200 bg-white p-5 text-center text-sm leading-6 text-slate-500"><span className="mx-auto mb-2 grid size-10 place-items-center rounded-xl bg-slate-50 text-slate-400">{icon}</span>{text}</div>; }
+function Detail({ label, value, copy = false }: { label: string; value?: string; copy?: boolean }) { if (!value) return null; return <div><p className="text-xs font-semibold uppercase tracking-wide text-slate-400">{label}</p><div className="mt-1 flex items-center justify-between gap-2"><p className="break-all font-semibold text-slate-800">{value}</p>{copy && <button onClick={() => { navigator.clipboard?.writeText(value); toast.success("Copied to clipboard."); }} className="shrink-0 rounded-lg p-2 text-blue-700 hover:bg-blue-100" aria-label={`Copy ${label}`}><Copy size={16}/></button>}</div></div>; }
+function formatDate(value?: string) { if (!value) return "—"; return new Date(value).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" }); }

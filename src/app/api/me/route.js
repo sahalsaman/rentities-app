@@ -42,12 +42,12 @@ export async function PUT(request) {
 
     const user = getTokenValue(request);
 
-    if (!user?.id || (!user?.businessId && user?.role !== UserRoles.ADMIN)) {
+    if (!user?.id) {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
     const body = await request.json();
-    const { firstName, lastName, phone, countryCode } = body;
+    const { firstName, lastName, phone, countryCode, email, address } = body;
 
     const updatedUser = await UserModel.findByIdAndUpdate(
       user.id,
@@ -56,6 +56,9 @@ export async function PUT(request) {
         ...(lastName && { lastName }),
         ...(phone && { phone }),
         ...(countryCode && { countryCode }),
+        ...(email && { email }),
+        ...(address && { address }),
+        profileCompleted: true,
       },
       { new: true } // return updated document
     )

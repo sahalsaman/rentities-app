@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import crypto from "crypto";
 import connectMongoDB from "@/../database/db";
 import InvoiceModel from "@/../models/Invoice";
+import { InvoiceStatus, TransactionType } from "@/utils/contants";
 import { env } from "../../../../../../environment";
 
 export async function POST(req) {
@@ -21,10 +22,10 @@ export async function POST(req) {
     }
 
     await InvoiceModel.findByIdAndUpdate(invoiceId, {
-      status: "paid",
+      status: InvoiceStatus.PAID,
       paymentId: razorpay_payment_id,
       paidAt: new Date(),
-      paymentGateway: "razorpay",
+      paymentGateway: TransactionType.RAZORPAY,
     });
 
     return NextResponse.json({ success: true });

@@ -40,7 +40,7 @@ export default function BookingDetailPage() {
 
   const ftechBooking = () => {
     if (!bookingId) {
-      router.push("/owner/bookings");
+      router.push("/business/bookings");
       return;
     }
     apiFetch(`/api/booking?bookingId=${bookingId}`)
@@ -59,7 +59,7 @@ export default function BookingDetailPage() {
 
   const breadcrumbItems = [
     { label: "Home", href: "/owner" },
-    { label: "Unit", href: `/owner/units/${unitId}` },
+    { label: "Unit", href: `/business/units/${unitId}` },
     { label: booking.userId?.firstName || "Enrolment", },
   ];
 
@@ -141,7 +141,7 @@ export default function BookingDetailPage() {
         onClose={() => setShowDelete(false)}
         onConfirm={() => {
           setShowDelete(false);
-          window.location.href = `/owner/units/${unitId}`;
+          window.location.href = `/business/units/${unitId}`;
         }}
         item={booking}
         type="booking"

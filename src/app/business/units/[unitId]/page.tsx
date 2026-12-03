@@ -27,7 +27,7 @@ export default function UnitDetailPage() {
 
 
   useEffect(() => {
-    if (!unitId || !current_property?._id) router.push(`/owner/units`);
+    if (!unitId || !current_property?._id) router.push(`/business/units`);
     fetchUnit()
     fetchBookings();
   }, [current_property?._id, unitId]);
@@ -48,7 +48,7 @@ export default function UnitDetailPage() {
 
   const breadcrumbItems = [
     { label: "Home", href: "/owner" },
-    { label: "Units", href: `/owner/units/${unitId}` },
+    { label: "Units", href: `/business/units/${unitId}` },
     { label: unit.name || "Unit" },
   ];
 

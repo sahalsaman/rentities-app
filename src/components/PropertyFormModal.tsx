@@ -49,6 +49,7 @@ const [formData, setFormData] = useState<IProperty>({
   floor: '',
   country: '',
   zipCode: '',
+  gmapLink: '',
   images: [],
   services: [],
   amenities: [],
@@ -77,7 +78,16 @@ const [formData, setFormData] = useState<IProperty>({
   useEffect(() => {
     fetchBanks();
     if (initialData) {
-      setFormData(initialData);
+      const location = initialData.location || {};
+      setFormData({
+        ...initialData,
+        address: location.address || initialData.address || '',
+        city: location.city || initialData.city || '',
+        state: location.state || initialData.state || '',
+        country: location.country || initialData.country || '',
+        zipCode: location.zipCode || initialData.zipCode || '',
+        gmapLink: location.gmapLink || initialData.gmapLink || '',
+      });
       setExistingImages(initialData?.images as any ?? []);
       
     } else {
@@ -120,6 +130,7 @@ const [formData, setFormData] = useState<IProperty>({
         floor: '',
         country: '',
         zipCode: '',
+        gmapLink: '',
         images: [],
         services: [],
         amenities: [],
@@ -155,6 +166,15 @@ const [formData, setFormData] = useState<IProperty>({
 
       const payload = {
         ...formData,
+        location: {
+          type: "Point",
+          address: formData.address,
+          city: formData.city,
+          state: formData.state,
+          country: formData.country || "india",
+          zipCode: formData.zipCode,
+          gmapLink: formData.gmapLink,
+        },
         new_images: base64Images,
         existingImages
       };
@@ -373,6 +393,17 @@ const [formData, setFormData] = useState<IProperty>({
             placeholder="Address"
             required
           />      <div>
+          <Label>Google Maps link</Label>
+          <Input
+            name="gmapLink"
+            type="url"
+            value={formData.gmapLink || ''}
+            onChange={handleChange}
+            placeholder="https://maps.google.com/..."
+          />
+          <p className="mt-1 text-xs text-slate-500">Optional. Tenants can use this link to navigate directly to the property.</p>
+          </div>
+          <div>
             <Label htmlFor="property-country">Country*</Label>
             <div className="relative">
               <Input id="property-country" name="country" value={formData.country} onFocus={() => setShowCountrySuggestions(true)} onChange={(event) => { handleChange(event); setShowCountrySuggestions(true); }} placeholder="Search country" required />

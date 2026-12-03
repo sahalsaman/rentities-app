@@ -23,19 +23,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const options = [
-    { title: 'Home', path: '/owner/dashboard' },
-    { title: 'Invoices', path: '/owner/invoices' },
-    { title: 'Units', path: '/owner/units' },
-    { title: 'Tenants', path: '/owner/tenants' },
-    { title: 'Business', path: '/owner/business' },
+    { title: 'Home', path: '/business/dashboard' },
+    { title: 'Invoices', path: '/business/invoices' },
+    { title: 'Units', path: '/business/units' },
+    { title: 'Tenants', path: '/business/tenants' },
+    { title: 'Business', path: '/business/business' },
   ]
 
   const mobileMenu = [
-    { title: 'Home', path: '/owner/dashboard', icon: <Home size={21} /> },
-    { title: 'Invoices', path: '/owner/invoices', icon: <ReceiptText size={21} /> },
-    { title: 'Units', path: '/owner/units', icon: <Lamp size={21} /> },
-    { title: 'Tenants', path: '/owner/tenants', icon: <Users size={21} /> },
-    { title: 'Business', path: '/owner/business', icon: <BriefcaseBusiness size={21} /> },
+    { title: 'Home', path: '/business/dashboard', icon: <Home size={21} /> },
+    { title: 'Invoices', path: '/business/invoices', icon: <ReceiptText size={21} /> },
+    { title: 'Units', path: '/business/units', icon: <Lamp size={21} /> },
+    { title: 'Tenants', path: '/business/tenants', icon: <Users size={21} /> },
+    { title: 'Business', path: '/business/business', icon: <BriefcaseBusiness size={21} /> },
   ];
 
   const fetchUser = async () => {
@@ -109,7 +109,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           {/* Desktop Nav */}
           <div className="mr-5 block lg:hidden">
             <div className="flex items-center gap-2" 
-                onClick={() => router.push('/owner/dashboard')} >
+                onClick={() => router.push('/business/dashboard')} >
               <Image src={app_config.APP_LOGO} alt="Logo" height={32} className='cursor-pointer md:hidden block'/>
               <Image src={app_config.LOGO_WITH_NAME} alt="Logo" height={32} className='cursor-pointer md:block hidden'/>
             </div>
@@ -117,7 +117,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
           <div className="hidden lg:flex items-center gap-4">
             <div className="flex items-center gap-4" 
-                onClick={() => router.push('/owner/dashboard')}>
+                onClick={() => router.push('/business/dashboard')}>
               <Image src={app_config.APP_LOGO} alt="Logo" height={30} className='cursor-pointer md:hidden block'/>
               <Image src={app_config.LOGO_WITH_NAME} alt="Logo" height={30} className='cursor-pointer md:block hidden'/></div>
             {options.map((card, idx) => (
@@ -147,17 +147,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
                   </div>
                 </div> :
                   business?.subscription ?
-                    <Button className=" w-full text-white bg-blue-700 font-semibold text-md rounded-xl px-8 py-6 hover:bg-blue-100 transition" onClick={() => router.push('/owner/properties')}>
+                    <Button className=" w-full text-white bg-blue-700 font-semibold text-md rounded-xl px-8 py-6 hover:bg-blue-100 transition" onClick={() => router.push('/business/properties')}>
                       + Add Property
                     </Button> :
-                    <Button className=" w-full text-white bg-blue-700 font-semibold text-md rounded-xl px-8 py-6 hover:bg-blue-100 transition" onClick={() => router.push('/owner/subscription-plan')}>
+                    <Button className=" w-full text-white bg-blue-700 font-semibold text-md rounded-xl px-8 py-6 hover:bg-blue-100 transition" onClick={() => router.push('/business/subscription-plan')}>
                       Start Free Trial
                     </Button>
                 }
               </div> : ""}
-            <button onClick={() => router.push('/owner/notifications')} aria-label="Notifications" className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"><Bell size={20} /></button><div className="relative" ref={dropdownRef}>
+            <button onClick={() => router.push('/business/notifications')} aria-label="Notifications" className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"><Bell size={20} /></button><div className="relative" ref={dropdownRef}>
               <button
-                onClick={() => router.push('/owner/profile')}
+                onClick={() => router.push('/business/profile')}
                 className="flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-xl bg-blue-900 text-white cursor-pointer transition hover:bg-blue-700"
               >
                 <User size={20} />
@@ -177,10 +177,10 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
             :
             business?.subscription ?
-              <Button className=" w-full bg-blue-700 text-white font-semibold text-md rounded-xl px-8 py-6 hover:bg-blue-100 transition" onClick={() => router.push('/owner/properties')}>
+              <Button className=" w-full bg-blue-700 text-white font-semibold text-md rounded-xl px-8 py-6 hover:bg-blue-100 transition" onClick={() => router.push('/business/properties')}>
                 + Add Property
               </Button> :
-              <Button className=" w-full bg-blue-700 text-white font-semibold text-md rounded-xl px-8 py-6 hover:bg-blue-100 transition" onClick={() => router.push('/owner/subscription-plan')}>
+              <Button className=" w-full bg-blue-700 text-white font-semibold text-md rounded-xl px-8 py-6 hover:bg-blue-100 transition" onClick={() => router.push('/business/subscription-plan')}>
                 Start Free Trial
               </Button>
           }

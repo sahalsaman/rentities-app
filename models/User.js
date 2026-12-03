@@ -16,6 +16,7 @@ const UserSchema = new Schema(
     otp: { type: String },
     otpExpireTime: { type: Date },
     otpVerified: { type: Boolean, required: true, default: false },
+    profileCompleted: { type: Boolean, required: true, default: false },
     role: {
       type: String,
       enum: UserRoles,

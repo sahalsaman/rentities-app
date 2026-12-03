@@ -16,15 +16,18 @@ interface Props {
 export default function PropertyCard({ property, currentProperty,onEdit, onDelete }: Props) {
 
   const router = useRouter();
+  const firstImage: any = property.images?.[0];
+  const imageUrl = typeof firstImage === "string" ? firstImage : firstImage?.url || firstImage?.secure_url;
+  const location = property.location || property;
 
   return (
     <div className="bg-white rounded-xl shadow p-4 border hover:shadow-md transition relative"
     >
       <div className='flex gap-2'>
-        {property.images && property.images[0] && (
+        {imageUrl && (
           <div className="w-24 h-24 overflow-hidden rounded-md">
             <img
-              src={property.images[0]?.url}
+              src={imageUrl}
               alt={property.name}
               className="w-full h-full object-cover"
             />
@@ -51,20 +54,20 @@ export default function PropertyCard({ property, currentProperty,onEdit, onDelet
 
           </div>
           <div>
-            <p className="text-sm text-gray-500">{property.address}, {property.city}</p>
+            <p className="text-sm text-gray-500">{location.address}, {location.city}</p>
           </div>
           <Badge className='mt-2' variant="default">{property.category}</Badge>
           {/* <div className='flex justify-end  '>
           
             <button className='hover:text-gray-700 transition flex items-center gap-1 cursor-pointer '
-              onClick={() => router.push(`/owner/properties/${property._id}`)}
+              onClick={() => router.push(`/business/properties/${property._id}`)}
             >  <span className="text-sm">View Details</span>
               <ArrowRight size={18} />
             </button>
           </div> */}
         </div>
       </div>
- {currentProperty._id===property._id?     <div className='bg-blue-700 text-white w-fit absolute bottom-0 right-0 rounded-br-xl rounded-tl-xl px-4 py-1 text-sm font-bold'>Selected</div>:""}
+ {currentProperty?._id===property._id?     <div className='bg-blue-700 text-white w-fit absolute bottom-0 right-0 rounded-br-xl rounded-tl-xl px-4 py-1 text-sm font-bold'>Selected</div>:""}
     </div>
   );
 }

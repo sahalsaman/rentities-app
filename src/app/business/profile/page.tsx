@@ -57,7 +57,7 @@ export default function PropertiesPage() {
             </div>
           </div>
 
-          <Button size="icon" variant="outline" onClick={() => router.push('/owner/profile/edit')} >
+          <Button size="icon" variant="outline" onClick={() => router.push('/business/profile/edit')} >
             <Edit className="w-4 h-4" />
           </Button>
         </div>

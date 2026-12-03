@@ -1,12 +1,13 @@
 "use client";
 
-import api, { login } from "@/lib/api";
+import { login } from "@/lib/api";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { UserRoles } from "@/utils/contants";
 import { Button } from "@/components/ui/button";
 import { AuthFrame } from "@/components/auth/AuthFrame";
+import { signIn } from "next-auth/react";
 
 export default function VerifyOTPPage() {
   const [phone, setPhone] = useState("");
@@ -53,10 +54,19 @@ export default function VerifyOTPPage() {
     }
     setButtonLoader(true);
     try {
-      const res = await api.post("/auth/verify-otp", { phone, countryCode, otp });
-      const role = res.data.role;
+      const result = await signIn("whatsapp-otp", {
+        phone,
+        countryCode,
+        otp,
+        redirect: false,
+      });
+      if (!result?.ok) throw new Error("Invalid or expired verification code.");
 
-      if (role === UserRoles.OWNER || role === UserRoles.MANAGER) location.href = "/owner/dashboard";
+      const sessionResponse = await fetch("/api/auth/session");
+      const session = await sessionResponse.json();
+      const role = session.role;
+
+      if (role === UserRoles.OWNER || role === UserRoles.MANAGER) location.href = "/business/dashboard";
       else location.href = "/user/dashboard";
 
       toast.success("Logged in successfully!");

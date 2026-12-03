@@ -3,6 +3,7 @@ import "@/../models";
 import connectMongoDB from "@/../database/db";
 import { NextResponse } from "next/server";
 import { sendOTPText } from "@/utils/sendToWhatsApp";
+import { UserRoles } from "@/utils/contants";
 
 export async function POST(req) {
   try {
@@ -17,10 +18,9 @@ export async function POST(req) {
 
     await connectMongoDB();
 
-    const user = await UserModel.findOne({ phone, countryCode });
-    if (!user) {
-      return NextResponse.json({ message: "User not found" }, { status: 404 });
-    }
+    let user = await UserModel.findOne({ phone, countryCode });
+    // New WhatsApp numbers start as tenants and complete their profile after OTP verification.
+    if (!user) user = await UserModel.create({ phone, countryCode, firstName: "New user", role: UserRoles.USER, profileCompleted: false });
 
     if (user.disabled) {
       return NextResponse.json({ message: "User account disabled, please contact rentities team " }, { status: 403 });
@@ -31,7 +31,10 @@ export async function POST(req) {
     }
 
 
-    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    // Local-only test accounts: avoid calling Meta while validating role routing.
+    // Production always sends an approved WhatsApp template.
+    const isLocalTestAccount = process.env.NODE_ENV !== "production" && ["8547929822", "9947929822"].includes(phone);
+    const otp = isLocalTestAccount ? "109876" : Math.floor(100000 + Math.random() * 900000).toString();
     const otpExpireTime = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes from now
 
     await UserModel.findByIdAndUpdate(user._id, {
@@ -42,8 +45,10 @@ export async function POST(req) {
       },
     });
 
-    console.log(`🔄 OTP updated for ${phone}: ${otp}`);
-    const result = await sendOTPText(countryCode, phone, otp, `${user?.firstName} ${user?.lastName}`)
+    if (!isLocalTestAccount) {
+      const result = await sendOTPText(countryCode, phone, otp, `${user?.firstName} ${user?.lastName}`);
+      if (!result?.success) return NextResponse.json({ message: result?.error || "Unable to send OTP" }, { status: 502 });
+    }
 
     return NextResponse.json({
       message: "OTP sent successfully", data: {

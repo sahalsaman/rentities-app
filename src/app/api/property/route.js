@@ -95,6 +95,10 @@ export async function POST(request) {
       body.images = uploadedImages;
     }
 
+    // These keys are transport-only and must never be persisted.
+    delete body.new_images;
+    delete body.existingImages;
+
 
 
     const property = await PropertyModel.create({
@@ -147,9 +151,12 @@ export async function PUT(request) {
       body.images = uploadedImages;
     }
 
-    if (body?.existingImages?.length) {
+    if (Array.isArray(body?.existingImages)) {
+      const existingUrls = body.existingImages.map((image) =>
+        typeof image === "string" ? image : image?.url
+      ).filter(Boolean);
       const deletedImages = existinProperty.images.filter(
-        (img) => !body.existingImages.includes(img.url)
+        (img) => !existingUrls.includes(img.url)
       );
 
       if (deletedImages.length) {
@@ -161,9 +168,11 @@ export async function PUT(request) {
       // Keep only existing + new uploaded images
       body.images = [
         ...(body.images || []),
-        ...(body.existingImages || [])
+        ...body.existingImages
       ];
     }
+    delete body.new_images;
+    delete body.existingImages;
 
     const updated = await PropertyModel.findOneAndUpdate(
       { _id: id, businessId: user.businessId }, // ensure ownership

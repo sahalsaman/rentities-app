@@ -64,7 +64,7 @@ export default function SubscriptionPlan() {
       await res.json(); 
 
       toast.success("You have successfully activated the Free Trial plan.");
-      window.location.href = "/owner/dashboard"
+      window.location.href = "/business/dashboard"
 
     } catch (error) {
       console.error(error);
