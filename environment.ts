@@ -22,6 +22,8 @@ export const env: any = {
     WHATSAPP_OTP_TEMPLATE_NAME: process.env.WHATSAPP_OTP_TEMPLATE_NAME || "rentities_login_otp",
     WHATSAPP_INVOICE_TEMPLATE_NAME: process.env.WHATSAPP_INVOICE_TEMPLATE_NAME || "rentities_payment_reminder",
     WHATSAPP_API_WEBHOOK_TOKEN: process.env.WHATSAPP_API_WEBHOOK_TOKEN,
+    WHATSAPP_APP_SECRET: process.env.WHATSAPP_APP_SECRET,
+    CRON_SECRET: process.env.CRON_SECRET,
 
     RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID,
     RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET,
