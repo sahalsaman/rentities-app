@@ -104,7 +104,7 @@ export const subscription_plans = [
     ],
     buttonText: "Start Free Trial",
     buttonLink: "/subscription",
-    buttonStyle: "bg-gray-200 text-gray-800 hover:bg-gray-300",
+    buttonStyle: "bg-muted text-foreground hover:bg-gray-300",
     borderColor: "border-transparent",
   },
   {
@@ -127,7 +127,7 @@ export const subscription_plans = [
     ],
     buttonText: "Choose Basic",
     buttonLink: "/subscription?plan=basic",
-    buttonStyle: "bg-gray-200 text-gray-800 hover:bg-gray-300",
+    buttonStyle: "bg-muted text-foreground hover:bg-gray-300",
     borderColor: "border-transparent",
     highlight: false,
   },
@@ -154,8 +154,8 @@ export const subscription_plans = [
     ],
     buttonText: "Choose Pro",
     buttonLink: "/subscription?plan=pro",
-    buttonStyle: "bg-blue-700 text-white hover:bg-blue-600",
-    borderColor: "border-blue-700",
+    buttonStyle: "bg-primary text-white hover:bg-primary",
+    borderColor: "border-primary",
     highlight: true,
   },
 ];

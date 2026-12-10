@@ -248,6 +248,20 @@ PUBLIC_GOOGLE_MAPS_API_KEY=
 4. Add `metadataBase` in root metadata before production to remove build warnings.
 5. `src/app/api/public/route.js` includes some legacy flat property projections. Include `location` in projections whenever updating public property results.
 
+## Design system (redesign branch)
+
+- Colours, type, radius and shadows live only in `styles/tokens.css`. Use token classes
+  (`bg-primary`, `text-muted-foreground`, `bg-success-soft`, `border-border`), never raw
+  palette classes or hex values. The website (`../rentities web/src/styles/`) keeps a copy.
+- Admin is black and white: `app/admin/layout.tsx` sets `data-theme="admin"`, which remaps tokens.
+- Statuses: `<StatusBadge status=... />` with colours from `lib/status.ts`
+  (paid/available/active green, pending/due amber, overdue/expired red).
+- Shared pieces: `components/ui/` (Button, Input, Select, Card, Badge, Dialog = bottom sheet on
+  phones, Skeleton, EmptyState, StatCard), `components/layout/` (PageContainer, PageHeader,
+  MobileTabBar/DesktopNav), `components/tenant/`, `lib/format.ts` (formatMoney, formatDate).
+- `styles/legacy.css` is a temporary bridge for un-migrated pages; delete blocks as pages move.
+- Note: the code lives at the repo root (`app/`, `components/`, `lib/`), not under `src/`.
+
 ## Engineering conventions
 
 - Use `apiFetch()` for browser requests requiring the auth cookie.
