@@ -139,17 +139,17 @@ export default function OwnerDashboard() {
       <h1 className="mb-5 hidden text-[28px] font-bold tracking-tight lg:block">Dashboard</h1>
 
       {/* This month's collection: the one number an owner opens the app for. */}
-      <section className="rounded-2xl bg-ink p-5 text-ink-foreground shadow-raised">
-        <p className="text-sm text-white/70">Collected this month</p>
+      <section className="rounded-2xl bg-primary p-5 text-primary-foreground shadow-raised">
+        <p className="text-sm text-white/80">Collected this month</p>
         <div className="mt-1 flex items-end justify-between gap-3">
           <p className="text-3xl font-bold tracking-tight">{formatMoney(received, currency)}</p>
-          <p className="pb-1 text-sm text-white/70">of {formatMoney(target, currency)}</p>
+          <p className="pb-1 text-sm text-white/80">of {formatMoney(target, currency)}</p>
         </div>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-card/15" role="progressbar" aria-valuenow={collected} aria-valuemin={0} aria-valuemax={100}>
-          <div className="h-full rounded-full bg-success" style={{ width: `${collected}%` }} />
+          <div className="h-full rounded-full bg-white" style={{ width: `${collected}%` }} />
         </div>
         <div className="mt-3 flex items-center justify-between text-sm">
-          <span className="text-white/70">{collected}% collected</span>
+          <span className="text-white/80">{collected}% collected</span>
           <button onClick={() => router.push('/business/invoices')} className="font-semibold text-white underline-offset-4 hover:underline">
             View invoices
           </button>
