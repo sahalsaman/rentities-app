@@ -2,29 +2,137 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
-import { BarChart3, Building2, ChevronDown, CreditCard, LayoutDashboard, LogOut, Menu, MessageSquareText, ShieldCheck, Tags, UserRound, Users, X } from 'lucide-react';
+import Link from 'next/link';
 import Image from 'next/image';
+import { BarChart3, Building2, ChevronDown, CreditCard, LayoutDashboard, LogOut, Menu, MessageSquareText, Tags, UserRound, Users, X } from 'lucide-react';
 import { app_config } from "@/app/app-config";
 import { UserRoles } from '@/utils/contants';
+import { isActivePath, type NavItem } from '@/components/layout/mobile-tab-bar';
+import { initials } from '@/lib/format';
+import { cn } from '@/lib/utils';
 
-const navigation = [
-  { title: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard }, { title: 'Businesss', path: '/admin/businesss', icon: Building2 },
-  { title: 'Properties', path: '/admin/properties', icon: BarChart3 }, { title: 'Users', path: '/admin/users', icon: Users },
-  { title: 'Payments', path: '/admin/payments', icon: CreditCard }, { title: 'Enquiries', path: '/admin/enquiries', icon: MessageSquareText }, { title: 'Leads', path: '/admin/leads', icon: Tags },
+const navigation: NavItem[] = [
+  { title: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard },
+  { title: 'Businesses', path: '/admin/business', icon: Building2 },
+  { title: 'Properties', path: '/admin/properties', icon: BarChart3 },
+  { title: 'Users', path: '/admin/users', icon: Users },
+  { title: 'Payments', path: '/admin/payments', icon: CreditCard },
+  { title: 'Enquiries', path: '/admin/enquiries', icon: MessageSquareText },
+  { title: 'Leads', path: '/admin/leads', icon: Tags },
 ];
 
+/** SaaS admin console. data-theme="admin" switches every token to black and white. */
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
-  const router = useRouter(); const pathname = usePathname();
-  const [user, setUser] = useState<any>(null); const [mobileOpen, setMobileOpen] = useState(false); const [profileOpen, setProfileOpen] = useState(false);
-  useEffect(() => { const fetchUser = async () => { try { const response = await fetch('/api/me', { credentials: 'include' }); if (response.status === 401 || response.status === 403) return router.replace('/auth/admin-login'); if (!response.ok) return; const data = await response.json(); if (data.role !== UserRoles.ADMIN) return router.replace('/'); setUser(data); } catch (error) { console.error('Unable to restore admin session:', error); } }; fetchUser(); }, [router]);
-  const logout = async () => { await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' }); router.replace('/auth/admin-login'); router.refresh(); };
-  const navigate = (path: string) => { setMobileOpen(false); router.push(path); };
-  const sidebar = (mobile = false) => <aside className={`${mobile ? 'w-72' : 'hidden lg:flex w-72'} shrink-0 flex-col bg-slate-950 text-slate-200`}>
-    <button onClick={() => navigate('/admin/dashboard')} className="flex items-center gap-3 px-7 py-7 text-left"><Image src={app_config.LOGO_WITH_NAME} alt="Rentities"  height={34} /></button>
-    <div className="mx-5 rounded-xl border border-sky-400/20 bg-sky-400/10 px-4 py-3"><div className="flex items-center gap-2 text-sky-300"><ShieldCheck size={17} /><span className="text-xs font-semibold tracking-wide">SAAS ADMIN</span></div><p className="mt-1 text-xs text-slate-400">Platform control center</p></div>
-    <nav className="mt-7 flex-1 space-y-1 px-4"><p className="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Workspace</p>{navigation.map(({ title, path, icon: Icon }) => { const active = pathname === path; return <button key={path} onClick={() => navigate(path)} className={`flex w-full items-center gap-3 rounded-xl px-3 py-3 text-sm font-medium transition ${active ? 'bg-sky-500 text-white shadow-lg shadow-sky-900/40' : 'hover:bg-slate-800 hover:text-white'}`}><Icon size={19} /><span>{title}</span></button>; })}</nav>
-    <div className="border-t border-slate-800 p-4"><button onClick={() => navigate('/admin/profile')} className="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-slate-800"><span className="flex h-9 w-9 items-center justify-center rounded-full bg-sky-500 font-bold text-white">{user?.firstName?.[0]?.toUpperCase() || 'A'}</span><span className="min-w-0 flex-1"><span className="block truncate text-sm font-medium text-white">{user?.firstName || 'Administrator'}</span><span className="block truncate text-xs text-slate-400">{user?.email || 'SaaS Admin'}</span></span></button></div>
-  </aside>;
-  const pageTitle = navigation.find((item) => item.path === pathname)?.title || 'Admin';
-  return <div className="min-h-screen bg-slate-50 lg:flex">{sidebar()}{mobileOpen && <div className="fixed inset-0 z-50 flex lg:hidden"><button aria-label="Close navigation" className="flex-1 bg-slate-950/60" onClick={() => setMobileOpen(false)} />{sidebar(true)}<button aria-label="Close navigation" className="absolute right-4 top-4 rounded-lg p-2 text-white" onClick={() => setMobileOpen(false)}><X /></button></div>}<div className="min-w-0 flex-1"><header className="sticky top-0 z-30 flex h-18 items-center justify-between border-b border-slate-200 bg-white/95 px-5 backdrop-blur lg:px-8"><div className="flex items-center gap-3"><button className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" onClick={() => setMobileOpen(true)}><Menu /></button><div><p className="text-xs font-medium text-slate-500">SaaS Administration</p><h1 className="text-lg font-bold text-slate-900">{pageTitle}</h1></div></div><div className="relative"><button onClick={() => setProfileOpen((open) => !open)} className="flex items-center gap-2 rounded-xl border border-slate-200 px-2 py-1.5 hover:bg-slate-50"><span className="hidden text-right sm:block"><span className="block text-sm font-semibold text-slate-800">{user?.firstName || 'Administrator'}</span><span className="block text-xs text-slate-500">Platform Admin</span></span><span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white"><UserRound size={17} /></span><ChevronDown size={16} className="text-slate-500" /></button>{profileOpen && <div className="absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl"><button onClick={() => navigate('/admin/profile')} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-slate-700 hover:bg-slate-50"><UserRound size={16} /> Profile</button><button onClick={logout} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm text-red-600 hover:bg-red-50"><LogOut size={16} /> Sign out</button></div>}</div></header><main className="p-5 lg:p-8">{children}</main></div></div>;
+  const router = useRouter();
+  const pathname = usePathname();
+  const [user, setUser] = useState<any>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+
+  useEffect(() => {
+    const fetchUser = async () => {
+      try {
+        const response = await fetch('/api/me', { credentials: 'include' });
+        if (response.status === 401 || response.status === 403) return router.replace('/auth/admin-login');
+        if (!response.ok) return;
+        const data = await response.json();
+        if (data.role !== UserRoles.ADMIN) return router.replace('/');
+        setUser(data);
+      } catch (error) {
+        console.error('Unable to restore admin session:', error);
+      }
+    };
+    fetchUser();
+  }, [router]);
+
+  // Close the drawer and menus whenever the route changes.
+  useEffect(() => { setMobileOpen(false); setProfileOpen(false); }, [pathname]);
+
+  const logout = async () => {
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'include' });
+    router.replace('/auth/admin-login');
+    router.refresh();
+  };
+
+  const name = user?.firstName || 'Administrator';
+  const pageTitle = navigation.find((item) => isActivePath(pathname, item.path))?.title || 'Admin';
+
+  const sidebar = (
+    <div className="flex h-full flex-col bg-ink text-white">
+      <Link href="/admin/dashboard" className="flex items-center gap-3 px-6 py-6">
+        <Image src={app_config.LOGO_WITH_NAME} alt="Rentities" height={30} className="brightness-0 invert" />
+      </Link>
+      <p className="px-6 pb-2 text-xs font-medium text-white/50">Admin console</p>
+      <nav className="flex-1 space-y-0.5 px-3" aria-label="Admin">
+        {navigation.map(({ title, path, icon: Icon }) => {
+          const active = isActivePath(pathname, path);
+          return (
+            <Link
+              key={path}
+              href={path}
+              aria-current={active ? 'page' : undefined}
+              className={cn(
+                'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
+                active ? 'bg-card text-ink' : 'text-white/70 hover:bg-card/10 hover:text-white'
+              )}
+            >
+              <Icon size={18} />
+              {title}
+            </Link>
+          );
+        })}
+      </nav>
+      <Link href="/admin/profile" className="m-3 flex items-center gap-3 rounded-lg border border-white/10 p-2.5 hover:bg-card/10">
+        <span className="grid size-9 shrink-0 place-items-center rounded-full bg-card text-sm font-bold text-ink">{initials(name, 'A')}</span>
+        <span className="min-w-0">
+          <span className="block truncate text-sm font-medium">{name}</span>
+          <span className="block truncate text-xs text-white/50">{user?.email || 'Platform admin'}</span>
+        </span>
+      </Link>
+    </div>
+  );
+
+  return (
+    <div data-theme="admin" className="min-h-dvh bg-canvas text-foreground lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 lg:block">{sidebar}</aside>
+
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <aside className="w-72 max-w-[85vw]">{sidebar}</aside>
+          <button aria-label="Close navigation" className="flex-1 bg-ink/50" onClick={() => setMobileOpen(false)}>
+            <X className="ml-auto mr-4 text-white" />
+          </button>
+        </div>
+      )}
+
+      <div className="min-w-0 flex-1">
+        <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-card/95 px-4 backdrop-blur lg:px-8">
+          <div className="flex items-center gap-2">
+            <button aria-label="Open navigation" className="grid size-10 place-items-center rounded-lg hover:bg-muted lg:hidden" onClick={() => setMobileOpen(true)}>
+              <Menu size={20} />
+            </button>
+            <h1 className="text-lg font-bold">{pageTitle}</h1>
+          </div>
+          <div className="relative">
+            <button
+              onClick={() => setProfileOpen((open) => !open)}
+              aria-expanded={profileOpen}
+              className="flex items-center gap-2 rounded-lg border border-border py-1.5 pl-1.5 pr-2 hover:bg-muted"
+            >
+              <span className="grid size-8 place-items-center rounded-md bg-ink text-xs font-bold text-white">{initials(name, 'A')}</span>
+              <span className="hidden text-sm font-semibold sm:block">{name}</span>
+              <ChevronDown size={16} className="text-muted-foreground" />
+            </button>
+            {profileOpen && (
+              <div className="absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-raised">
+                <Link href="/admin/profile" className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-muted"><UserRound size={16} /> Profile</Link>
+                <button onClick={logout} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm hover:bg-muted"><LogOut size={16} /> Sign out</button>
+              </div>
+            )}
+          </div>
+        </header>
+        <main className="p-4 lg:p-8">{children}</main>
+      </div>
+    </div>
+  );
 }

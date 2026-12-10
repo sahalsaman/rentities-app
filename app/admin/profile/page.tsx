@@ -44,11 +44,11 @@ export default function PropertiesPage() {
 
   return (
     <div>
-      <div className="flex flex-col justify-between items-start md:items-center gap-3 bg-slate-100 md:p-14 md:px-32 p-8 shadow-sm">
+      <div className="flex flex-col justify-between items-start md:items-center gap-3 bg-muted md:p-14 md:px-32 p-8 shadow-sm">
         {/* <Breadcrumbs items={breadcrumbItems} /> */}
         <div className="w-full flex justify-between ">
           <div className="w-full flex flex-col md:flex-row md:gap-4 gap-2">
-            <div className="w-18 h-18 bg-slate-300 rounded-full flex items-center justify-center text-gray-500 text-2xl font-bold">
+            <div className="w-18 h-18 bg-muted rounded-full flex items-center justify-center text-muted-foreground text-2xl font-bold">
               {user?.firstName?.slice(0, 2).toUpperCase()}
             </div>
             <div >
@@ -81,7 +81,7 @@ export default function PropertiesPage() {
           Help & Support
         </a>
         <a onClick={() => { logout(); }}
-          className="p-4 border-b-1 border-b-gray-200 text-red-600 cursor-pointer">
+          className="p-4 border-b-1 border-b-gray-200 text-danger cursor-pointer">
           Logout
         </a>
       </div>

@@ -40,7 +40,7 @@ export default function BusinesssPage() {
   return (
     <div className="admin-page mb-10">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="text-sm font-medium text-blue-700">Platform directory</p><h1 className="text-2xl font-bold text-slate-900">Businesss</h1><p className="mt-1 text-sm text-slate-500">Review every workspace on your platform.</p></div><span className="rounded-full bg-sky-50 px-3 py-1 text-sm font-semibold text-blue-700">{businesss.length} total</span>
+        <div><p className="text-sm font-medium text-primary">Platform directory</p><h1 className="text-2xl font-bold text-foreground">Businesss</h1><p className="mt-1 text-sm text-muted-foreground">Review every workspace on your platform.</p></div><span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-semibold text-primary">{businesss.length} total</span>
         <input
           type="text"
           placeholder="Search business..."
@@ -58,8 +58,8 @@ export default function BusinesssPage() {
         <p className="admin-empty">No businesss found.</p>
       ) : (
         <div className="admin-table-shell">
-          <table className="min-w-full border border-gray-200 rounded-lg">
-            <thead className="bg-gray-100">
+          <table className="min-w-full border border-border rounded-lg">
+            <thead className="bg-muted">
               <tr>
                 <th className="px-4 py-3 text-left">Name</th>
                 <th className="px-4 py-3 text-left">Owner</th>
@@ -72,7 +72,7 @@ export default function BusinesssPage() {
 
             <tbody>
               {paginatedOrgs.map((org) => (
-                <tr key={org._id} className="border-b hover:bg-gray-50 transition">
+                <tr key={org._id} className="border-b hover:bg-canvas transition">
                   <td className="px-4 py-3">
                     <p>{org.name}</p>
                     <p className="text-xs">{org.address || "—"}</p>
@@ -87,7 +87,7 @@ export default function BusinesssPage() {
                   <td className="px-4 py-3">
                     <p> {org.subscription?.plan || "—"} -
                       {" " + org.subscription?.unitPrice || "—"}</p>
-                    <div>  <span className={`px-2 py-1 rounded-md text-xs font-medium ${statusColorMap[org.subscription?.status ?? ""] || "bg-gray-100 text-gray-800"
+                    <div>  <span className={`px-2 py-1 rounded-md text-xs font-medium ${statusColorMap[org.subscription?.status ?? ""] || "bg-muted text-foreground"
                       }`}>
                       {org.subscription?.status}
                     </span>
@@ -97,11 +97,11 @@ export default function BusinesssPage() {
 
                   <td className="px-4 py-3">
                     {org.deleted ? (
-                      <span className="text-red-500 font-medium">Deleted</span>
+                      <span className="text-danger font-medium">Deleted</span>
                     ) : org.disabled ? (
-                      <span className="text-yellow-600 font-medium">Disabled</span>
+                      <span className="text-warning font-medium">Disabled</span>
                     ) : (
-                      <span className="text-blue-600 font-medium">Active</span>
+                      <span className="text-primary font-medium">Active</span>
                     )}
                   </td>
 
@@ -121,7 +121,7 @@ export default function BusinesssPage() {
       {totalPages > 1 && (
         <div className="flex justify-between items-center mt-5">
           <button
-            className="px-3 py-2 bg-gray-200 rounded disabled:opacity-40"
+            className="px-3 py-2 bg-muted rounded disabled:opacity-40"
             disabled={currentPage === 1}
             onClick={() => setCurrentPage((p) => p - 1)}
           >
@@ -133,7 +133,7 @@ export default function BusinesssPage() {
           </span>
 
           <button
-            className="px-3 py-2 bg-gray-200 rounded disabled:opacity-40"
+            className="px-3 py-2 bg-muted rounded disabled:opacity-40"
             disabled={currentPage === totalPages}
             onClick={() => setCurrentPage((p) => p + 1)}
           >

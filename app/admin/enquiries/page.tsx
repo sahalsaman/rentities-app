@@ -28,7 +28,7 @@ export default function EnquiryPage() {
   if (loading) return <PageSkeleton rows={6} />;
   return (
     <div className="admin-page mb-10">
-      <div className="mb-6 flex items-end justify-between"><div><p className="text-sm font-medium text-blue-700">Inbox</p><h1 className="text-2xl font-bold text-slate-900">Enquiries</h1><p className="mt-1 text-sm text-slate-500">Follow up on messages sent from the public site.</p></div><span className="rounded-full bg-sky-50 px-3 py-1 text-sm font-semibold text-blue-700">{enquiries.length} total</span>
+      <div className="mb-6 flex items-end justify-between"><div><p className="text-sm font-medium text-primary">Inbox</p><h1 className="text-2xl font-bold text-foreground">Enquiries</h1><p className="mt-1 text-sm text-muted-foreground">Follow up on messages sent from the public site.</p></div><span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-semibold text-primary">{enquiries.length} total</span>
       </div>
 
       {/* Search */}
@@ -41,8 +41,8 @@ export default function EnquiryPage() {
 
       {/* Table */}
       <div className="admin-table-shell">
-        <table className="min-w-full border border-gray-200 rounded-lg">
-          <thead className="bg-gray-100">
+        <table className="min-w-full border border-border rounded-lg">
+          <thead className="bg-muted">
             <tr>
               <th className="px-4 py-3 text-left">Name</th>
               <th className="px-4 py-3 text-left">Email</th>
@@ -54,7 +54,7 @@ export default function EnquiryPage() {
 
           <tbody>
             {paginated.map((e:any) => (
-              <tr key={e._id} className="border-b hover:bg-gray-50">
+              <tr key={e._id} className="border-b hover:bg-canvas">
                     <td className="px-4 py-3">
                     <p> {e?.name || "—"}</p>
                     <p className="text-xs"> {e?.countryCode || ""}
@@ -79,7 +79,7 @@ export default function EnquiryPage() {
       {totalPages > 1 && (
         <div className="flex justify-between mt-5">
           <button
-            className="px-3 py-2 bg-gray-200 rounded disabled:opacity-40"
+            className="px-3 py-2 bg-muted rounded disabled:opacity-40"
             disabled={page === 1}
             onClick={() => setPage(page - 1)}
           >
@@ -89,7 +89,7 @@ export default function EnquiryPage() {
           <span>Page {page} of {totalPages}</span>
 
           <button
-            className="px-3 py-2 bg-gray-200 rounded disabled:opacity-40"
+            className="px-3 py-2 bg-muted rounded disabled:opacity-40"
             disabled={page === totalPages}
             onClick={() => setPage(page + 1)}
           >

@@ -140,10 +140,10 @@ export default function ProfilePage() {
 
     return (
         <div className="max-w-3xl mx-auto  p-6 ">
-            <h2 className="text-2xl font-semibold mb-4 text-gray-800">Edit Profile</h2>
+            <h2 className="text-2xl font-semibold mb-4 text-foreground">Edit Profile</h2>
 
-            <form onSubmit={handleSubmit} className="flex flex-col gap-3 border p-6 rounded-lg shadow-sm bg-white">
-                <h2 className="text-lg font-semibold mb-2 text-gray-800 border-b-1 pb-2">Personal Information</h2>
+            <form onSubmit={handleSubmit} className="flex flex-col gap-3 border p-6 rounded-lg shadow-sm bg-card">
+                <h2 className="text-lg font-semibold mb-2 text-foreground border-b-1 pb-2">Personal Information</h2>
                 <div>
                     <Label htmlFor="firstName">First Name*</Label>
                     <Input
@@ -170,8 +170,8 @@ export default function ProfilePage() {
                     Update
                 </Button>
             </form>
-            <form onSubmit={handleSendOtp} className="mt-5 flex flex-col gap-3 border p-6 rounded-lg shadow-sm bg-white">
-                <h2 className="text-lg font-semibold mb-2 text-gray-800 border-b-1 pb-2">Acoount Information</h2>
+            <form onSubmit={handleSendOtp} className="mt-5 flex flex-col gap-3 border p-6 rounded-lg shadow-sm bg-card">
+                <h2 className="text-lg font-semibold mb-2 text-foreground border-b-1 pb-2">Acoount Information</h2>
 
                 <div>
                     <Label>Phone Number*</Label>

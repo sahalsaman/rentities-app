@@ -38,7 +38,7 @@ export default function PropertiesPage() {
 
   return (
     <div className="admin-page mb-10">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><h1 className="text-2xl font-bold text-slate-900">Properties</h1><p className="mt-1 text-sm text-slate-500">A platform-wide view of listed rental spaces.</p></div>
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><h1 className="text-2xl font-bold text-foreground">Properties</h1><p className="mt-1 text-sm text-muted-foreground">A platform-wide view of listed rental spaces.</p></div>
         <input
           type="text"
           placeholder="Search property..."
@@ -56,8 +56,8 @@ export default function PropertiesPage() {
         <p className="admin-empty">No properties found.</p>
       ) : (
         <div className="admin-table-shell">
-          <table className="min-w-full border border-gray-200 rounded-lg">
-            <thead className="bg-gray-100">
+          <table className="min-w-full border border-border rounded-lg">
+            <thead className="bg-muted">
               <tr>
                 <th className="px-4 py-3 text-left">Name</th>
                 <th className="px-4 py-3 text-left">Category</th>
@@ -69,7 +69,7 @@ export default function PropertiesPage() {
 
             <tbody>
               {paginatedOrgs.map((pro) => (
-                <tr key={pro._id} className="border-b hover:bg-gray-50 transition">
+                <tr key={pro._id} className="border-b hover:bg-canvas transition">
                   <td className="px-4 py-3">
                     <p>{pro.name}</p>
                     <p className="text-xs">{pro?.address}</p>
@@ -79,11 +79,11 @@ export default function PropertiesPage() {
 
                   <td className="px-4 py-3">
                     {pro.deleted ? (
-                      <span className="text-red-500 font-medium">Deleted</span>
+                      <span className="text-danger font-medium">Deleted</span>
                     ) : pro.disabled ? (
-                      <span className="text-yellow-600 font-medium">Disabled</span>
+                      <span className="text-warning font-medium">Disabled</span>
                     ) : (
-                      <span className="text-blue-600 font-medium">Active</span>
+                      <span className="text-primary font-medium">Active</span>
                     )}
                   </td>
 
@@ -103,7 +103,7 @@ export default function PropertiesPage() {
       {totalPages > 1 && (
         <div className="flex justify-between items-center mt-5">
           <button
-            className="px-3 py-2 bg-gray-200 rounded disabled:opacity-40"
+            className="px-3 py-2 bg-muted rounded disabled:opacity-40"
             disabled={currentPage === 1}
             onClick={() => setCurrentPage((p) => p - 1)}
           >
@@ -115,7 +115,7 @@ export default function PropertiesPage() {
           </span>
 
           <button
-            className="px-3 py-2 bg-gray-200 rounded disabled:opacity-40"
+            className="px-3 py-2 bg-muted rounded disabled:opacity-40"
             disabled={currentPage === totalPages}
             onClick={() => setCurrentPage((p) => p + 1)}
           >

@@ -39,7 +39,7 @@ export default function PaymentsPage() {
 
   return (
     <div className="admin-page mb-10">
-      <div className="mb-6 flex items-end justify-between"><div><p className="text-sm font-medium text-blue-700">Revenue</p><h1 className="text-2xl font-bold text-slate-900">Subscription payments</h1><p className="mt-1 text-sm text-slate-500">Track platform subscription activity and payment health.</p></div><span className="rounded-full bg-sky-50 px-3 py-1 text-sm font-semibold text-blue-700">{payments.length} total</span>
+      <div className="mb-6 flex items-end justify-between"><div><p className="text-sm font-medium text-primary">Revenue</p><h1 className="text-2xl font-bold text-foreground">Subscription payments</h1><p className="mt-1 text-sm text-muted-foreground">Track platform subscription activity and payment health.</p></div><span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-semibold text-primary">{payments.length} total</span>
       </div>
 
       {/* Search */}
@@ -61,8 +61,8 @@ export default function PaymentsPage() {
         <p className="admin-empty">No payments found.</p>
       ) : (
         <div className="admin-table-shell">
-          <table className="min-w-full border border-gray-200 rounded-lg">
-            <thead className="bg-gray-100">
+          <table className="min-w-full border border-border rounded-lg">
+            <thead className="bg-muted">
               <tr>
                 <th className="px-4 py-3 text-left">Business</th><th className="px-4 py-3 text-left">Plan</th><th className="px-4 py-3 text-left">Amount</th><th className="px-4 py-3 text-left">Method</th><th className="px-4 py-3 text-left">Status</th><th className="px-4 py-3 text-left">Started</th>
               </tr>
@@ -70,7 +70,7 @@ export default function PaymentsPage() {
 
             <tbody>
               {paginatedOrgs.map((payment) => (
-                <tr key={payment._id} className="border-b hover:bg-gray-50 transition"><td className="px-4 py-3 font-medium">{payment.businessId?.name || "—"}</td><td className="px-4 py-3 capitalize">{payment.plan || "—"}</td><td className="px-4 py-3 font-semibold">₹{Number(payment.total_price || payment.plan_price || 0).toLocaleString("en-IN")}</td><td className="px-4 py-3 capitalize">{payment.paymentMethod || "—"}</td><td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusColorMap[payment.status ?? ""] || "bg-slate-100 text-slate-700"}`}>{payment.status || "Pending"}</span></td><td className="px-4 py-3">{payment.startDate ? new Date(payment.startDate).toLocaleDateString("en-IN") : "—"}</td>
+                <tr key={payment._id} className="border-b hover:bg-canvas transition"><td className="px-4 py-3 font-medium">{payment.businessId?.name || "—"}</td><td className="px-4 py-3 capitalize">{payment.plan || "—"}</td><td className="px-4 py-3 font-semibold">₹{Number(payment.total_price || payment.plan_price || 0).toLocaleString("en-IN")}</td><td className="px-4 py-3 capitalize">{payment.paymentMethod || "—"}</td><td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusColorMap[payment.status ?? ""] || "bg-muted text-foreground"}`}>{payment.status || "Pending"}</span></td><td className="px-4 py-3">{payment.startDate ? new Date(payment.startDate).toLocaleDateString("en-IN") : "—"}</td>
                 </tr>
               ))}
             </tbody>
@@ -82,7 +82,7 @@ export default function PaymentsPage() {
       {totalPages > 1 && (
         <div className="flex justify-between items-center mt-5">
           <button
-            className="px-3 py-2 bg-gray-200 rounded disabled:opacity-40"
+            className="px-3 py-2 bg-muted rounded disabled:opacity-40"
             disabled={currentPage === 1}
             onClick={() => setCurrentPage((p) => p - 1)}
           >
@@ -94,7 +94,7 @@ export default function PaymentsPage() {
           </span>
 
           <button
-            className="px-3 py-2 bg-gray-200 rounded disabled:opacity-40"
+            className="px-3 py-2 bg-muted rounded disabled:opacity-40"
             disabled={currentPage === totalPages}
             onClick={() => setCurrentPage((p) => p + 1)}
           >

@@ -38,7 +38,7 @@ export default function UsersPage() {
 
   return (
     <div className="admin-page mb-10">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-sm font-medium text-blue-700">People</p><h1 className="text-2xl font-bold text-slate-900">Users</h1><p className="mt-1 text-sm text-slate-500">Manage owners, managers, and tenants in one place.</p></div>
+      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-sm font-medium text-primary">People</p><h1 className="text-2xl font-bold text-foreground">Users</h1><p className="mt-1 text-sm text-muted-foreground">Manage owners, managers, and tenants in one place.</p></div>
         <input
           type="text"
           placeholder="Search user..."
@@ -56,8 +56,8 @@ export default function UsersPage() {
         <p className="admin-empty">No users found.</p>
       ) : (
         <div className="admin-table-shell">
-          <table className="min-w-full border border-gray-200 rounded-lg">
-            <thead className="bg-gray-100">
+          <table className="min-w-full border border-border rounded-lg">
+            <thead className="bg-muted">
               <tr>
                 <th className="px-4 py-3 text-left">Name</th>
                 <th className="px-4 py-3 text-left">Address</th>
@@ -70,7 +70,7 @@ export default function UsersPage() {
 
             <tbody>
               {paginatedOrgs.map((user) => (
-                <tr key={user._id} className="border-b hover:bg-gray-50 transition">
+                <tr key={user._id} className="border-b hover:bg-canvas transition">
                     <td className="px-4 py-3">
                     <p> {user?.firstName || "—"}
                       {" " + user?.lastName || "—"}</p>
@@ -83,11 +83,11 @@ export default function UsersPage() {
 
                   <td className="px-4 py-3">
                     {user.deleted ? (
-                      <span className="text-red-500 font-medium">Deleted</span>
+                      <span className="text-danger font-medium">Deleted</span>
                     ) : user.disabled ? (
-                      <span className="text-yellow-600 font-medium">Disabled</span>
+                      <span className="text-warning font-medium">Disabled</span>
                     ) : (
-                      <span className="text-blue-600 font-medium">Active</span>
+                      <span className="text-primary font-medium">Active</span>
                     )}
                   </td>
 
@@ -107,7 +107,7 @@ export default function UsersPage() {
       {totalPages > 1 && (
         <div className="flex justify-between items-center mt-5">
           <button
-            className="px-3 py-2 bg-gray-200 rounded disabled:opacity-40"
+            className="px-3 py-2 bg-muted rounded disabled:opacity-40"
             disabled={currentPage === 1}
             onClick={() => setCurrentPage((p) => p - 1)}
           >
@@ -119,7 +119,7 @@ export default function UsersPage() {
           </span>
 
           <button
-            className="px-3 py-2 bg-gray-200 rounded disabled:opacity-40"
+            className="px-3 py-2 bg-muted rounded disabled:opacity-40"
             disabled={currentPage === totalPages}
             onClick={() => setCurrentPage((p) => p + 1)}
           >
