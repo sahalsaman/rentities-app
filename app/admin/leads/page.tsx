@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { ListToolbar } from "@/components/admin/ListToolbar";
 import { ALL, FilterSelect, matches } from "@/components/admin/FilterSelect";
 import { LeadStatus } from "@/utils/contants";
 import { Button } from "@/components/ui/button";
@@ -36,30 +37,16 @@ export default function LeadsPage() {
   if (loading) return <PageSkeleton rows={6} />;
   return (
     <div className="admin-page mb-10">
-      <div className="mb-6 flex items-end justify-between"><div><p className="text-sm font-medium text-primary">Pipeline</p><h1 className="text-2xl font-bold text-foreground">Leads</h1><p className="mt-1 text-sm text-muted-foreground">Capture, qualify, and keep prospect conversations moving.</p></div><span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-semibold text-primary">{leads.length} total</span>
-      </div>
-
-   <div className="flex justify-between mb-4">
-       {/* Search */}
-      <input
-        className="border px-3 py-2 rounded mb-4 w-full md:w-1/3"
-        placeholder="Search leads..."
-        value={search}
-        onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-      />
-         <Button
-          onClick={() => {
-            setEditData(null);
-            setOpen(true);
-          }}
-        >
-          + Add Lead
-        </Button>
-   </div>
-
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row">
-        <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setPage(1); }} options={[...Object.values(LeadStatus), { value: "none", label: "No status" }]} />
-      </div>
+      <ListToolbar
+        title="Leads"
+        count={leads.length}
+        search={search}
+        onSearch={(v) => { setSearch(v); setPage(1); }}
+        searchPlaceholder="Search leads..."
+        actions={<Button onClick={() => { setEditData(null); setOpen(true); }}>+ Add lead</Button>}
+      >
+          <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setPage(1); }} options={[...Object.values(LeadStatus), { value: "none", label: "No status" }]} />
+      </ListToolbar>
 
       {/* Table */}
       <div className="admin-table-shell">

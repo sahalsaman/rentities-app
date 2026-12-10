@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { ListToolbar } from "@/components/admin/ListToolbar";
 import { ALL, FilterSelect, STATUS_OPTIONS, matches, recordStatus } from "@/components/admin/FilterSelect";
 import { UserRoles } from "@/utils/contants";
 
@@ -48,23 +49,16 @@ export default function UsersPage() {
 
   return (
     <div className="admin-page mb-10">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><p className="text-sm font-medium text-primary">People</p><h1 className="text-2xl font-bold text-foreground">Users</h1><p className="mt-1 text-sm text-muted-foreground">Manage owners, managers, and tenants in one place.</p></div>
-        <input
-          type="text"
-          placeholder="Search user..."
-          className="w-full sm:w-72"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setCurrentPage(1);
-          }}
-        />
-      </div>
-
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        <FilterSelect label="Role" value={roleFilter} onChange={(v) => { setRoleFilter(v); setCurrentPage(1); }} options={Object.values(UserRoles)} />
-        <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} options={STATUS_OPTIONS} />
-      </div>
+      <ListToolbar
+        title="Users"
+        count={users.length}
+        search={search}
+        onSearch={(v) => { setSearch(v); setCurrentPage(1); }}
+        searchPlaceholder="Search users..."
+      >
+          <FilterSelect label="Role" value={roleFilter} onChange={(v) => { setRoleFilter(v); setCurrentPage(1); }} options={Object.values(UserRoles)} />
+          <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} options={STATUS_OPTIONS} />
+      </ListToolbar>
 
       {/* Table */}
       {paginatedOrgs.length === 0 ? (

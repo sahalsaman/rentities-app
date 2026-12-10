@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { ListToolbar } from "@/components/admin/ListToolbar";
 import { ALL, FilterSelect, STATUS_OPTIONS, matches, recordStatus } from "@/components/admin/FilterSelect";
 import { SubscritptionStatus } from "@/utils/contants";
 
@@ -49,24 +50,16 @@ export default function BusinesssPage() {
 
   return (
     <div className="admin-page mb-10">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="text-sm font-medium text-primary">Platform directory</p><h1 className="text-2xl font-bold text-foreground">Businesses</h1><p className="mt-1 text-sm text-muted-foreground">Review every workspace on your platform.</p></div><span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-semibold text-primary">{businesss.length} total</span>
-        <input
-          type="text"
-          placeholder="Search business..."
-          className="w-full sm:w-72"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setCurrentPage(1);
-          }}
-        />
-      </div>
-
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} options={STATUS_OPTIONS} />
-        <FilterSelect label="Plan" value={planFilter} onChange={(v) => { setPlanFilter(v); setCurrentPage(1); }} options={[...Object.values(SubscritptionStatus).map((s) => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1) })), { value: "none", label: "No plan" }]} />
-      </div>
+      <ListToolbar
+        title="Businesses"
+        count={businesss.length}
+        search={search}
+        onSearch={(v) => { setSearch(v); setCurrentPage(1); }}
+        searchPlaceholder="Search businesses..."
+      >
+          <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} options={STATUS_OPTIONS} />
+          <FilterSelect label="Plan" value={planFilter} onChange={(v) => { setPlanFilter(v); setCurrentPage(1); }} options={[...Object.values(SubscritptionStatus).map((s) => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1) })), { value: "none", label: "No plan" }]} />
+      </ListToolbar>
 
       {/* Table */}
       {paginatedOrgs.length === 0 ? (

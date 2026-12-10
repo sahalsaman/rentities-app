@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { ListToolbar } from "@/components/admin/ListToolbar";
 import { Button } from "@/components/ui/button";
 import LeadForm from "../leads/LeadForm";
 import { ALL, FilterSelect, matches } from "@/components/admin/FilterSelect";
@@ -35,20 +36,15 @@ export default function EnquiryPage() {
   if (loading) return <PageSkeleton rows={6} />;
   return (
     <div className="admin-page mb-10">
-      <div className="mb-6 flex items-end justify-between"><div><p className="text-sm font-medium text-primary">Inbox</p><h1 className="text-2xl font-bold text-foreground">Enquiries</h1><p className="mt-1 text-sm text-muted-foreground">Follow up on messages sent from the public site.</p></div><span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-semibold text-primary">{enquiries.length} total</span>
-      </div>
-
-      {/* Search */}
-      <input
-        className="border px-3 py-2 rounded mb-4 w-full md:w-1/3"
-        placeholder="Search enquiries..."
-        value={search}
-        onChange={(e) => { setSearch(e.target.value); setPage(1); }}
-      />
-
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row">
-        <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setPage(1); }} options={[...Object.values(LeadStatus), { value: "none", label: "No status" }]} />
-      </div>
+      <ListToolbar
+        title="Enquiries"
+        count={enquiries.length}
+        search={search}
+        onSearch={(v) => { setSearch(v); setPage(1); }}
+        searchPlaceholder="Search enquiries..."
+      >
+          <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setPage(1); }} options={[...Object.values(LeadStatus), { value: "none", label: "No status" }]} />
+      </ListToolbar>
 
       {/* Table */}
       <div className="admin-table-shell">

@@ -2,6 +2,7 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { ListToolbar } from "@/components/admin/ListToolbar";
 import { ALL, FilterSelect, STATUS_OPTIONS, matches, recordStatus } from "@/components/admin/FilterSelect";
 import { PropertyType } from "@/utils/contants";
 
@@ -54,24 +55,17 @@ export default function PropertiesPage() {
 
   return (
     <div className="admin-page mb-10">
-      <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between"><div><h1 className="text-2xl font-bold text-foreground">Properties</h1><p className="mt-1 text-sm text-muted-foreground">A platform-wide view of listed rental spaces.</p></div>
-        <input
-          type="text"
-          placeholder="Search property..."
-          className="w-full sm:w-72"
-          value={search}
-          onChange={(e) => {
-            setSearch(e.target.value);
-            setCurrentPage(1);
-          }}
-        />
-      </div>
-
-      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
-        <FilterSelect label="Type" value={typeFilter} onChange={(v) => { setTypeFilter(v); setCurrentPage(1); }} options={Object.values(PropertyType)} />
-        <FilterSelect label="Plan" value={planFilter} onChange={(v) => { setPlanFilter(v); setCurrentPage(1); }} options={[{ value: "paid", label: "Plan price" }, { value: "special", label: "Special price" }, { value: "free", label: "Free type" }]} />
-        <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} options={STATUS_OPTIONS} />
-      </div>
+      <ListToolbar
+        title="Properties"
+        count={properties.length}
+        search={search}
+        onSearch={(v) => { setSearch(v); setCurrentPage(1); }}
+        searchPlaceholder="Search properties..."
+      >
+          <FilterSelect label="Type" value={typeFilter} onChange={(v) => { setTypeFilter(v); setCurrentPage(1); }} options={Object.values(PropertyType)} />
+          <FilterSelect label="Plan" value={planFilter} onChange={(v) => { setPlanFilter(v); setCurrentPage(1); }} options={[{ value: "paid", label: "Plan price" }, { value: "special", label: "Special price" }, { value: "free", label: "Free type" }]} />
+          <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} options={STATUS_OPTIONS} />
+      </ListToolbar>
 
       {/* Table */}
       {paginatedOrgs.length === 0 ? (
