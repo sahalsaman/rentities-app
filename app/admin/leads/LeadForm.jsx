@@ -14,6 +14,7 @@ import { apiFetch } from "@/lib/api";
 import { countryCodes } from "@/utils/data";
 import toast from "react-hot-toast";
 import { PropertyType } from "@/utils/contants";
+import { FormSelect } from "@/components/ui/form-select";
 
 export default function LeadForm({ open, onClose, editData, refresh }) {
     const [form, setForm] = useState({
@@ -94,19 +95,13 @@ export default function LeadForm({ open, onClose, editData, refresh }) {
                     <div className="col-span-2">
                         <Label htmlFor="phone" className="mb-1">Whatsapp number*</Label>
                         <div className="flex items-center gap-2">
-                            <select
-                                name="countryCode" // ✅ added
+                            <FormSelect
+                                name="countryCode"
                                 value={form.countryCode || ""}
                                 onChange={handleChange}
-                                className="w-20 h-12 px-2 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
-                                style={{ maxWidth: '80px' }}
-                            >
-                                {countryCodes.map((option) => (
-                                    <option key={option.code} value={option.code}>
-                                        {option.code}
-                                    </option>
-                                ))}
-                            </select>
+                                options={countryCodes.map((o) => ({ value: o.code, label: o.code }))}
+                                className="w-24 shrink-0"
+                            />
                             <Input
                                 id="phone"
                                 name="phone"
@@ -143,53 +138,47 @@ export default function LeadForm({ open, onClose, editData, refresh }) {
                     {/* Dropdown fields */}
                     <div>
                         <Label className="mb-1">Status*</Label>
-                        <select
+                        <FormSelect
                             name="status"
                             value={form.status}
                             onChange={handleChange}
-                            className="w-full border p-2 rounded h-12"
-                        >
-                            <option value="">Select</option>
-                            <option value="new">New</option>
-                            <option value="pending">Pending</option>
-                            <option value="in-progress">In Progress</option>
-                            <option value="closed">Closed</option>
-                            <option value="closed">Rejected</option>
-                        </select>
+                            options={[
+                                { value: "new", label: "New" },
+                                { value: "pending", label: "Pending" },
+                                { value: "in-progress", label: "In Progress" },
+                                { value: "closed", label: "Closed" },
+                                { value: "rejected", label: "Rejected" },
+                            ]}
+                        />
                     </div>
 
                     <div>
                         <Label className="mb-1">Property Type*</Label>
-                        <select
+                        <FormSelect
                             name="property_type"
                             value={form.property_type}
                             onChange={handleChange}
-                            className="w-full border p-2 rounded h-12"
-                        >
-                            <option value="">Select</option>
-                          {Object.values(PropertyType).map((type) => (
-                                <option key={type} value={type}>
-                                    {type.charAt(0).toUpperCase() + type.slice(1)}
-                                </option>
-                            ))}
-                        </select>
+                            options={Object.values(PropertyType).map((type) => ({
+                                value: type,
+                                label: type.charAt(0).toUpperCase() + type.slice(1),
+                            }))}
+                        />
                     </div>
 
                     <div>
                         <Label className="mb-1">Lead From</Label>
-                        <select
+                        <FormSelect
                             name="lead_from"
                             value={form.lead_from}
                             onChange={handleChange}
-                            className="w-full border p-2 rounded h-12"
-                        >
-                            <option value="">Select</option>
-                            <option value="website">Website</option>
-                            <option value="facebook">Facebook</option>
-                            <option value="instagram">Instagram</option>
-                            <option value="referral">Referral</option>
-                            <option value="walk-in">Walk-in</option>
-                        </select>
+                            options={[
+                                { value: "website", label: "Website" },
+                                { value: "facebook", label: "Facebook" },
+                                { value: "instagram", label: "Instagram" },
+                                { value: "referral", label: "Referral" },
+                                { value: "walk-in", label: "Walk-in" },
+                            ]}
+                        />
                     </div>
 
                     <div>
@@ -198,17 +187,16 @@ export default function LeadForm({ open, onClose, editData, refresh }) {
                     </div>
                     <div>
                         <Label className="mb-1">Label</Label>
-                        <select
+                        <FormSelect
                             name="label"
                             value={form.label}
                             onChange={handleChange}
-                            className="w-full border p-2 rounded h-12"
-                        >
-                            <option value="">Select</option>
-                            <option value="hot">Hot</option>
-                            <option value="warm">Warm</option>
-                            <option value="cold">Cold</option>
-                        </select>
+                            options={[
+                                { value: "hot", label: "Hot" },
+                                { value: "warm", label: "Warm" },
+                                { value: "cold", label: "Cold" },
+                            ]}
+                        />
                     </div>
 
                     <div className="col-span-2">

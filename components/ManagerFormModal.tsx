@@ -7,6 +7,7 @@ import { useState, useEffect } from "react";
 import MultiSelect from "./ui/multiselect";
 import { Label } from "./ui/label";
 import { countryCodes, defaultData } from "@/utils/data";
+import { FormSelect } from "@/components/ui/form-select";
 
 export default function ManagerFormModal({ open, onClose, onSave, editData }: any) {
   const [formData, setFormData] = useState({
@@ -90,19 +91,13 @@ export default function ManagerFormModal({ open, onClose, onSave, editData }: an
           <div>
             <Label htmlFor="phone">Phone Number</Label>
             <div className="flex items-center gap-2">
-              <select
-                name="countryCode" // ✅ added
+              <FormSelect
+                name="countryCode"
                 value={formData.countryCode || ""}
                 onChange={handleChange}
-                className="w-20 h-12 px-2 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring/40"
-                style={{ maxWidth: '80px' }}
-              >
-                {countryCodes.map((option) => (
-                  <option key={option.code} value={option.code}>
-                    {option.code}
-                  </option>
-                ))}
-              </select>
+                options={countryCodes.map((o) => ({ value: o.code, label: o.code }))}
+                className="w-24 shrink-0"
+              />
               <Input
                 className="mt-1"
                 name="phone"

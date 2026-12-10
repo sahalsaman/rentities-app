@@ -12,6 +12,7 @@ import { apiFetch } from "@/lib/api";
 import toast from "react-hot-toast";
 import { countryCodes, defaultData } from "@/utils/data";
 import { Textarea } from "./ui/textarea";
+import { FormSelect } from "@/components/ui/form-select";
 
 interface Props {
   open: boolean;
@@ -171,19 +172,13 @@ export default function BookingAddEditModal({ open, onClose, onSave, editData, u
             <div>
               <Label htmlFor="phone">Whatsapp number*</Label>
               <div className="flex items-center gap-2">
-                <select
-                  name="countryCode" // ✅ added
+                <FormSelect
+                  name="countryCode"
                   value={formData.countryCode || ""}
                   onChange={handleChange}
-                  className="w-20 h-12 px-2 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring/40"
-                  style={{ maxWidth: '80px' }}
-                >
-                  {countryCodes.map((option) => (
-                    <option key={option.code} value={option.code}>
-                      {option.code}
-                    </option>
-                  ))}
-                </select>
+                  options={countryCodes.map((o) => ({ value: o.code, label: o.code }))}
+                  className="w-24 shrink-0"
+                />
                 <Input
                   id="phone"
                   name="phone"
@@ -204,18 +199,18 @@ export default function BookingAddEditModal({ open, onClose, onSave, editData, u
 
             <div>
               <Label htmlFor="verificationIdCard">Verification ID Type*</Label>
-              <select
+              <FormSelect
                 id="verificationIdCard"
                 name="verificationIdCard"
                 value={formData.verificationIdCard || ""}
                 onChange={handleChange}
-                className="w-full h-12 border rounded px-3 py-2"
-              >
-                <option value="">Select ID Type</option>
-                <option value="Aadhar">Aadhar</option>
-                <option value="Passport">Passport</option>
-                <option value="DrivingLicense">Driving License</option>
-              </select>
+                placeholder="Select ID type"
+                options={[
+                  { value: "Aadhar", label: "Aadhar" },
+                  { value: "Passport", label: "Passport" },
+                  { value: "DrivingLicense", label: "Driving License" },
+                ]}
+              />
             </div>
 
             <div>
@@ -238,25 +233,20 @@ export default function BookingAddEditModal({ open, onClose, onSave, editData, u
             {!unitData && (
               <div>
                 <Label htmlFor="unitId">Unit*</Label>
-                <select
+                <FormSelect
                   id="unitId"
                   name="unitId"
-                  value={formData.unitId as string || ""}
+                  value={(formData.unitId as string) || ""}
                   onChange={handleUnitChange}
-                  className="w-full h-12 border rounded px-3 py-2"
                   required
-                >
-                  <option value="">Select Unit</option>
-                  {units.map(
-                    (unit) =>
-                      unit.status === UnitStatus.AVAILABLE && (
-                        <option key={unit._id} value={unit._id}>
-                          {unit.name} - {property?.currency}
-                          {unit.amount}
-                        </option>
-                      )
-                  )}
-                </select>
+                  placeholder="Select unit"
+                  options={units
+                    .filter((unit) => unit.status === UnitStatus.AVAILABLE)
+                    .map((unit) => ({
+                      value: unit._id as string,
+                      label: `${unit.name} - ${property?.currency ?? ""}${unit.amount}`,
+                    }))}
+                />
               </div>
             )}
 
@@ -288,20 +278,15 @@ export default function BookingAddEditModal({ open, onClose, onSave, editData, u
 
             <div>
               <Label htmlFor="status">Booking Status*</Label>
-              <select
+              <FormSelect
                 id="status"
                 name="status"
                 value={formData.status || ""}
                 onChange={handleChange}
-                className="w-full h-12 border rounded px-3 py-2"
                 required
-              >
-                {Object.values(BookingStatus).map((status) => (
-                  <option key={status} value={status}>
-                    {status}
-                  </option>
-                ))}
-              </select>
+                placeholder="Select booking status"
+                options={Object.values(BookingStatus).map((s) => ({ value: s, label: s }))}
+              />
             </div>
 
             <div className="grid grid-cols-2 gap-2 pt-2">

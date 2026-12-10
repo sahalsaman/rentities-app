@@ -1,4 +1,202 @@
 "use client";
-import { useEffect,useMemo,useState } from "react";import { useRouter } from "next/navigation";import { apiFetch } from "@/lib/api";import localStorage from "@/utils/localStorageHandler";import { Button } from "@/components/ui/button";import { UserPlus,Users,ChevronRight } from "lucide-react";import BookingFormModal from "@/components/BookingFormModal";
-const tabs=["Active","Alumni","Enquired"];
-export default function Tenants(){const router=useRouter(),property=localStorage.getItem()?.property;const [bookings,setBookings]=useState<any[]>([]),[tab,setTab]=useState("Active"),[open,setOpen]=useState(false);const load=()=>apiFetch(`/api/list?page=booking&propertyId=${property?._id}`).then(r=>r.json()).then(d=>setBookings(Array.isArray(d)?d:[]));useEffect(()=>{void load()},[property?._id]);const list=useMemo(()=>bookings.filter(x=>tab==="Active"?x.status!=="Checked-Out":tab==="Alumni"?x.status==="Checked-Out":false),[bookings,tab]);return <div className="mx-auto max-w-7xl p-4 pt-5 md:px-12 lg:px-20"><div className="flex items-end justify-between"><div><p className="text-sm font-semibold text-primary">{property?.name||"Selected property"}</p><h1 className="text-2xl font-bold">Tenants</h1></div><Button variant="blue" onClick={()=>setOpen(true)}><UserPlus size={17}/>Add enquiry</Button></div><div className="mt-6 flex gap-2">{tabs.map(t=><button key={t} onClick={()=>setTab(t)} className={`rounded-full px-4 py-2 text-sm font-semibold ${tab===t?"bg-primary text-white":"bg-card ring-1 ring-border"}`}>{t}</button>)}</div><div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">{list.length?list.map(b=><button key={b._id} onClick={()=>router.push(`/business/tenants/${b._id}`)} className="group rounded-2xl border bg-card p-4 text-left shadow-sm transition hover:border-blue-300 hover:shadow"><div className="flex items-center justify-between"><p className="font-bold text-foreground">{b.userId?.firstName} {b.userId?.lastName}</p><ChevronRight size={18} className="text-muted-foreground transition group-hover:text-primary"/></div><p className="mt-1 text-sm text-muted-foreground">{b.userId?.countryCode} {b.userId?.phone}</p><div className="mt-4 flex justify-between text-sm"><span>{b.code}</span><span className="rounded-full bg-primary-soft px-2 py-1 text-xs font-semibold text-primary">{b.status}</span></div></button>):<div className="col-span-full rounded-2xl border border-dashed p-10 text-center"><Users className="mx-auto text-muted-foreground"/><p className="mt-3 font-semibold">No {tab.toLowerCase()} tenants</p></div>}</div><BookingFormModal open={open} onClose={()=>setOpen(false)} onSave={()=>{setOpen(false);load()}} property_data={property}/></div>}
+
+import { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CalendarDays, ChevronRight, UserPlus, Users } from "lucide-react";
+
+import { apiFetch } from "@/lib/api";
+import { formatDate, formatMoney, initials } from "@/lib/format";
+import { cn } from "@/lib/utils";
+import localStorage from "@/utils/localStorageHandler";
+import { BookingStatus } from "@/utils/contants";
+import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Skeleton } from "@/components/ui/skeleton";
+import { PageContainer } from "@/components/layout/page-container";
+import { PageHeader } from "@/components/layout/page-header";
+import BookingFormModal from "@/components/BookingFormModal";
+
+type Tab = "Active" | "Bookings" | "Enquired" | "Alumni";
+
+const tabs: Tab[] = ["Active", "Bookings", "Enquired", "Alumni"];
+
+/** Which bookings each tab shows. */
+const tabFilter: Record<Tab, (b: any) => boolean> = {
+  Active: (b) => b.status === BookingStatus.CHECKED_IN,
+  Bookings: (b) => b.status === BookingStatus.BOOKED,
+  Enquired: () => false,
+  Alumni: (b) => b.status === BookingStatus.CHECKED_OUT,
+};
+
+const emptyText: Record<Tab, { title: string; description: string }> = {
+  Active: { title: "No active tenants", description: "Tenants who have checked in show up here." },
+  Bookings: { title: "No bookings", description: "Booked tenants who have not checked in yet show up here." },
+  Enquired: { title: "No enquiries", description: "People who enquired about a room show up here." },
+  Alumni: { title: "No past tenants", description: "Tenants who have checked out show up here." },
+};
+
+export default function TenantsPage() {
+  const router = useRouter();
+  const property = localStorage.getItem()?.property;
+  const [bookings, setBookings] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [tab, setTab] = useState<Tab>("Active");
+  const [open, setOpen] = useState(false);
+
+  const load = () =>
+    apiFetch(`/api/list?page=booking&propertyId=${property?._id}`)
+      .then((r) => r.json())
+      .then((d) => setBookings(Array.isArray(d) ? d : []))
+      .catch(() => setBookings([]))
+      .finally(() => setLoading(false));
+
+  useEffect(() => {
+    void load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [property?._id]);
+
+  const counts = useMemo(
+    () => Object.fromEntries(tabs.map((t) => [t, bookings.filter(tabFilter[t]).length])) as Record<Tab, number>,
+    [bookings]
+  );
+  const list = useMemo(() => bookings.filter(tabFilter[tab]), [bookings, tab]);
+
+  return (
+    <PageContainer>
+      <PageHeader
+        eyebrow={property?.name || "Selected property"}
+        title="Tenants"
+        actions={
+          <Button onClick={() => setOpen(true)}>
+            <UserPlus size={17} />
+            <span className="hidden sm:inline">Add enquiry</span>
+            <span className="sm:hidden">Add</span>
+          </Button>
+        }
+      />
+
+      <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0">
+        {tabs.map((t) => (
+          <button
+            key={t}
+            type="button"
+            onClick={() => setTab(t)}
+            className={cn(
+              "flex h-10 shrink-0 items-center gap-2 rounded-full px-4 text-sm font-semibold transition",
+              tab === t
+                ? "bg-primary text-primary-foreground"
+                : "bg-card text-foreground ring-1 ring-border hover:bg-muted"
+            )}
+          >
+            {t}
+            {!loading && counts[t] > 0 && (
+              <span
+                className={cn(
+                  "rounded-full px-1.5 text-xs",
+                  tab === t ? "bg-white/20" : "bg-muted text-muted-foreground"
+                )}
+              >
+                {counts[t]}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        {loading ? (
+          Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-32 rounded-2xl" />)
+        ) : list.length ? (
+          list.map((b) => (
+            <TenantCard
+              key={b._id}
+              booking={b}
+              currency={property?.currency}
+              showBookingDetails={tab === "Bookings"}
+              onClick={() => router.push(`/business/tenants/${b._id}`)}
+            />
+          ))
+        ) : (
+          <EmptyState
+            icon={Users}
+            className="col-span-full"
+            title={emptyText[tab].title}
+            description={emptyText[tab].description}
+          />
+        )}
+      </div>
+
+      <BookingFormModal
+        open={open}
+        onClose={() => setOpen(false)}
+        onSave={() => {
+          setOpen(false);
+          void load();
+        }}
+        property_data={property}
+      />
+    </PageContainer>
+  );
+}
+
+function TenantCard({
+  booking: b,
+  currency,
+  showBookingDetails,
+  onClick,
+}: {
+  booking: any;
+  currency?: string;
+  showBookingDetails?: boolean;
+  onClick: () => void;
+}) {
+  const name = [b.userId?.firstName, b.userId?.lastName].filter(Boolean).join(" ") || "Unnamed tenant";
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="group rounded-2xl border border-border bg-card p-4 text-left shadow-card transition hover:border-primary/40"
+    >
+      <div className="flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-primary-soft text-sm font-bold text-primary">
+          {initials(name)}
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="truncate font-semibold text-foreground">{name}</p>
+          <p className="truncate text-sm text-muted-foreground">
+            {b.userId?.countryCode} {b.userId?.phone}
+          </p>
+        </div>
+        <ChevronRight size={18} className="shrink-0 text-muted-foreground transition group-hover:text-primary" />
+      </div>
+
+      {showBookingDetails && (
+        <div className="mt-3 grid grid-cols-2 gap-2 rounded-xl bg-muted/60 p-3 text-sm">
+          <div>
+            <p className="text-xs text-muted-foreground">Check-in</p>
+            <p className="flex items-center gap-1 font-medium text-foreground">
+              <CalendarDays size={14} className="text-muted-foreground" />
+              {b.checkIn ? formatDate(b.checkIn) : "Not set"}
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-muted-foreground">Rent / advance</p>
+            <p className="font-medium text-foreground">
+              {formatMoney(b.amount, currency)}
+              {b.advanceAmount ? (
+                <span className="text-muted-foreground"> / {formatMoney(b.advanceAmount, currency)}</span>
+              ) : null}
+            </p>
+          </div>
+        </div>
+      )}
+
+      <div className="mt-3 flex items-center justify-between text-sm">
+        <span className="text-muted-foreground">{b.code}</span>
+        <StatusBadge status={b.status} />
+      </div>
+    </button>
+  );
+}

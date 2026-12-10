@@ -23,6 +23,7 @@ import imageCompression from "browser-image-compression";
 import BankFormModal from './BankFormModal';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { countries } from '@/utils/countries';
+import { FormSelect } from "@/components/ui/form-select";
 
 interface PropertyFormModalProps {
   open: boolean;
@@ -334,27 +335,22 @@ const [formData, setFormData] = useState<IProperty>({
             <div>
               <Label>Select Bank</Label>
               <div className="flex items-center gap-2">
-                <select
+                <FormSelect
                   name="selctedSelfRecieveBankOrUpi"
                   value={formData.selctedSelfRecieveBankOrUpi || ""}
                   onChange={handleChange}
-                  className="w-full h-12 border border-input rounded px-3 py-2"
                   required={formData?.is_paymentRecieveSelf}
-                >
-                  <option value="">Select Bank/UPI*</option>
-                  {banksList.length > 0 ? (
-                    banksList.map((i: any) => (
-                      <option key={i?._id} value={i?._id}>
-                        {i?.accountHolderName} -{" "}
-                        {i?.paymentRecieverOption === PaymentRecieverOptions.BANK
-                          ? i?.bankName
-                          : i?.paymentRecieverOption}
-                      </option>
-                    ))
-                  ) : (
-                    <option disabled>No Bank/UPI added</option>
-                  )}
-                </select>
+                  placeholder={banksList.length > 0 ? "Select Bank/UPI*" : "No Bank/UPI added"}
+                  disabled={banksList.length === 0}
+                  options={banksList.map((i: any) => ({
+                    value: i?._id,
+                    label: `${i?.accountHolderName} - ${
+                      i?.paymentRecieverOption === PaymentRecieverOptions.BANK
+                        ? i?.bankName
+                        : i?.paymentRecieverOption
+                    }`,
+                  }))}
+                />
 
                 {/* Add Bank Button */}
                 <button
@@ -368,6 +364,9 @@ const [formData, setFormData] = useState<IProperty>({
             </div>
           )}
 
+
+          <Label>Property type*</Label>
+          <Select value={formData.category || undefined} onValueChange={(value) => setFormData((prev) => ({ ...prev, category: value as PropertyType }))}><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger><SelectContent>{Object.values(PropertyType).map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}</SelectContent></Select>
 
           <Label>Property name*</Label>
           <Input
@@ -458,9 +457,6 @@ const [formData, setFormData] = useState<IProperty>({
           <Label>Status*</Label>
           <Select value={formData.status || undefined} onValueChange={(value) => setFormData((prev) => ({ ...prev, status: value as PropertyStatus }))}><SelectTrigger><SelectValue placeholder="Select a status" /></SelectTrigger><SelectContent>{Object.values(PropertyStatus).map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}</SelectContent></Select>
 
-
-          <Label>Category*</Label>
-          <Select value={formData.category || undefined} onValueChange={(value) => setFormData((prev) => ({ ...prev, category: value as PropertyType }))}><SelectTrigger><SelectValue placeholder="Select a category" /></SelectTrigger><SelectContent>{Object.values(PropertyType).map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}</SelectContent></Select>
 
           <Label>Currency*</Label>
           <Select value={formData.currency || "₹"} onValueChange={(value) => setFormData((prev) => ({ ...prev, currency: value as CurrencyType }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(CurrencyType).map(([code, symbol]) => <SelectItem key={code} value={symbol}>{code} - {symbol}</SelectItem>)}</SelectContent></Select>

@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { apiFetch } from "@/lib/api";
 import { countryCodes, defaultData } from "@/utils/data";
 import { PaymentRecieverOptions } from "@/utils/contants";
+import { FormSelect } from "@/components/ui/form-select";
 
 interface BankFormModalProps {
   open: boolean;
@@ -113,21 +114,14 @@ export default function BankFormModal({ open, onClose, onSave, initialData }: Ba
           {/* Option */}
           <div>
             <Label>Select Option*</Label>
-            <select
+            <FormSelect
               name="paymentRecieverOption"
               value={formData.paymentRecieverOption || ""}
               onChange={handleChange}
-              className="w-full h-12 mt-1 px-2 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring/40"
-            >
-              <option value="" disabled>
-                Select an option
-              </option>
-              {Object.values(PaymentRecieverOptions).map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
+              placeholder="Select an option"
+              className="mt-1"
+              options={Object.values(PaymentRecieverOptions).map((s) => ({ value: s, label: s }))}
+            />
           </div>
 
           {/* BANK */}

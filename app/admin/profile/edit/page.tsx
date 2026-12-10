@@ -10,6 +10,7 @@ import toast from "react-hot-toast";
 import { IUser } from "@/app/types";
 import { apiFetch } from "@/lib/api";
 import { useRouter } from "next/navigation";
+import { FormSelect } from "@/components/ui/form-select";
 
 export default function ProfilePage() {
     const [formData, setFormData] = useState({
@@ -176,19 +177,13 @@ export default function ProfilePage() {
                 <div>
                     <Label>Phone Number*</Label>
                     <div className="flex items-center gap-2 mt-1">
-                        <select
-                            name="countryCode" // ✅ added
+                        <FormSelect
+                            name="countryCode"
                             value={newCountryCode}
-                            onChange={(e) => setNewCountryCode(e.target.value)}
-                            className="w-20 h-12 px-2 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-black"
-                            style={{ maxWidth: '80px' }}
-                        >
-                            {countryCodes.map((option) => (
-                                <option key={option.code} value={option.code}>
-                                    {option.code}
-                                </option>
-                            ))}
-                        </select>
+                            onValueChange={setNewCountryCode}
+                            options={countryCodes.map((o) => ({ value: o.code, label: o.code }))}
+                            className="w-24 shrink-0"
+                        />
                         <Input
                             name="phone"
                             placeholder="Phone Number"

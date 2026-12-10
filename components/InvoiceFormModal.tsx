@@ -7,6 +7,7 @@ import { useState, useEffect } from "react";
 import { IInvoice } from "@/app/types";
 import { Label } from "@radix-ui/react-label";
 import { InvoiceStatus, RentAmountType, TransactionType } from "@/utils/contants";
+import { FormSelect } from "@/components/ui/form-select";
 
 interface Props {
   open: boolean;
@@ -88,19 +89,13 @@ export default function InvoiceFormModal({ open, onClose, onSave, editData }: Pr
 
           <div>
             <Label>Transaction type</Label>
-            <select
+            <FormSelect
               name="paymentGateway"
               value={formData?.paymentGateway || TransactionType.MANUAL}
               onChange={handleChange}
               required
-              className="w-full h-12 border border-input rounded px-3 py-2"
-            >
-              {Object.values(TransactionType).map((pg) => (
-                <option key={pg} value={pg}>
-                  {pg}
-                </option>
-              ))}
-            </select>
+              options={Object.values(TransactionType).map((pg) => ({ value: pg, label: pg }))}
+            />
           </div>
 
           <div>
@@ -115,19 +110,13 @@ export default function InvoiceFormModal({ open, onClose, onSave, editData }: Pr
 
           <div>
             <Label>Payment Status</Label>
-            <select
+            <FormSelect
               name="status"
               value={formData?.status || InvoiceStatus.PENDING}
               onChange={handleChange}
               required
-              className="w-full h-12 border border-input rounded px-3 py-2"
-            >
-              {Object.values(InvoiceStatus).map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
+              options={Object.values(InvoiceStatus).map((s) => ({ value: s, label: s }))}
+            />
           </div>
 
           <div>

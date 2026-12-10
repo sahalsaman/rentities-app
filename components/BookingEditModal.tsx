@@ -11,6 +11,7 @@ import localStorageServiceSelectedOptions from "@/utils/localStorageHandler";
 import { apiFetch } from "@/lib/api";
 import toast from "react-hot-toast";
 import { countryCodes, defaultData } from "@/utils/data";
+import { FormSelect } from "@/components/ui/form-select";
 
 
 
@@ -135,20 +136,20 @@ export default function BookingEditModal({ open, onClose, onSave, editData, unit
           {/* Full Name */}
           {!unitData && !editData && <div>
             <Label htmlFor="unitId">Unit*</Label>
-            <select
+            <FormSelect
               id="unitId"
               name="unitId"
-              value={formData.unitId as string || ""}
+              value={(formData.unitId as string) || ""}
               onChange={handleUnitChange}
-              className="w-full h-12 border border-input rounded px-3 py-2"
-              required={!unitData ? true : false}
-            >
-              <option value="">Select Unit</option>
-              {units.map((unit) => (unit.status === UnitStatus.AVAILABLE &&
-                <option key={unit._id} value={unit._id}>
-                  {unit.name} - {property?.currency}{unit.amount}
-                </option>))}
-            </select>
+              required={!unitData}
+              placeholder="Select unit"
+              options={units
+                .filter((unit) => unit.status === UnitStatus.AVAILABLE)
+                .map((unit) => ({
+                  value: unit._id as string,
+                  label: `${unit.name} - ${property?.currency ?? ""}${unit.amount}`,
+                }))}
+            />
           </div>}
 
           {/* Check-in */}
@@ -228,22 +229,16 @@ export default function BookingEditModal({ open, onClose, onSave, editData, unit
           {/* Status */}
           <div>
             <Label htmlFor="status">Booking Status*</Label>
-            <select
+            <FormSelect
               id="status"
               name="status"
               value={formData.status || ""}
               onChange={handleChange}
-              className="w-full h-12 border border-input rounded px-3 py-2"
               required
               disabled={editData?.status === BookingStatus.CHECKED_OUT}
-            >
-              <option value="">Select unit status</option>
-              {Object.values(BookingStatus).map((status) => (
-                <option key={status} value={status}>
-                  {status}
-                </option>
-              ))}
-            </select>
+              placeholder="Select booking status"
+              options={Object.values(BookingStatus).map((s) => ({ value: s, label: s }))}
+            />
           </div>
 
           {/* Buttons */}
