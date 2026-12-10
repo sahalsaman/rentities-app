@@ -23,3 +23,11 @@ export function clientIp(request: Request) {
 export function unauthorized() {
   return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
 }
+
+/**
+ * Whether login/signup responses include the OTP so the screen can show it in a toast.
+ * On outside production; on live only while SHOW_OTP_IN_TOAST=true (temporary testing aid).
+ */
+export function showOtpInToast() {
+  return process.env.NODE_ENV !== "production" || process.env.SHOW_OTP_IN_TOAST === "true";
+}

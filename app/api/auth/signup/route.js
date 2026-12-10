@@ -5,6 +5,7 @@ import { BusinessModel } from "@/models/Business";
 import { SubscriptionBillingCycle, SubscritptionPlan, SubscritptionStatus, UserRoles } from "@/utils/contants";
 import { sendOTPText } from "@/utils/sendToWhatsApp";
 import { notifyAdmin } from "@/lib/admin-notify";
+import { showOtpInToast } from "@/lib/security";
 
 export async function POST(request) {
   await connectMongoDB();
@@ -86,6 +87,7 @@ export async function POST(request) {
     message: "OTP sent successfully", data: {
       countryCode: countryCode,
       phone: phone,
+      ...(showOtpInToast() ? { otp } : {}),
     }
   }, { status: 201 });
 }

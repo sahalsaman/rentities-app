@@ -4,7 +4,7 @@ import connectMongoDB from "@/lib/db";
 import { NextResponse } from "next/server";
 import { sendOTPText } from "@/utils/sendToWhatsApp";
 import { UserRoles } from "@/utils/contants";
-import { allowRateLimit, clientIp } from "@/lib/security";
+import { allowRateLimit, clientIp, showOtpInToast } from "@/lib/security";
 
 export async function POST(req) {
   try {
@@ -48,15 +48,20 @@ export async function POST(req) {
       },
     });
 
+    // Temporary testing aid: echo the code so the login screen can show it in a toast.
+    // Always on outside production; on live only while SHOW_OTP_IN_TOAST=true. Anyone who
+    // types a phone number then sees its code, so switch it off before real users sign up.
+    const exposeOtp = showOtpInToast();
     if (!isLocalTestAccount) {
       const result = await sendOTPText(countryCode, phone, otp, `${user?.firstName} ${user?.lastName}`);
-      if (!result?.success) return NextResponse.json({ message: result?.error || "Unable to send OTP" }, { status: 502 });
+      if (!result?.success && !exposeOtp) return NextResponse.json({ message: result?.error || "Unable to send OTP" }, { status: 502 });
     }
 
     return NextResponse.json({
       message: "OTP sent successfully", data: {
         countryCode: countryCode,
         phone: phone,
+        ...(exposeOtp ? { otp } : {}),
       }
     }, { status: 201 });
   } catch (err) {
