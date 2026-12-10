@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { showOtpToast } from "@/lib/otp-toast";
 import { countryCodes, defaultData } from "@/utils/data";
 import { Button } from "@/components/ui/button";
 import IndianFlag from "../../../public/indian-flag.png";
@@ -44,8 +45,7 @@ export default function LoginPage() {
     setButtonLoader(true);
     try {
       const res = await signUp(phone, countryCode, name, lastName, businessName)
-      console.log("res..", res);
-      toast.success("OTP sent successfully via Whatsapp!");
+      showOtpToast(res?.data?.data?.otp) || toast.success("OTP sent successfully via Whatsapp!");
       router.push(`/auth/verify-otp?phone=${phone}&countryCode=${encodeURIComponent(countryCode)}`);
       setButtonLoader(false);
     } catch (err: any) {

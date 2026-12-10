@@ -3,6 +3,7 @@
 import { login } from "@/lib/api";
 import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { showOtpToast } from "@/lib/otp-toast";
 import { InputOTP, InputOTPGroup, InputOTPSlot } from "@/components/ui/input-otp";
 import { UserRoles } from "@/utils/contants";
 import { Button } from "@/components/ui/button";
@@ -33,8 +34,8 @@ export default function VerifyOTPPage() {
 
     setButtonLoader(true);
     try {
-      await login(phone, countryCode);
-      toast.success("OTP sent successfully via Whatsapp!");
+      const res = await login(phone, countryCode);
+      showOtpToast(res?.data?.data?.otp) || toast.success("OTP sent successfully via Whatsapp!");
       setButtonLoader(false);
     } catch (err: any) {
       if (err?.response?.data?.message) {
