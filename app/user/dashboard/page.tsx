@@ -1,8 +1,162 @@
 "use client";
-import {CalendarDays,CreditCard,MessageSquare,Radio,UserPlus,UsersRound}from"lucide-react";import{useEffect,useState}from"react";import{useRouter}from"next/navigation";import{apiFetch}from"@/lib/api";import{InvoiceStatus}from"@/utils/contants";
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { CalendarDays, CheckCircle2, ChevronRight, MapPin, MessageSquare, Radio, UserPlus, UsersRound } from "lucide-react";
+import { apiFetch } from "@/lib/api";
+import { InvoiceStatus } from "@/utils/contants";
+import { formatMoney } from "@/lib/format";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { PageContainer } from "@/components/layout/page-container";
+import { InvoiceRow } from "@/components/tenant/invoice-row";
 import UserLoading from "../loading";
-export default function Dashboard(){const r=useRouter(),[d,setD]=useState<any>(null),[f,setF]=useState<any>({}),[saving,setSaving]=useState(false);useEffect(()=>{apiFetch("/api/user/portal").then(x=>x.ok?x.json():null).then((x:any)=>{setD(x);setF(x?.user||{})})},[]);if(!d)return <UserLoading/>;const u=d?.user,b=d?.booking,due=(d?.invoices||[]).filter((x:any)=>x.status!==InvoiceStatus.PAID);async function save(e:any){e.preventDefault();setSaving(true);await apiFetch("/api/me",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(f)});setD({...d,user:{...u,...f,profileCompleted:true}});setSaving(false)}return <main className="mx-auto max-w-5xl p-4 pb-24 sm:p-6 lg:p-10">
-    
-    <section className="rounded-2xl bg-primary p-5 text-white"><h1 className="mt-1 text-xl font-extrabold">{b?.propertyId?.name||`Welcome, ${u?.firstName||""}`}</h1><p className="mt-1 text-sm text-blue-100">{b?.unitId?.name?`Your unit: ${b.unitId.name}`:"Manage your stay in one place."}</p></section>
-    
-    {!b?<section className="mt-4 rounded-2xl bg-primary-soft p-5"><UserPlus className="text-primary"/><h2 className="mt-3 font-extrabold">Not added to a property yet?</h2><p className="mt-1 text-sm text-muted-foreground">Send a request and the property team can add you.</p><button onClick={()=>r.push("/user/property?request=1")} className="mt-4 rounded-xl bg-primary px-4 py-2.5 text-sm font-bold text-white">Send a request</button></section>:<>{due.length>0&&<section className="mt-4 rounded-2xl border border-amber-200 bg-warning-soft p-4"><p className="font-extrabold text-warning">Payment due</p><p className="mt-1 text-sm text-warning">₹{due.reduce((a:number,x:any)=>a+Number(x.amount||0),0).toLocaleString("en-IN")} across {due.length} invoice{due.length>1?"s":""}</p><button onClick={()=>r.push("/user/invoices")} className="mt-3 rounded-xl bg-primary px-3 py-2 text-sm font-bold text-white">Pay now</button></section>}<section className="mt-6"><div className="mb-3"><h2 className="text-lg font-extrabold">Quick access</h2><p className="mt-0.5 text-sm text-muted-foreground">Stay connected with your property.</p></div><div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{[[MessageSquare,"Complaints"],[UsersRound,"Co-guests"],[CalendarDays,"Events"],[Radio,"Broadcasts"]].map(([Icon,label]:any)=><button key={label} type="button" onClick={()=>window.alert(`${label} will be available here soon.`)} className="flex min-h-28 flex-col items-start justify-between rounded-2xl bg-card p-4 text-left shadow-sm ring-1 ring-border transition hover:-translate-y-0.5 hover:ring-blue-200 active:translate-y-0"><span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary"><Icon size={20}/></span><span className="text-sm font-extrabold text-foreground">{label}</span></button>)}</div></section><section className="mt-6 rounded-2xl bg-card p-4 shadow-sm"><div className="flex justify-between"><div><p className="font-extrabold">Rent & invoices</p><p className="mt-1 text-sm text-muted-foreground">View all payment records and due dates.</p></div><CreditCard className="text-primary"/></div><button onClick={()=>r.push("/user/invoices")} className="mt-4 text-sm font-bold text-primary">Open invoices</button></section></>}{u?.firstName==="New user"&&!u?.profileCompleted&&<div className="fixed inset-0 z-50 grid place-items-end bg-slate-950/40 sm:place-items-center"><form onSubmit={save} className="w-full max-w-md rounded-t-3xl bg-card p-6 sm:rounded-3xl"><h2 className="text-xl font-extrabold">Complete your profile</h2><div className="mt-5 space-y-3">{[["firstName","First name"],["lastName","Last name"],["email","Email"],["address","Address"]].map(([k,p])=><input key={k} required={k==="firstName"} value={f[k]||""} onChange={e=>setF({...f,[k]:e.target.value})} placeholder={p} className="h-12 w-full rounded-xl border px-3"/>)}</div><button disabled={saving} className="mt-5 h-12 w-full rounded-xl bg-primary font-bold text-white">Save and continue</button></form></div>}</main>}
+
+const QUICK_ACCESS = [
+  { label: "Complaints", icon: MessageSquare },
+  { label: "Co-guests", icon: UsersRound },
+  { label: "Events", icon: CalendarDays },
+  { label: "Broadcasts", icon: Radio },
+];
+
+const PROFILE_FIELDS: [string, string][] = [
+  ["firstName", "First name"],
+  ["lastName", "Last name"],
+  ["email", "Email"],
+  ["address", "Address"],
+];
+
+export default function TenantDashboard() {
+  const router = useRouter();
+  const [data, setData] = useState<any>(null);
+  const [form, setForm] = useState<any>({});
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    apiFetch("/api/user/portal")
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: any) => {
+        setData(json);
+        setForm(json?.user || {});
+      });
+  }, []);
+
+  if (!data) return <UserLoading />;
+
+  const user = data?.user;
+  const booking = data?.booking;
+  const invoices: any[] = data?.invoices || [];
+  const due = invoices.filter((inv) => inv.status !== InvoiceStatus.PAID);
+  const dueTotal = due.reduce((sum, inv) => sum + Number(inv.amount || 0), 0);
+  const recent = [...invoices]
+    .sort((a, b) => new Date(b.dueDate || b.createdAt).getTime() - new Date(a.dueDate || a.createdAt).getTime())
+    .slice(0, 3);
+  const needsProfile = user?.firstName === "New user" && !user?.profileCompleted;
+
+  async function saveProfile(e: React.FormEvent) {
+    e.preventDefault();
+    setSaving(true);
+    await apiFetch("/api/me", { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form) });
+    setData({ ...data, user: { ...user, ...form, profileCompleted: true } });
+    setSaving(false);
+  }
+
+  return (
+    <PageContainer className="max-w-3xl space-y-5">
+      {!booking ? (
+        <section className="rounded-2xl border border-border bg-card p-5 shadow-card">
+          <span className="grid size-11 place-items-center rounded-2xl bg-primary-soft text-primary"><UserPlus size={22} /></span>
+          <h1 className="mt-3 text-lg font-bold">Not added to a property yet?</h1>
+          <p className="mt-1 text-sm text-muted-foreground">Send a request and the property team can add you.</p>
+          <Button className="mt-4" onClick={() => router.push("/user/property?request=1")}>Send a request</Button>
+        </section>
+      ) : (
+        <>
+          {/* What the tenant needs to know first: is anything due? */}
+          {due.length > 0 ? (
+            <section className="rounded-2xl bg-primary p-5 text-primary-foreground shadow-raised">
+              <p className="text-sm text-white/80">Amount due · {due.length} invoice{due.length > 1 ? "s" : ""}</p>
+              <p className="mt-1 text-3xl font-bold tracking-tight">{formatMoney(dueTotal)}</p>
+              <Button variant="outline" className="mt-4 border-0 bg-white text-primary hover:bg-white/90" onClick={() => router.push("/user/invoices")}>
+                Pay now
+              </Button>
+            </section>
+          ) : (
+            <section className="flex items-center gap-4 rounded-2xl border border-success/20 bg-success-soft p-5">
+              <CheckCircle2 className="shrink-0 text-success" size={28} />
+              <div>
+                <p className="font-bold text-success">You're all paid up</p>
+                <p className="text-sm text-muted-foreground">No pending invoices right now.</p>
+              </div>
+            </section>
+          )}
+
+          <button
+            onClick={() => router.push("/user/property")}
+            className="flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left shadow-card transition-colors active:bg-muted"
+          >
+            <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><MapPin size={20} /></span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate font-semibold">{booking?.propertyId?.name || "Your property"}</span>
+              <span className="block truncate text-sm text-muted-foreground">
+                {booking?.unitId?.name ? `Unit ${booking.unitId.name}` : "View property details"}
+              </span>
+            </span>
+            <ChevronRight className="text-muted-foreground" size={20} />
+          </button>
+
+          <section>
+            <h2 className="mb-3 text-base font-bold">Quick access</h2>
+            <div className="grid grid-cols-4 gap-2">
+              {QUICK_ACCESS.map(({ label, icon: Icon }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => window.alert(`${label} will be available here soon.`)}
+                  className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border border-border bg-card px-1 py-3 shadow-card transition-colors active:bg-muted"
+                >
+                  <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary"><Icon size={20} /></span>
+                  <span className="w-full truncate text-center text-xs font-medium">{label}</span>
+                </button>
+              ))}
+            </div>
+          </section>
+
+          {recent.length > 0 && (
+            <section>
+              <div className="mb-3 flex items-center justify-between">
+                <h2 className="text-base font-bold">Recent invoices</h2>
+                <Button variant="link" size="sm" onClick={() => router.push("/user/invoices")}>See all</Button>
+              </div>
+              <div className="space-y-2">
+                {recent.map((inv) => <InvoiceRow key={inv._id} invoice={inv} />)}
+              </div>
+            </section>
+          )}
+        </>
+      )}
+
+      {needsProfile && (
+        <div className="fixed inset-0 z-50 grid place-items-end bg-ink/50 sm:place-items-center">
+          <form onSubmit={saveProfile} className="w-full max-w-md rounded-t-3xl bg-card p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-2xl">
+            <h2 className="text-xl font-bold">Complete your profile</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Your property team uses this to reach you.</p>
+            <div className="mt-5 space-y-3">
+              {PROFILE_FIELDS.map(([key, label]) => (
+                <Input
+                  key={key}
+                  aria-label={label}
+                  placeholder={label}
+                  required={key === "firstName"}
+                  value={form[key] || ""}
+                  onChange={(e) => setForm({ ...form, [key]: e.target.value })}
+                />
+              ))}
+            </div>
+            <Button type="submit" size="lg" block loading={saving} className="mt-5">Save and continue</Button>
+          </form>
+        </div>
+      )}
+    </PageContainer>
+  );
+}
