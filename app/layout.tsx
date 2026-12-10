@@ -6,6 +6,13 @@ import { Toaster } from 'react-hot-toast'
 import { Analytics } from "@vercel/analytics/next"
 import { app_config } from "@/app/app-config";
 import Head from "next/head";
+import { Plus_Jakarta_Sans } from "next/font/google";
+
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
    title: {
@@ -72,7 +79,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={jakarta.variable}>
       <Head>
         <title>{app_config.APP_NAME} – Smart Rental Management</title>
         <meta name="description" content="Automate rent collection, track maintenance, and manage properties effortlessly." />
@@ -109,9 +116,7 @@ export default function RootLayout({
         />
       
       </Head>
-      <body
-        className="antialiased"
-      >{children}
+      <body>{children}
         <Analytics />
         <Toaster />
       </body>

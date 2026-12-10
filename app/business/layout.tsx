@@ -1,7 +1,10 @@
 'use client';
-import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useRef, useState } from 'react';
-import { User, Home, Building, Bell, Users, ReceiptText, BriefcaseBusiness,Lamp } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { User as UserIcon, Home, Bell, Users, ReceiptText, BriefcaseBusiness, DoorOpen } from 'lucide-react';
+import { DesktopNav, MobileTabBar, type NavItem } from '@/components/layout/mobile-tab-bar';
+import { initials } from '@/lib/format';
+
 import localStorageServiceSelectedOptions from '@/utils/localStorageHandler';
 import Image from 'next/image';
 import { apiFetch } from '@/lib/api';
@@ -12,31 +15,21 @@ import { Button } from '@/components/ui/button';
 import { app_config } from "@/app/app-config";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
-export default function AdminLayout({ children }: { children: React.ReactNode }) {
+const navItems: NavItem[] = [
+  { title: 'Home', path: '/business/dashboard', icon: Home },
+  { title: 'Invoices', path: '/business/invoices', icon: ReceiptText },
+  { title: 'Units', path: '/business/units', icon: DoorOpen },
+  { title: 'Tenants', path: '/business/tenants', icon: Users },
+  { title: 'Business', path: '/business/business', icon: BriefcaseBusiness },
+];
+
+export default function BusinessLayout({ children }: { children: React.ReactNode }) {
   const prop = localStorageServiceSelectedOptions.getItem()?.property;
   const router = useRouter();
-  const pathname = usePathname();
   const [properties, setProperties] = useState<IProperty[]>([]);
   const [selectedPropertyId, setSelectedPropertyId] = useState("");
   const [business, setBusiness] = useState<any | null>(null);
   const [user, setUser] = useState<any | null>(null);
-  const dropdownRef = useRef<HTMLDivElement>(null);
-
-  const options = [
-    { title: 'Home', path: '/business/dashboard' },
-    { title: 'Invoices', path: '/business/invoices' },
-    { title: 'Units', path: '/business/units' },
-    { title: 'Tenants', path: '/business/tenants' },
-    { title: 'Business', path: '/business/business' },
-  ]
-
-  const mobileMenu = [
-    { title: 'Home', path: '/business/dashboard', icon: <Home size={21} /> },
-    { title: 'Invoices', path: '/business/invoices', icon: <ReceiptText size={21} /> },
-    { title: 'Units', path: '/business/units', icon: <Lamp size={21} /> },
-    { title: 'Tenants', path: '/business/tenants', icon: <Users size={21} /> },
-    { title: 'Business', path: '/business/business', icon: <BriefcaseBusiness size={21} /> },
-  ];
 
   const fetchUser = async () => {
     try {
@@ -83,16 +76,6 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
 
 
-  const handleChange = (
-    e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>
-  ) => {
-    const { value } = e.target;
-    setSelectedPropertyId(value);
-    const prop = properties.find(p => p._id === value)
-    localStorageServiceSelectedOptions.setItem({ property: prop });
-    window.location.reload();
-  };
-
   const handlePropertySelect = (value: string) => {
     const prop = properties.find((item) => item._id === value);
     setSelectedPropertyId(value);
@@ -102,111 +85,86 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
 
 
+  const isOwner = user?.role == UserRoles.OWNER;
+  const status = business?.subscription?.status;
+  const bannerText =
+    status === SubscritptionStatus.FREE ? 'Free plan · Upgrade anytime'
+      : status === SubscritptionStatus.EXPIRED ? 'Your subscription has expired. Renew to keep using Rentities.'
+        : status === SubscritptionStatus.CANCELLED ? 'Your subscription was cancelled. Contact support for help.'
+          : '';
+
+  const propertySwitcher = (
+    <Select value={selectedPropertyId || undefined} onValueChange={handlePropertySelect}>
+      <SelectTrigger
+        aria-label="Switch property"
+        className="h-auto w-auto min-w-0 max-w-full gap-1.5 border-0 bg-transparent p-0 text-left shadow-none focus-visible:ring-0 lg:h-10 lg:min-w-[220px] lg:border lg:border-input lg:bg-card lg:px-3"
+      >
+        <span className="flex min-w-0 flex-col lg:flex-row lg:items-center lg:gap-2">
+          <span className="text-xs font-medium text-muted-foreground lg:hidden">Property</span>
+          <span className="truncate text-[15px] font-bold text-foreground lg:font-semibold">
+            <SelectValue placeholder="Select property" />
+          </span>
+        </span>
+      </SelectTrigger>
+      <SelectContent>
+        {properties.map((property: any) => (
+          <SelectItem key={property?._id} value={property?._id}>{property?.name} · {property?.category}</SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+
+  const setupButton = business?.subscription
+    ? <Button size="sm" onClick={() => router.push('/business/properties')}>+ Add property</Button>
+    : <Button size="sm" onClick={() => router.push('/business/subscription-plan')}>Start free trial</Button>;
+
   return (
-    <div className="owner-shell min-h-screen bg-slate-50 pb-24">
-      <header className="w-full border-b border-slate-200 bg-white px-4 py-3 shadow-sm md:px-12 lg:px-20">
-        <div className="w-full flex justify-between items-center">
-          {/* Desktop Nav */}
-          <div className="mr-5 block lg:hidden">
-            <div className="flex items-center gap-2" 
-                onClick={() => router.push('/business/dashboard')} >
-              <Image src={app_config.APP_LOGO} alt="Logo" height={32} className='cursor-pointer md:hidden block'/>
-              <Image src={app_config.LOGO_WITH_NAME} alt="Logo" height={32} className='cursor-pointer md:block hidden'/>
-            </div>
+    <div className="owner-shell min-h-dvh bg-canvas pb-tabbar lg:pb-10">
+      <header className="sticky top-0 z-30 border-b border-border bg-card/95 backdrop-blur">
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 md:px-8">
+          <button onClick={() => router.push('/business/dashboard')} aria-label="Home" className="shrink-0">
+            <Image src={app_config.APP_LOGO} alt="Rentities" height={32} className="lg:hidden" />
+            <Image src={app_config.LOGO_WITH_NAME} alt="Rentities" height={30} className="hidden lg:block" />
+          </button>
 
+          {/* Phone: the property switcher is the page title. */}
+          <div className="min-w-0 flex-1 lg:hidden">
+            {isOwner ? (properties?.length ? propertySwitcher : null) : <span className="text-[15px] font-bold">{business?.name || 'Workspace'}</span>}
           </div>
-          <div className="hidden lg:flex items-center gap-4">
-            <div className="flex items-center gap-4" 
-                onClick={() => router.push('/business/dashboard')}>
-              <Image src={app_config.APP_LOGO} alt="Logo" height={30} className='cursor-pointer md:hidden block'/>
-              <Image src={app_config.LOGO_WITH_NAME} alt="Logo" height={30} className='cursor-pointer md:block hidden'/></div>
-            {options.map((card, idx) => (
-              <div
-                key={idx}
-                onClick={() => router.push(card.path)}
-                className={`cursor-pointer rounded-lg px-3 py-2 text-sm font-medium transition
-                  ${pathname === card.path ? "bg-sky-50 text-blue-700" : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"}`}
-              >
-                <span>{card.title}</span>
-              </div>
-            ))}
-          </div>
-          {/* Profile Dropdown */}
-          <div className="flex items-center gap-2 md:gap-5">
 
-            {user?.role == UserRoles.OWNER ?
-              <div className='hidden md:block'>
-                {properties?.length ? <div >
-                  {/* <p className='text-white'>Current Property</p> */}
-                  <div className='w-full rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between pr-2'>
-                    <Building className='ml-4 text-slate-500' />
-                    <Select value={selectedPropertyId || undefined} onValueChange={handlePropertySelect}>
-                      <SelectTrigger className="h-12 w-full min-w-[220px] border-0 bg-transparent shadow-none"><SelectValue placeholder="Select Property" /></SelectTrigger>
-                      <SelectContent>{properties.map((property: any) => <SelectItem key={property?._id} value={property?._id}>{property?.name} - {property?.category}</SelectItem>)}</SelectContent>
-                    </Select>
-                  </div>
-                </div> :
-                  business?.subscription ?
-                    <Button className=" w-full text-white bg-blue-700 font-semibold text-md rounded-xl px-8 py-6 hover:bg-blue-100 transition" onClick={() => router.push('/business/properties')}>
-                      + Add Property
-                    </Button> :
-                    <Button className=" w-full text-white bg-blue-700 font-semibold text-md rounded-xl px-8 py-6 hover:bg-blue-100 transition" onClick={() => router.push('/business/subscription-plan')}>
-                      Start Free Trial
-                    </Button>
-                }
-              </div> : ""}
-            <button onClick={() => router.push('/business/notifications')} aria-label="Notifications" className="flex h-10 w-10 items-center justify-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"><Bell size={20} /></button><div className="relative" ref={dropdownRef}>
-              <button
-                onClick={() => router.push('/business/profile')}
-                className="flex items-center justify-center w-10 h-10 md:w-12 md:h-12 rounded-xl bg-blue-900 text-white cursor-pointer transition hover:bg-blue-700"
-              >
-                <User size={20} />
-              </button>
-            </div>
+          <div className="hidden flex-1 lg:flex lg:pl-4">
+            <DesktopNav items={navItems} />
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            {isOwner && <div className="hidden lg:block">{properties?.length ? propertySwitcher : setupButton}</div>}
+            <Button variant="ghost" size="icon" aria-label="Notifications" onClick={() => router.push('/business/notifications')}>
+              <Bell size={20} />
+            </Button>
+            <button
+              onClick={() => router.push('/business/profile')}
+              aria-label="Profile"
+              className="grid size-10 place-items-center rounded-xl bg-ink text-sm font-bold text-ink-foreground"
+            >
+              {user?.firstName ? initials(`${user.firstName} ${user.lastName || ''}`) : <UserIcon size={18} />}
+            </button>
           </div>
         </div>
 
-        {user?.role == UserRoles.OWNER ? <div className='block md:hidden mt-3'>
-          {properties?.length ?
-            <div className='w-full rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between pr-2'>
-              <Building className='ml-3 text-slate-500' />
-              <Select value={selectedPropertyId || undefined} onValueChange={handlePropertySelect}>
-                <SelectTrigger className="h-12 w-full min-w-[220px] border-0 bg-transparent shadow-none"><SelectValue placeholder="Select Property" /></SelectTrigger>
-                <SelectContent>{properties.map((property: any) => <SelectItem key={property?._id} value={property?._id}>{property?.name} - {property?.category}</SelectItem>)}</SelectContent>
-              </Select>
-            </div>
-            :
-            business?.subscription ?
-              <Button className=" w-full bg-blue-700 text-white font-semibold text-md rounded-xl px-8 py-6 hover:bg-blue-100 transition" onClick={() => router.push('/business/properties')}>
-                + Add Property
-              </Button> :
-              <Button className=" w-full bg-blue-700 text-white font-semibold text-md rounded-xl px-8 py-6 hover:bg-blue-100 transition" onClick={() => router.push('/business/subscription-plan')}>
-                Start Free Trial
-              </Button>
-          }
-        </div> : ""}
+        {isOwner && !properties?.length && user && (
+          <div className="px-4 pb-3 lg:hidden"><div className="[&>button]:w-full">{setupButton}</div></div>
+        )}
       </header>
-      {business?.subscription?.status && business?.subscription?.status !== SubscritptionStatus.ACTIVE ? <div className="bg-amber-100 py-2.5 px-5 text-center text-sm font-medium text-amber-900 md:px-20">
-        {business?.subscription?.status === SubscritptionStatus.FREE ? 'Free plan · Upgrade anytime' : business?.subscription?.status === SubscritptionStatus.EXPIRED ? 'Your subscription has expired. Please renew to continue using our services.' : business?.subscription?.status === SubscritptionStatus.CANCELLED ? 'Your subscription has been cancelled. Please contact support for more information.' : ''}
-      </div> : ""}
 
-      {business?.subscription?.status === SubscritptionStatus.EXPIRED ? <SubscriptionPlan /> : <main className="owner-surface" style={{padding:"0"}}>{children}</main>}
+      {bannerText && (
+        <div className="border-b border-warning/20 bg-warning-soft px-4 py-2 text-center text-sm font-medium text-warning">{bannerText}</div>
+      )}
 
-      {/* Mobile Bottom Menu */}
-      <div className="fixed bottom-0 left-0 right-0 z-40 flex justify-evenly border-t border-slate-200 bg-white/95 px-4 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] shadow-[0_-6px_20px_rgba(15,23,42,0.08)] backdrop-blur lg:hidden">
-        {mobileMenu.map((item, idx) => (
-          <button
-            key={idx}
-            onClick={() => router.push(item.path)}
-            className={`flex min-w-0 flex-1 flex-col gap-1 items-center rounded-xl py-1.5 text-[10px] font-medium ${pathname === item.path ? "bg-sky-50 text-blue-700" : "text-slate-500"
-              }`}
-          >
-            {item.icon}
-            <span className='text-xs'>{item.title}</span>
-          </button>
-        ))}
-      </div>
+      {status === SubscritptionStatus.EXPIRED
+        ? <SubscriptionPlan />
+        : <main className="owner-surface">{children}</main>}
 
+      <MobileTabBar items={navItems} />
     </div>
   );
 }

@@ -1,0 +1,72 @@
+/*
+ * LEGACY SCOPED OVERRIDES: temporary bridge while pages move to shared components.
+ *
+ * These rules restyle raw Tailwind classes inside a whole area (owner-shell, admin-page,
+ * auth-theme). Delete each block once its area has been migrated; new code must not rely on
+ * them. Colours now point at tokens instead of hard-coded hex values.
+ */
+
+/* Form controls inside the owner area and inside dialogs. */
+.owner-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+.owner-shell textarea,
+[data-slot="dialog-content"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+[data-slot="dialog-content"] textarea {
+  min-height: 2.75rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--card);
+  padding: 0.625rem 0.875rem;
+  color: var(--foreground);
+  font-size: 0.9375rem;
+  outline: none;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+.owner-shell input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+.owner-shell textarea:focus,
+[data-slot="dialog-content"] input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):focus,
+[data-slot="dialog-content"] textarea:focus {
+  border-color: var(--ring);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--ring) 15%, transparent);
+}
+.owner-shell textarea,
+[data-slot="dialog-content"] textarea {
+  min-height: 6rem;
+  resize: vertical;
+}
+
+/* Owner area: map stray greens and dark blues onto the single primary colour. */
+.owner-shell .bg-blue-700, .owner-shell .bg-blue-800, .owner-shell .bg-blue-900,
+.owner-shell .bg-green-700, .owner-shell .bg-green-800, .owner-shell .bg-green-900,
+.auth-theme .bg-blue-700, .auth-theme .bg-green-700 { background-color: var(--primary); }
+.owner-shell .text-blue-700, .owner-shell .text-blue-600, .owner-shell .text-green-700,
+.auth-theme .text-blue-700, .auth-theme .text-blue-600 { color: var(--primary); }
+.owner-shell .bg-sky-50, .auth-theme .bg-sky-50 { background-color: var(--primary-soft); }
+.owner-shell .border-blue-700, .auth-theme .border-blue-700 { border-color: var(--primary); }
+
+/* Owner pages: phone-first spacing and readable tables. */
+.owner-surface { @apply text-foreground; }
+.owner-surface table { @apply overflow-hidden rounded-xl border border-border bg-card; }
+.owner-surface th { @apply bg-canvas text-xs font-semibold uppercase tracking-wide text-muted-foreground; }
+.owner-surface td { @apply text-sm text-foreground; }
+@media (max-width: 767px) {
+  .owner-surface > * { max-width: 100%; }
+  .owner-surface table { min-width: 620px; }
+  .owner-surface h1 { @apply text-xl leading-tight; }
+  .owner-surface h2 { @apply text-lg leading-tight; }
+  .owner-surface button { min-height: 2.75rem; }
+}
+
+/* SaaS admin data screens. */
+.admin-page { @apply mx-auto max-w-7xl; }
+.admin-page [role="navigation"] { @apply hidden; }
+.admin-page table { @apply min-w-full overflow-hidden rounded-xl bg-card; }
+.admin-page thead { @apply bg-canvas text-xs uppercase tracking-wider text-muted-foreground; }
+.admin-page th { @apply border-b border-border px-5 py-3 font-semibold; }
+.admin-page td { @apply border-b border-border px-5 py-3 text-sm text-foreground; }
+.admin-page tbody tr { @apply transition hover:bg-muted/60; }
+.admin-page input { @apply rounded-lg border-input bg-card px-4 py-2.5 outline-none transition focus:border-ring focus:ring-4 focus:ring-ring/10; }
+.admin-page .admin-table-shell { @apply overflow-x-auto rounded-xl border border-border bg-card; }
+.admin-page .admin-empty { @apply rounded-xl border border-dashed border-input bg-card py-16 text-center text-sm text-muted-foreground; }
+
+/* Auth screens. */
+.auth-theme h1, .auth-theme h2 { letter-spacing: -0.025em; }
