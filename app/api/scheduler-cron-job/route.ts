@@ -2,7 +2,7 @@ import connectMongoDB from "@/lib/db";
 import BookingModel from "@/models/Booking";
 import InvoiceModel from "@/models/Invoice";
 import { BookingStatus, InvoiceStatus, RentAmountType, UnitStatus, SubscritptionPlan, SubscritptionStatus, SubscritptionPaymentStatus } from "@/utils/contants";
-import { computeBusinessBill, getPricing, trialEndsAt } from "@/lib/subscription-billing";
+import { computeBusinessBill, getPricing } from "@/lib/subscription-billing";
 import { sendInvoiceToWhatsApp } from "@/utils/sendToWhatsApp";
 import { NextResponse } from "next/server";
 import { BusinessModel, SubscriptionPaymentModel } from "@/models/Business";
@@ -189,7 +189,7 @@ const handleCheckout = async () => {
 /**
  * Monthly subscription invoice per business, priced per property type x units.
  * Runs every day but bills each business once per calendar month, so a missed run still catches up.
- * Businesses on a free trial are skipped until the trial ends.
+ * Properties still inside their type's free trial are billed at 0.
  */
 const generateSubscriptionPayment = async () => {
   try {
@@ -209,15 +209,13 @@ const generateSubscriptionPayment = async () => {
       const sub = org.subscription;
       if (!sub) continue;
 
-      if (sub.status === SubscritptionStatus.FREE) {
-        const trialEnd = sub.trialEndsAt || trialEndsAt(sub.startDate || org.createdAt, pricing.trialDays);
-        if (trialEnd > now) continue;
-      }
+      // Legacy business-wide trial: wait until it ends. Per-type trials are handled per property line.
+      if (sub.status === SubscritptionStatus.FREE && sub.trialEndsAt && new Date(sub.trialEndsAt) > now) continue;
 
       const alreadyBilled = await SubscriptionPaymentModel.exists({ businessId: org._id, startDate: monthStart });
       if (alreadyBilled) continue;
 
-      const { lines, total } = await computeBusinessBill(org._id, pricing);
+      const { lines, total } = await computeBusinessBill(org._id, pricing, now);
       const invoiceCount = await SubscriptionPaymentModel.countDocuments({ businessId: org._id });
 
       await SubscriptionPaymentModel.create({

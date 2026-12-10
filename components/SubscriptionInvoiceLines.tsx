@@ -1,6 +1,15 @@
 import { formatMoney } from "@/lib/format";
 
-type Line = { propertyName: string; propertyType: string; unitPrice: number; units: number; amount: number };
+type Line = {
+  propertyName: string;
+  propertyType: string;
+  unitPrice: number;
+  units: number;
+  amount: number;
+  discount?: number;
+  specialPrice?: boolean;
+  trial?: boolean;
+};
 
 /** Property-wise lines of a subscription invoice: name | type | price x units | amount, then the total. */
 export function SubscriptionInvoiceLines({ lines = [], total, currency = "₹" }: { lines?: Line[]; total: number; currency?: string }) {
@@ -14,6 +23,9 @@ export function SubscriptionInvoiceLines({ lines = [], total, currency = "₹" }
               <span className="block truncate font-medium text-foreground">{line.propertyName}</span>
               <span className="block text-xs text-muted-foreground">
                 {line.propertyType} · {formatMoney(line.unitPrice, currency)} × {line.units} {line.units === 1 ? "unit" : "units"}
+                {line.discount ? ` − ${line.discount}%` : ""}
+                {line.specialPrice ? " · Special price" : ""}
+                {line.trial ? " · Free trial" : ""}
               </span>
             </span>
             <span className="shrink-0 font-semibold tabular-nums">{formatMoney(line.amount, currency)}</span>

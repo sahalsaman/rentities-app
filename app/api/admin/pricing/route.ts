@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   return NextResponse.json(await getPricing());
 }
 
-// Save the price per unit for each property type, and the trial length
+// Save price per unit, description, features, trial days and discount for each property type
 export async function PUT(request: Request) {
   if (!isAdmin(request)) return NextResponse.json({ message: "Forbidden" }, { status: 403 });
   try {
@@ -23,12 +23,21 @@ export async function PUT(request: Request) {
     const validTypes = new Set<string>(Object.values(PropertyType));
     const prices = (Array.isArray(body?.prices) ? body.prices : [])
       .filter((p: any) => validTypes.has(p?.propertyType))
-      .map((p: any) => ({ propertyType: p.propertyType, unitPrice: Math.max(0, Number(p.unitPrice) || 0) }));
-    const trialDays = Math.max(0, Math.round(Number(body?.trialDays) || 0));
+      .map((p: any) => ({
+        propertyType: p.propertyType,
+        unitPrice: Math.max(0, Number(p.unitPrice) || 0),
+        description: String(p.description || "").trim().slice(0, 500),
+        features: (Array.isArray(p.features) ? p.features : [])
+          .map((f: unknown) => String(f || "").trim())
+          .filter(Boolean)
+          .slice(0, 20),
+        trialDays: Math.max(0, Math.round(Number(p.trialDays) || 0)),
+        discount: Math.min(100, Math.max(0, Number(p.discount) || 0)),
+      }));
 
     await SubscriptionPricingModel.findOneAndUpdate(
       { key: "default" },
-      { $set: { prices, trialDays } },
+      { $set: { prices }, $unset: { trialDays: 1 } },
       { upsert: true, new: true }
     );
     return NextResponse.json(await getPricing());

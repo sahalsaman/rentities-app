@@ -3,7 +3,6 @@ import connectMongoDB from "@/lib/db";
 import { NextResponse } from "next/server";
 import { BusinessModel } from "@/models/Business";
 import { SubscriptionBillingCycle, SubscritptionPlan, SubscritptionStatus, UserRoles } from "@/utils/contants";
-import { getPricing, trialEndsAt } from "@/lib/subscription-billing";
 import { sendOTPText } from "@/utils/sendToWhatsApp";
 
 export async function POST(request) {
@@ -54,10 +53,8 @@ export async function POST(request) {
     disabled: false,
   });
 
-  // New businesses start on a free trial of the per-property-type plan; the admin sets its length.
-  const { trialDays } = await getPricing();
+  // New businesses start on the per-property-type plan; trials are per property type (set by the admin).
   const startDate = new Date();
-  const trialEnd = trialEndsAt(startDate, trialDays);
 
   const org = await BusinessModel.create({
     name: businessName,
@@ -67,8 +64,6 @@ export async function POST(request) {
       planId: "per_property_type",
       status: SubscritptionStatus.FREE,
       startDate,
-      trialEndsAt: trialEnd,
-      nextBillingDate: trialEnd,
       billingCycle: SubscriptionBillingCycle.MONTHLY,
       unitPrice: 0,
       paymentMethod: "razorpay",

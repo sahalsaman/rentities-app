@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { Button } from "@/components/ui/button";
+import { BusinessEditDialog } from "@/components/admin/BusinessEditDialog";
 import { statusColorMap } from "@/utils/contants";
 
 export default function BusinesssPage() {
@@ -9,6 +11,7 @@ export default function BusinesssPage() {
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<any | null>(null);
   const itemsPerPage = 10;
 
   const fetchBusinesss = async () => {
@@ -40,7 +43,7 @@ export default function BusinesssPage() {
   return (
     <div className="admin-page mb-10">
       <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-        <div><p className="text-sm font-medium text-primary">Platform directory</p><h1 className="text-2xl font-bold text-foreground">Businesss</h1><p className="mt-1 text-sm text-muted-foreground">Review every workspace on your platform.</p></div><span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-semibold text-primary">{businesss.length} total</span>
+        <div><p className="text-sm font-medium text-primary">Platform directory</p><h1 className="text-2xl font-bold text-foreground">Businesses</h1><p className="mt-1 text-sm text-muted-foreground">Review every workspace on your platform.</p></div><span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-semibold text-primary">{businesss.length} total</span>
         <input
           type="text"
           placeholder="Search business..."
@@ -63,7 +66,7 @@ export default function BusinesssPage() {
               <tr>
                 <th className="px-4 py-3 text-left">Name</th>
                 <th className="px-4 py-3 text-left">Owner</th>
-                <th className="px-4 py-3 text-left">Subcription Type & Status</th>
+                <th className="px-4 py-3 text-left">Plan & status</th>
                 <th className="px-4 py-3 text-left">Bookings & Balance</th>
                 <th className="px-4 py-3 text-left">Status</th>
                 <th className="px-4 py-3 text-left">Actions</th>
@@ -85,8 +88,7 @@ export default function BusinesssPage() {
                       {" " + org.owner?.phone || "—"}</p>
                   </td>
                   <td className="px-4 py-3">
-                    <p> {org.subscription?.plan || "—"} -
-                      {" " + org.subscription?.unitPrice || "—"}</p>
+                    <p className="capitalize">{org.subscription?.plan || "No plan"}</p>
                     <div>  <span className={`px-2 py-1 rounded-md text-xs font-medium ${statusColorMap[org.subscription?.status ?? ""] || "bg-muted text-foreground"
                       }`}>
                       {org.subscription?.status}
@@ -106,9 +108,9 @@ export default function BusinesssPage() {
                   </td>
 
                   <td className="px-4 py-3">
-                    <button className="px-3 py-1 text-sm bg-black text-white rounded">
-                      View
-                    </button>
+                    <Button size="sm" variant="ink" onClick={() => setSelected(org)}>
+                      Edit
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -141,6 +143,11 @@ export default function BusinesssPage() {
           </button>
         </div>
       )}
+      <BusinessEditDialog
+        business={selected}
+        onClose={() => setSelected(null)}
+        onSaved={(b) => setBusinesss((list) => list.map((x) => (x._id === b._id ? b : x)))}
+      />
     </div>
   );
 }

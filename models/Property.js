@@ -35,6 +35,8 @@ const PropertySchema = new Schema(
     managers: [{ type: Types.ObjectId, ref: "User" }],
     selctedSelfRecieveBankOrUpi: { type: Types.ObjectId, ref: "SelfRecieveBankOrUpi", default: null },
     is_paymentRecieveSelf: { type: Boolean, default: true },
+    // Admin-set special subscription price per unit; overrides the property type's price when set
+    subscriptionUnitPrice: { type: Number, default: null, min: 0 },
   },
   { timestamps: true }
 );

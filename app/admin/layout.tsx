@@ -17,7 +17,7 @@ const navigation: NavItem[] = [
   { title: 'Properties', path: '/admin/properties', icon: BarChart3 },
   { title: 'Users', path: '/admin/users', icon: Users },
   { title: 'Pricing', path: '/admin/pricing', icon: ReceiptIndianRupee },
-  { title: 'Payments', path: '/admin/payments', icon: CreditCard },
+  { title: 'Subscription invoices', path: '/admin/payments', icon: CreditCard },
   { title: 'Enquiries', path: '/admin/enquiries', icon: MessageSquareText },
   { title: 'Leads', path: '/admin/leads', icon: Tags },
 ];

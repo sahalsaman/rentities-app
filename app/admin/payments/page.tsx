@@ -41,14 +41,14 @@ export default function PaymentsPage() {
 
   return (
     <div className="admin-page mb-10">
-      <div className="mb-6 flex items-end justify-between"><div><p className="text-sm font-medium text-primary">Revenue</p><h1 className="text-2xl font-bold text-foreground">Subscription payments</h1><p className="mt-1 text-sm text-muted-foreground">Track platform subscription activity and payment health.</p></div><span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-semibold text-primary">{payments.length} total</span>
+      <div className="mb-6 flex items-end justify-between"><div><p className="text-sm font-medium text-primary">Revenue</p><h1 className="text-2xl font-bold text-foreground">Subscription invoices</h1><p className="mt-1 text-sm text-muted-foreground">Monthly invoices for every business, property by property. Click a row to see its lines.</p></div><span className="rounded-full bg-primary-soft px-3 py-1 text-sm font-semibold text-primary">{payments.length} total</span>
       </div>
 
       {/* Search */}
       <div className="mb-4">
         <input
           type="text"
-          placeholder="Search payment..."
+          placeholder="Search invoices..."
           className="border px-3 py-2 rounded w-full md:w-1/3"
           value={search}
           onChange={(e) => {
@@ -60,7 +60,7 @@ export default function PaymentsPage() {
 
       {/* Table */}
       {paginatedOrgs.length === 0 ? (
-        <p className="admin-empty">No payments found.</p>
+        <p className="admin-empty">No invoices found.</p>
       ) : (
         <div className="admin-table-shell">
           <table className="min-w-full border border-border rounded-lg">

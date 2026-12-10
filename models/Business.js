@@ -23,6 +23,9 @@ const SubscriptionPaymentSchema = new Schema(
         propertyType: String,
         unitPrice: Number,
         units: Number,
+        discount: Number, // percent
+        specialPrice: Boolean,
+        trial: Boolean,
         amount: Number,
       },
     ],

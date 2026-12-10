@@ -2,12 +2,15 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { Button } from "@/components/ui/button";
+import { UserDetailDialog } from "@/components/admin/UserDetailDialog";
 
 export default function UsersPage() {
   const [users, setUsers] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<any | null>(null);
   const itemsPerPage = 10;
 
   const fetchUsers = async () => {
@@ -92,9 +95,9 @@ export default function UsersPage() {
                   </td>
 
                   <td className="px-4 py-3">
-                    <button className="px-3 py-1 text-sm bg-black text-white rounded">
+                    <Button size="sm" variant="ink" onClick={() => setSelected(user)}>
                       View
-                    </button>
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -127,6 +130,7 @@ export default function UsersPage() {
           </button>
         </div>
       )}
+      <UserDetailDialog user={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

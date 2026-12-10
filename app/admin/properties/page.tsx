@@ -2,12 +2,17 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { Button } from "@/components/ui/button";
+import { PropertyEditDialog } from "@/components/admin/PropertyEditDialog";
 
 export default function PropertiesPage() {
   const [properties, setProperties] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [selected, setSelected] = useState<any | null>(null);
+  const [pricing, setPricing] = useState<any[]>([]);
+  useEffect(() => { apiFetch("/api/admin/pricing").then((r) => r.json()).then((d) => setPricing(d?.prices || [])).catch(() => {}); }, []);
   const itemsPerPage = 10;
 
   const fetchProperties = async () => {
@@ -74,7 +79,7 @@ export default function PropertiesPage() {
                     <p>{pro.name}</p>
                     <p className="text-xs">{pro?.address}</p>
                   </td>
-                  <td className="px-4 py-3">{pro.category || "—"}</td>
+                  <td className="px-4 py-3">{pro.category || "—"}{pro.subscriptionUnitPrice != null ? <span className="block text-xs text-muted-foreground">Special price ₹{pro.subscriptionUnitPrice}/unit</span> : null}</td>
                   <td className="px-4 py-3">{pro.businessId?.name || "—"}</td>
 
                   <td className="px-4 py-3">
@@ -88,9 +93,9 @@ export default function PropertiesPage() {
                   </td>
 
                   <td className="px-4 py-3">
-                    <button className="px-3 py-1 text-sm bg-black text-white rounded">
-                      View
-                    </button>
+                    <Button size="sm" variant="ink" onClick={() => setSelected(pro)}>
+                      Edit
+                    </Button>
                   </td>
                 </tr>
               ))}
@@ -123,6 +128,12 @@ export default function PropertiesPage() {
           </button>
         </div>
       )}
+      <PropertyEditDialog
+        property={selected}
+        planPrice={pricing.find((p) => p.propertyType === selected?.category)}
+        onClose={() => setSelected(null)}
+        onSaved={(p) => setProperties((list) => list.map((x) => (x._id === p._id ? p : x)))}
+      />
     </div>
   );
 }
