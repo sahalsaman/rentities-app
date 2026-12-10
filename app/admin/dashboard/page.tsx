@@ -56,9 +56,10 @@ export default function OwnerDashboard() {
   if (loader) return <DashboardSkeleton />;
 
   const mix = [
-    { label: "Businesses", value: status.businessCount, color: "bg-foreground" },
-    { label: "Properties", value: status.propertyCount, color: "bg-foreground/70" },
-    { label: "Bookings", value: status.bookingCount, color: "bg-foreground/45" },
+    { label: "Businesses", value: status.businessCount, color: "bg-chart-1" },
+    { label: "Properties", value: status.propertyCount, color: "bg-chart-2" },
+    { label: "Users", value: status.userCount, color: "bg-chart-3" },
+    { label: "Bookings", value: status.bookingCount, color: "bg-chart-5" },
   ];
   const maximum = Math.max(...mix.map((item) => item.value), 1);
 
@@ -72,7 +73,7 @@ export default function OwnerDashboard() {
         <StatCard label="Users" value={status?.userCount} icon={Users} />
         <StatCard label="Bookings" value={status?.bookingCount} icon={ReceiptText} />
       </div>
-      <div className="mt-6 grid gap-5 lg:grid-cols-2"><section className="rounded-2xl border border-border bg-card p-5 shadow-sm"><div className="flex items-start justify-between"><div><h2 className="font-bold text-foreground">Platform mix</h2><p className="mt-1 text-sm text-muted-foreground">Relative volume across your platform.</p></div></div><div className="mt-8 space-y-6">{mix.map((item) => <div key={item.label}><div className="mb-2 flex justify-between text-sm"><span className="font-medium text-foreground">{item.label}</span><span className="font-semibold text-foreground">{item.value}</span></div><div className="h-3 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full ${item.color}`} style={{ width: `${(item.value / maximum) * 100}%` }} /></div></div>)}</div></section><section className="rounded-2xl border border-border bg-card p-5 shadow-sm"><h2 className="font-bold text-foreground">Activity snapshot</h2><p className="mt-1 text-sm text-muted-foreground">A quick view of key platform totals.</p><div className="mt-8 flex h-44 items-end justify-around gap-5 border-b border-border px-4">{mix.map((item) => <div key={item.label} className="flex h-full flex-1 flex-col justify-end"><div className={`mx-auto w-full max-w-14 rounded-t-xl ${item.color}`} style={{ height: `${Math.max((item.value / maximum) * 100, item.value ? 8 : 2)}%` }} /><p className="mt-3 text-center text-xs font-medium text-muted-foreground">{item.label}</p></div>)}</div></section></div>
+      <div data-chart="color" className="mt-6 grid gap-5 lg:grid-cols-2"><section className="rounded-2xl border border-border bg-card p-5 shadow-sm"><div className="flex items-start justify-between"><div><h2 className="font-bold text-foreground">Platform mix</h2><p className="mt-1 text-sm text-muted-foreground">Relative volume across your platform.</p></div></div><div className="mt-8 space-y-6">{mix.map((item) => <div key={item.label}><div className="mb-2 flex justify-between text-sm"><span className="font-medium text-foreground">{item.label}</span><span className="font-semibold text-foreground">{item.value}</span></div><div className="h-3 overflow-hidden rounded-full bg-muted"><div className={`h-full rounded-full ${item.color}`} style={{ width: `${(item.value / maximum) * 100}%` }} /></div></div>)}</div></section><section className="rounded-2xl border border-border bg-card p-5 shadow-sm"><h2 className="font-bold text-foreground">Activity snapshot</h2><p className="mt-1 text-sm text-muted-foreground">A quick view of key platform totals.</p><div className="mt-8 flex h-44 items-end justify-around gap-5 border-b border-border px-4">{mix.map((item) => <div key={item.label} className="flex h-full flex-1 flex-col justify-end"><div className={`mx-auto w-full max-w-14 rounded-t-xl ${item.color}`} style={{ height: `${Math.max((item.value / maximum) * 100, item.value ? 8 : 2)}%` }} /><p className="mt-3 text-center text-xs font-medium text-muted-foreground">{item.label}</p></div>)}</div></section></div>
 
     </main>
   );

@@ -2,6 +2,9 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { ALL, FilterSelect, STATUS_OPTIONS, matches, recordStatus } from "@/components/admin/FilterSelect";
+import { SubscritptionStatus } from "@/utils/contants";
+
 import { Button } from "@/components/ui/button";
 import { BusinessEditDialog } from "@/components/admin/BusinessEditDialog";
 import { statusColorMap } from "@/utils/contants";
@@ -11,6 +14,8 @@ export default function BusinesssPage() {
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState(ALL);
+  const [planFilter, setPlanFilter] = useState(ALL);
   const [selected, setSelected] = useState<any | null>(null);
   const itemsPerPage = 10;
 
@@ -23,7 +28,9 @@ export default function BusinesssPage() {
   }, []);
 
   const filteredOrgs = businesss?.filter((org: any) =>
-    org.name.toLowerCase().includes(search.toLowerCase())
+    org.name?.toLowerCase().includes(search.toLowerCase()) &&
+    matches(statusFilter, recordStatus(org)) &&
+    (planFilter === ALL || (planFilter === "none" ? !org.subscription : matches(planFilter, org.subscription?.status)))
   );
 
   const totalPages = Math.ceil(filteredOrgs.length / itemsPerPage);
@@ -54,6 +61,11 @@ export default function BusinesssPage() {
             setCurrentPage(1);
           }}
         />
+      </div>
+
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} options={STATUS_OPTIONS} />
+        <FilterSelect label="Plan" value={planFilter} onChange={(v) => { setPlanFilter(v); setCurrentPage(1); }} options={[...Object.values(SubscritptionStatus).map((s) => ({ value: s, label: s.charAt(0).toUpperCase() + s.slice(1) })), { value: "none", label: "No plan" }]} />
       </div>
 
       {/* Table */}

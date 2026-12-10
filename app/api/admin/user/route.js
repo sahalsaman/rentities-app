@@ -15,7 +15,7 @@ export async function GET(request) {
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
-    const users = await UserModel.find()
+    const users = await UserModel.find().select("-otp -otpExpireTime -password").sort({ createdAt: -1 }).lean()
 
     return NextResponse.json(users, { status: 200 });
   } catch (err) {

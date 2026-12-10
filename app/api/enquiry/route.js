@@ -3,6 +3,7 @@ import connectMongoDB from "@/lib/db";
 import LeadModel from "@/models/Lead";
 import { UserRoles } from "@/utils/contants";
 import { getTokenValue } from "@/utils/tokenHandler";
+import { notifyAdmin } from "@/lib/admin-notify";
 
 export async function GET(request) {
   try {
@@ -27,6 +28,12 @@ export async function POST(request) {
     const body = await request.json();
 
     const lead = await LeadModel.create(body);
+    await notifyAdmin({
+      type: "enquiry",
+      title: "New enquiry",
+      message: `${lead.name}${lead.phone ? ` · ${lead.countryCode || ""} ${lead.phone}` : ""}${lead.message ? ` · ${String(lead.message).slice(0, 120)}` : ""}`,
+      href: "/admin/enquiries",
+    });
 
     return NextResponse.json(lead, { status: 201 });
   } catch (err) {

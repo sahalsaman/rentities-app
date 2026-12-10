@@ -3,6 +3,7 @@ import BookingModel from "@/models/Booking";
 import InvoiceModel from "@/models/Invoice";
 import { BookingStatus, InvoiceStatus, RentAmountType, UnitStatus, SubscritptionPlan, SubscritptionStatus, SubscritptionPaymentStatus } from "@/utils/contants";
 import { computeBusinessBill, getPricing } from "@/lib/subscription-billing";
+import { notifyAdmin } from "@/lib/admin-notify";
 import { sendInvoiceToWhatsApp } from "@/utils/sendToWhatsApp";
 import { NextResponse } from "next/server";
 import { BusinessModel, SubscriptionPaymentModel } from "@/models/Business";
@@ -205,6 +206,8 @@ const generateSubscriptionPayment = async () => {
       "subscription.status": { $in: [SubscritptionStatus.FREE, SubscritptionStatus.ACTIVE] },
     });
 
+    let created = 0;
+    let billed = 0;
     for (const org of businesses) {
       const sub = org.subscription;
       if (!sub) continue;
@@ -244,7 +247,18 @@ const generateSubscriptionPayment = async () => {
         }
       );
 
+      created += 1;
+      billed += total;
       console.log(`Created subscription invoice for ${org.name}: ${pricing.currency}${total}`);
+    }
+
+    if (created > 0) {
+      await notifyAdmin({
+        type: "invoice",
+        title: "Subscription invoices created",
+        message: `${created} ${created === 1 ? "invoice" : "invoices"} for ${monthStart.toLocaleDateString("en-IN", { month: "long", year: "numeric" })}, ${pricing.currency}${billed.toLocaleString("en-IN")} in total`,
+        href: "/admin/payments",
+      });
     }
   } catch (error) {
     console.error("Subscription billing cron error:", error);

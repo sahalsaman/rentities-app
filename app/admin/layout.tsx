@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { BarChart3, Building2, ChevronDown, CreditCard, LayoutDashboard, LogOut, Menu, MessageSquareText, ReceiptIndianRupee, Tags, UserRound, Users, X } from 'lucide-react';
+import { BarChart3, Bell, Building2, ChevronDown, CreditCard, LayoutDashboard, LogOut, Menu, MessageSquareText, ReceiptIndianRupee, Tags, UserRound, Users, X } from 'lucide-react';
 import { app_config } from "@/app/app-config";
 import { UserRoles } from '@/utils/contants';
 import { isActivePath, type NavItem } from '@/components/layout/mobile-tab-bar';
@@ -20,6 +20,7 @@ const navigation: NavItem[] = [
   { title: 'Subscription invoices', path: '/admin/payments', icon: CreditCard },
   { title: 'Enquiries', path: '/admin/enquiries', icon: MessageSquareText },
   { title: 'Leads', path: '/admin/leads', icon: Tags },
+  { title: 'Notifications', path: '/admin/notifications', icon: Bell },
 ];
 
 /** SaaS admin console. data-theme="admin" switches every token to black and white. */
@@ -29,6 +30,19 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [user, setUser] = useState<any>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [unread, setUnread] = useState(0);
+
+  // Unread admin notifications for the header bell; refreshed on navigation and when the list changes.
+  useEffect(() => {
+    const load = () =>
+      fetch('/api/admin/notifications', { credentials: 'include' })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => d && setUnread(d.unread || 0))
+        .catch(() => {});
+    load();
+    window.addEventListener('admin-notifications-changed', load);
+    return () => window.removeEventListener('admin-notifications-changed', load);
+  }, [pathname]);
 
   useEffect(() => {
     const fetchUser = async () => {
@@ -114,7 +128,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </button>
             <h1 className="text-lg font-bold">{pageTitle}</h1>
           </div>
-          <div className="relative">
+          <div className="relative flex items-center gap-2">
+            <Link href="/admin/notifications" aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} className="relative grid size-10 place-items-center rounded-lg hover:bg-muted">
+              <Bell size={20} />
+              {unread > 0 && (
+                <span className="absolute right-1 top-1 grid min-w-4 place-items-center rounded-full bg-foreground px-1 text-[10px] font-bold leading-4 text-background">{unread > 9 ? '9+' : unread}</span>
+              )}
+            </Link>
             <button
               onClick={() => setProfileOpen((open) => !open)}
               aria-expanded={profileOpen}
@@ -125,7 +145,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <ChevronDown size={16} className="text-muted-foreground" />
             </button>
             {profileOpen && (
-              <div className="absolute right-0 mt-2 w-48 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-raised">
+              <div className="absolute right-0 top-full mt-2 w-48 overflow-hidden rounded-xl border border-border bg-card py-1 shadow-raised">
                 <Link href="/admin/profile" className="flex items-center gap-2 px-4 py-2.5 text-sm hover:bg-muted"><UserRound size={16} /> Profile</Link>
                 <button onClick={logout} className="flex w-full items-center gap-2 px-4 py-2.5 text-sm hover:bg-muted"><LogOut size={16} /> Sign out</button>
               </div>

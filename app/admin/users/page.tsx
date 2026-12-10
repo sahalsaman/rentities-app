@@ -2,6 +2,9 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { ALL, FilterSelect, STATUS_OPTIONS, matches, recordStatus } from "@/components/admin/FilterSelect";
+import { UserRoles } from "@/utils/contants";
+
 import { Button } from "@/components/ui/button";
 import { UserDetailDialog } from "@/components/admin/UserDetailDialog";
 
@@ -10,6 +13,8 @@ export default function UsersPage() {
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [roleFilter, setRoleFilter] = useState(ALL);
+  const [statusFilter, setStatusFilter] = useState(ALL);
   const [selected, setSelected] = useState<any | null>(null);
   const itemsPerPage = 10;
 
@@ -22,7 +27,9 @@ export default function UsersPage() {
   }, []);
 
   const filteredOrgs = users?.filter((user: any) =>
-    user?.firstName?.toLowerCase().includes(search.toLowerCase())
+    `${user?.firstName || ""} ${user?.lastName || ""} ${user?.phone || ""}`.toLowerCase().includes(search.toLowerCase()) &&
+    matches(roleFilter, user?.role) &&
+    matches(statusFilter, recordStatus(user))
   );
 
   const totalPages = Math.ceil(filteredOrgs.length / itemsPerPage);
@@ -52,6 +59,11 @@ export default function UsersPage() {
             setCurrentPage(1);
           }}
         />
+      </div>
+
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <FilterSelect label="Role" value={roleFilter} onChange={(v) => { setRoleFilter(v); setCurrentPage(1); }} options={Object.values(UserRoles)} />
+        <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} options={STATUS_OPTIONS} />
       </div>
 
       {/* Table */}
@@ -96,7 +108,7 @@ export default function UsersPage() {
 
                   <td className="px-4 py-3">
                     <Button size="sm" variant="ink" onClick={() => setSelected(user)}>
-                      View
+                      Edit
                     </Button>
                   </td>
                 </tr>
@@ -130,7 +142,7 @@ export default function UsersPage() {
           </button>
         </div>
       )}
-      <UserDetailDialog user={selected} onClose={() => setSelected(null)} />
+      <UserDetailDialog user={selected} onClose={() => setSelected(null)} onSaved={(u) => setUsers((list) => list.map((x) => (x._id === u._id ? u : x)))} />
     </div>
   );
 }

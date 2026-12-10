@@ -3,13 +3,18 @@ import { Fragment, useState, useEffect } from "react";
 import { SubscriptionInvoiceLines } from "@/components/SubscriptionInvoiceLines";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { ALL, FilterSelect, STATUS_OPTIONS, matches, recordStatus } from "@/components/admin/FilterSelect";
+
 import { statusColorMap } from "@/utils/contants";
+
+const INVOICE_STATUSES = ["Pending", "Paid", "Due", "Overdue", "Carry forwarded", "Cancelled"];
 
 export default function PaymentsPage() {
   const [payments, setPayments] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState(ALL);
   const [openId, setOpenId] = useState<string | null>(null);
   const itemsPerPage = 10;
 
@@ -22,7 +27,8 @@ export default function PaymentsPage() {
   }, []);
 
   const filteredOrgs = payments?.filter((payment: any) =>
-    `${payment.businessId?.name || ""} ${payment.plan || ""}`.toLowerCase().includes(search.toLowerCase())
+    `${payment.businessId?.name || ""} ${payment.plan || ""} ${payment.invoiceNumber || ""}`.toLowerCase().includes(search.toLowerCase()) &&
+    matches(statusFilter, payment.status || "Pending")
   );
 
   const totalPages = Math.ceil(filteredOrgs.length / itemsPerPage);
@@ -56,6 +62,10 @@ export default function PaymentsPage() {
             setCurrentPage(1);
           }}
         />
+      </div>
+
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} options={INVOICE_STATUSES} />
       </div>
 
       {/* Table */}

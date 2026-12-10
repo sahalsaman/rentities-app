@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import { BusinessModel } from "@/models/Business";
 import { SubscriptionBillingCycle, SubscritptionPlan, SubscritptionStatus, UserRoles } from "@/utils/contants";
 import { sendOTPText } from "@/utils/sendToWhatsApp";
+import { notifyAdmin } from "@/lib/admin-notify";
 
 export async function POST(request) {
   await connectMongoDB();
@@ -68,6 +69,13 @@ export async function POST(request) {
       unitPrice: 0,
       paymentMethod: "razorpay",
     },
+  });
+
+  await notifyAdmin({
+    type: "business",
+    title: "New business signed up",
+    message: `${businessName || "A business"} · ${name}${lastName ? ` ${lastName}` : ""} (${countryCode || ""} ${phone})`,
+    href: "/admin/business",
   });
 
   await UserModel.findByIdAndUpdate(newUser._id, { businessId: org?._id })

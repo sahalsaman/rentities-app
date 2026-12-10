@@ -2,6 +2,9 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { ALL, FilterSelect, STATUS_OPTIONS, matches, recordStatus } from "@/components/admin/FilterSelect";
+import { PropertyType } from "@/utils/contants";
+
 import { Button } from "@/components/ui/button";
 import { PropertyEditDialog } from "@/components/admin/PropertyEditDialog";
 
@@ -10,6 +13,9 @@ export default function PropertiesPage() {
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [typeFilter, setTypeFilter] = useState(ALL);
+  const [planFilter, setPlanFilter] = useState(ALL);
+  const [statusFilter, setStatusFilter] = useState(ALL);
   const [selected, setSelected] = useState<any | null>(null);
   const [pricing, setPricing] = useState<any[]>([]);
   useEffect(() => { apiFetch("/api/admin/pricing").then((r) => r.json()).then((d) => setPricing(d?.prices || [])).catch(() => {}); }, []);
@@ -23,8 +29,13 @@ export default function PropertiesPage() {
     fetchProperties();
   }, []);
 
+  const planOf = (pro: any) =>
+    pro.subscriptionUnitPrice != null ? "special" : (pricing.find((p) => p.propertyType === pro.category)?.unitPrice || 0) > 0 ? "paid" : "free";
   const filteredOrgs = properties?.filter((pro: any) =>
-    pro.name.toLowerCase().includes(search.toLowerCase())
+    pro.name?.toLowerCase().includes(search.toLowerCase()) &&
+    matches(typeFilter, pro.category) &&
+    (planFilter === ALL || planOf(pro) === planFilter) &&
+    matches(statusFilter, recordStatus(pro))
   );
 
   const totalPages = Math.ceil(filteredOrgs.length / itemsPerPage);
@@ -54,6 +65,12 @@ export default function PropertiesPage() {
             setCurrentPage(1);
           }}
         />
+      </div>
+
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:flex-wrap">
+        <FilterSelect label="Type" value={typeFilter} onChange={(v) => { setTypeFilter(v); setCurrentPage(1); }} options={Object.values(PropertyType)} />
+        <FilterSelect label="Plan" value={planFilter} onChange={(v) => { setPlanFilter(v); setCurrentPage(1); }} options={[{ value: "paid", label: "Plan price" }, { value: "special", label: "Special price" }, { value: "free", label: "Free type" }]} />
+        <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setCurrentPage(1); }} options={STATUS_OPTIONS} />
       </div>
 
       {/* Table */}

@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { ALL, FilterSelect, matches } from "@/components/admin/FilterSelect";
+import { LeadStatus } from "@/utils/contants";
 import { Button } from "@/components/ui/button";
 import LeadForm from "./LeadForm";
 
@@ -12,6 +14,7 @@ export default function LeadsPage() {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState(ALL);
   const size = 10;
 
   const fetchLeads = async () => {
@@ -22,8 +25,9 @@ export default function LeadsPage() {
     fetchLeads();
   }, []);
 
-  const filtered = leads.filter((l) =>
-    l?.name?.toLowerCase().includes(search?.toLowerCase())
+  const filtered = leads.filter((l: any) =>
+    `${l?.name || ""} ${l?.phone || ""}`.toLowerCase().includes(search.toLowerCase()) &&
+    (statusFilter === ALL ? true : statusFilter === "none" ? !l?.status : matches(statusFilter, l?.status))
   );
 
   const totalPages = Math.ceil(filtered.length / size);
@@ -52,6 +56,10 @@ export default function LeadsPage() {
           + Add Lead
         </Button>
    </div>
+
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row">
+        <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setPage(1); }} options={[...Object.values(LeadStatus), { value: "none", label: "No status" }]} />
+      </div>
 
       {/* Table */}
       <div className="admin-table-shell">

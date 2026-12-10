@@ -2,12 +2,18 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { Button } from "@/components/ui/button";
+import LeadForm from "../leads/LeadForm";
+import { ALL, FilterSelect, matches } from "@/components/admin/FilterSelect";
+import { LeadStatus } from "@/utils/contants";
 
 export default function EnquiryPage() {
   const [enquiries, setEnquiries] = useState<any[]>([]);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [statusFilter, setStatusFilter] = useState(ALL);
+  const [editData, setEditData] = useState<any>(null);
   const size = 10;
 
   const fetchEnquiries = async () => {
@@ -18,8 +24,9 @@ export default function EnquiryPage() {
     fetchEnquiries();
   }, []);
 
-  const filtered = enquiries.filter((e:any) =>
-    e.name.toLowerCase().includes(search.toLowerCase())
+  const filtered = enquiries.filter((e: any) =>
+    `${e?.name || ""} ${e?.phone || ""}`.toLowerCase().includes(search.toLowerCase()) &&
+    (statusFilter === ALL ? true : statusFilter === "none" ? !e?.status : matches(statusFilter, e?.status))
   );
 
   const totalPages = Math.ceil(filtered.length / size);
@@ -38,6 +45,10 @@ export default function EnquiryPage() {
         value={search}
         onChange={(e) => { setSearch(e.target.value); setPage(1); }}
       />
+
+      <div className="mb-4 flex flex-col gap-2 sm:flex-row">
+        <FilterSelect label="Status" value={statusFilter} onChange={(v) => { setStatusFilter(v); setPage(1); }} options={[...Object.values(LeadStatus), { value: "none", label: "No status" }]} />
+      </div>
 
       {/* Table */}
       <div className="admin-table-shell">
@@ -64,9 +75,9 @@ export default function EnquiryPage() {
                 <td className="px-4 py-3">{e.status}</td>
                 <td className="px-4 py-3">{e.message}</td>
                 <td className="px-4 py-3">
-                  <button className="px-3 py-1 bg-black text-white rounded text-sm">
+                  <Button size="sm" variant="ink" onClick={() => setEditData(e)}>
                     View
-                  </button>
+                  </Button>
                 </td>
               </tr>
             ))}
@@ -97,6 +108,7 @@ export default function EnquiryPage() {
           </button>
         </div>
       )}
+      <LeadForm open={!!editData} onClose={() => setEditData(null)} editData={editData} refresh={fetchEnquiries} />
     </div>
   );
 }

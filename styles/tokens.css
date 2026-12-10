@@ -150,3 +150,12 @@
   --chart-4: #d4d4d8;
   --chart-5: #3f3f46;
 }
+
+/* Admin exception: charts keep the brand colours inside the monochrome console. */
+[data-theme="admin"] [data-chart="color"] {
+  --chart-1: #2453d6;
+  --chart-2: #0e9f6e;
+  --chart-3: #f59e0b;
+  --chart-4: #7c8db5;
+  --chart-5: #d23b4e;
+}
