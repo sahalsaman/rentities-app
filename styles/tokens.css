@@ -1,0 +1,161 @@
+/*
+ * Rentities design tokens: the single source of colour, type, radius and shadow.
+ * Components read these through Tailwind utilities (bg-primary, text-muted-foreground,
+ * bg-success-soft ...). Pages should never hard-code hex values.
+ *
+ * Themes:
+ *   default            tenant (/user), business (/business), auth, public pages
+ *   [data-theme=admin] SaaS admin console: black and white only
+ */
+
+@theme inline {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "SFMono-Regular", Consolas, monospace;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-canvas: var(--canvas);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-ink: var(--ink);
+  --color-ink-foreground: var(--ink-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-destructive: var(--danger);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+
+  --shadow-card: 0 1px 2px rgb(14 23 38 / 0.04), 0 1px 3px rgb(14 23 38 / 0.06);
+  --shadow-raised: 0 12px 32px -12px rgb(14 23 38 / 0.25);
+  --shadow-bar: 0 -6px 20px rgb(14 23 38 / 0.06);
+
+  /* Kept so older classes keep resolving while pages migrate. */
+  --color-brand-dark: var(--ink);
+}
+
+:root {
+  --radius: 0.75rem;
+
+  --background: #ffffff;
+  --canvas: #f4f6fa;
+  --foreground: #0e1726;
+  --card: #ffffff;
+  --card-foreground: #0e1726;
+  --popover: #ffffff;
+  --popover-foreground: #0e1726;
+
+  --primary: #2453d6;
+  --primary-hover: #1c43b3;
+  --primary-foreground: #ffffff;
+  --primary-soft: #eaf0ff;
+
+  --secondary: #eef1f6;
+  --secondary-foreground: #0e1726;
+  --muted: #eef1f6;
+  --muted-foreground: #5b6476;
+  --accent: #eaf0ff;
+  --accent-foreground: #1c43b3;
+
+  --ink: #0e1726;
+  --ink-foreground: #ffffff;
+
+  --border: #e3e7ee;
+  --input: #d5dbe5;
+  --ring: #2453d6;
+
+  --success: #0e9f6e;
+  --success-soft: #e6f6ef;
+  --warning: #b45309;
+  --warning-soft: #fef3c7;
+  --danger: #d23b4e;
+  --danger-soft: #fdecee;
+  --info: #0369a1;
+  --info-soft: #e0f2fe;
+
+  --chart-1: #2453d6;
+  --chart-2: #0e9f6e;
+  --chart-3: #f59e0b;
+  --chart-4: #7c8db5;
+  --chart-5: #d23b4e;
+}
+
+/* SaaS admin: monochrome. Status colours collapse to greys; meaning is carried by labels and dots. */
+[data-theme="admin"] {
+  --canvas: #fafafa;
+  --foreground: #0a0a0a;
+  --card-foreground: #0a0a0a;
+  --popover-foreground: #0a0a0a;
+
+  --primary: #0a0a0a;
+  --primary-hover: #27272a;
+  --primary-foreground: #ffffff;
+  --primary-soft: #f4f4f5;
+
+  --secondary: #f4f4f5;
+  --secondary-foreground: #0a0a0a;
+  --muted: #f4f4f5;
+  --muted-foreground: #71717a;
+  --accent: #f4f4f5;
+  --accent-foreground: #0a0a0a;
+
+  --ink: #0a0a0a;
+  --border: #e4e4e7;
+  --input: #d4d4d8;
+  --ring: #0a0a0a;
+
+  --success: #0a0a0a;
+  --success-soft: #f4f4f5;
+  --warning: #52525b;
+  --warning-soft: #f4f4f5;
+  --danger: #0a0a0a;
+  --danger-soft: #e4e4e7;
+  --info: #3f3f46;
+  --info-soft: #f4f4f5;
+
+  --chart-1: #0a0a0a;
+  --chart-2: #52525b;
+  --chart-3: #a1a1aa;
+  --chart-4: #d4d4d8;
+  --chart-5: #3f3f46;
+}
+
+/* Admin exception: charts keep the brand colours inside the monochrome console. */
+[data-theme="admin"] [data-chart="color"] {
+  --chart-1: #2453d6;
+  --chart-2: #0e9f6e;
+  --chart-3: #f59e0b;
+  --chart-4: #7c8db5;
+  --chart-5: #d23b4e;
+}

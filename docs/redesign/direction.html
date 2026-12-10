@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rentities redesign direction</title>
+<meta name="claude:search" content="A design proposal for the Rentities rental management app. It shows the new colour system, type, phone mock-ups of the tenant and owner home screens, the black and white admin style, and the planned folder and component restructure, step by step.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm product spec, a studio handing over a design system.
+   IDEA: a printed brand sheet: swatches, type, then the phones themselves.
+   PICTURE: two phone mock-ups of the real home screens in the new colours.
+   COLOUR and TYPE: Rentities blue + ink + paid/due/overdue; admin in black and white. Plus Jakarta Sans.
+   LAYOUT: phones first, then swatches, then the restructure plan as a ruled table. */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fa,#0d1219);--panel:light-dark(#fff,#151c26);--ink:light-dark(#0e1726,#e9eef6);--mut:light-dark(#5b6476,#9aa6b8);--line:light-dark(#e3e7ee,#263142);
+--b:#2453d6;--b2:#1c43b3;--bs:#eaf0ff;--ok:#0e9f6e;--oks:#e6f6ef;--due:#b45309;--dues:#fef3c7;--bad:#d23b4e;--bads:#fdecee}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px);max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.05;margin:0 0 10px;text-wrap:balance;letter-spacing:-.02em}
+h2{font-size:24px;margin:0 0 14px;letter-spacing:-.01em}p{margin:0 0 12px;max-width:68ch}.mut{color:var(--mut)}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:40px;align-items:center}
+.phones{display:flex;gap:22px;justify-content:center;flex-wrap:wrap}
+.ph{width:270px;border-radius:34px;background:#0e1726;padding:9px;box-shadow:0 30px 60px -25px rgb(14 23 38/.5)}
+.sc{border-radius:27px;background:#f4f6fa;height:540px;overflow:hidden;position:relative;color:#0e1726;font-size:12px}
+.top{display:flex;align-items:center;gap:9px;padding:16px 14px 10px;background:#fff;border-bottom:1px solid #e3e7ee}
+.av{width:32px;height:32px;border-radius:10px;display:grid;place-items:center;font-weight:700;color:#fff;background:var(--b)}
+.top b{display:block;font-size:13px}.top small{color:#5b6476;font-size:10.5px}
+.pad{padding:12px}.card{background:#fff;border:1px solid #e3e7ee;border-radius:14px;padding:12px;margin-bottom:10px}
+.heroc{background:var(--b);color:#fff;border:0}.heroc small{opacity:.8}.heroc .amt{font-size:24px;font-weight:800;margin:2px 0 8px}
+.btn{display:inline-block;background:#fff;color:var(--b);font-weight:700;border-radius:10px;padding:8px 12px;font-size:11.5px}
+.btnp{background:var(--b);color:#fff}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pill{font-size:10px;font-weight:700;border-radius:99px;padding:2px 8px}.ok{background:var(--oks);color:var(--ok)}.due{background:var(--dues);color:var(--due)}.bad{background:var(--bads);color:var(--bad)}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.stat b{font-size:18px;display:block}.stat small{color:#5b6476}
+.ink{background:#0e1726;color:#fff;border:0}
+.tab{position:absolute;inset:auto 0 0;display:flex;background:#fff;border-top:1px solid #e3e7ee;padding:8px 6px 14px}
+.tab span{flex:1;text-align:center;font-size:10px;color:#5b6476;padding:6px 0;border-radius:10px}.tab .on{color:var(--b);background:var(--bs);font-weight:700}
+.ic{width:16px;height:16px;border-radius:5px;background:#cbd5e1;margin:0 auto 3px}.on .ic{background:var(--b)}
+.sw{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:22px}
+.s{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.s i{display:block;height:64px}.s div{padding:9px 11px;font-size:13px}.s code{color:var(--mut);font-size:12px}
+.adm{display:grid;grid-template-columns:150px 1fr;border-radius:16px;overflow:hidden;border:1px solid var(--line);max-width:760px;font-size:13px;background:#fff;color:#0a0a0a}
+.adm nav{background:#0a0a0a;color:#a1a1aa;padding:14px 10px}.adm nav span{display:block;padding:7px 9px;border-radius:8px}.adm nav .on{background:#fff;color:#0a0a0a;font-weight:700}
+.adm main{padding:14px}.adm table{width:100%;border-collapse:collapse}.adm td,.adm th{border-bottom:1px solid #e4e4e7;padding:7px 4px;text-align:left}.adm th{color:#71717a;font-weight:600;font-size:11.5px}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#0a0a0a;margin-right:5px}.dot.o{background:#a1a1aa}
+.kb{display:inline-block;background:#0a0a0a;color:#fff;border-radius:9px;padding:7px 12px;font-weight:700;font-size:12px}
+table.plan{width:100%;border-collapse:collapse;background:var(--panel);border-radius:14px;overflow:hidden}
+.plan th,.plan td{padding:12px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;font-size:15px}.plan th{font-size:13px;color:var(--mut)}
+pre{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;font-size:13px;line-height:1.5;overflow-x:auto}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:6px}
+@media(max-width:800px){.hero{grid-template-columns:1fr}.adm{grid-template-columns:1fr}.adm nav{display:flex;gap:4px;overflow-x:auto}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:12px}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head><body>
+
+<section class="band hero">
+<div>
+<h1>One calm blue system for tenants and owners, black and white for admin</h1>
+<p class="mut">Today the app mixes slate and gray, a black default button with blue overrides, Arial, and CSS that repaints colours with <code>!important</code>. "Paid" and "Pending" invoices share the same amber. This direction replaces all of that with one set of tokens and shared components.</p>
+<ul>
+<li><b>Tenant and business</b>: Rentities blue for actions, deep ink for text, white cards on a cool grey canvas.</li>
+<li><b>Money states always mean the same thing</b>: green paid, amber due, red overdue.</li>
+<li><b>Phone first</b>: 44px touch targets, 16px inputs, bottom tab bar, forms open as bottom sheets.</li>
+<li><b>Admin</b>: black, white and zinc greys only.</li>
+</ul>
+</div>
+<div class="phones">
+<div class="ph"><div class="sc">
+<div class="top"><div class="av">SK</div><div><small>Cozy 1 · Unit 2</small><b>Hi, Shayan</b></div></div>
+<div class="pad">
+<div class="card heroc"><small>Rent due 17 Nov</small><div class="amt">₹10,000</div><span class="btn">Pay now</span></div>
+<div class="card"><div class="row"><b>Rent</b><b>₹10,000</b></div><div class="row"><small class="mut">Due 17 Nov 2027</small><span class="pill due">Due</span></div></div>
+<div class="card"><div class="row"><b>Advance</b><b>₹15,000</b></div><div class="row"><small class="mut">Paid 17 Nov 2027</small><span class="pill ok">Paid</span></div></div>
+<div class="g2"><div class="card">Complaints</div><div class="card">Co-guests</div></div>
+</div>
+<div class="tab"><span class="on"><i class="ic"></i>Home</span><span><i class="ic"></i>Invoices</span><span><i class="ic"></i>Property</span><span><i class="ic"></i>Profile</span></div>
+</div></div>
+<div class="ph"><div class="sc">
+<div class="top"><div class="av">R</div><div><small>Property</small><b>Cozy 1 · PG/Hostel ▾</b></div></div>
+<div class="pad">
+<div class="card ink"><small style="opacity:.7">This month</small><div class="row" style="margin-top:4px"><div><b style="font-size:20px">₹0</b><br><small style="opacity:.7">received of ₹10,000</small></div><span class="pill due">1 due</span></div></div>
+<div class="g2"><div class="card stat"><b>3</b><small>Units</small></div><div class="card stat"><b>2</b><small>Available</small></div><div class="card stat"><b>1</b><small>Tenants</small></div><div class="card stat"><b>0</b><small>On notice</small></div></div>
+<div class="card"><div class="row"><b>Unit 2</b><span class="pill due">Partly booked</span></div><small class="mut">1 of 3 beds · ₹10,000</small></div>
+<span class="btn btnp" style="display:block;text-align:center;padding:11px">+ New booking</span>
+</div>
+<div class="tab"><span class="on"><i class="ic"></i>Home</span><span><i class="ic"></i>Invoices</span><span><i class="ic"></i>Units</span><span><i class="ic"></i>Tenants</span><span><i class="ic"></i>More</span></div>
+</div></div>
+</div>
+</section>
+
+<section class="band">
+<h2>Colour tokens: tenant and business</h2>
+<div class="sw">
+<div class="s"><i style="background:#2453d6"></i><div>Primary<br><code>#2453D6</code></div></div>
+<div class="s"><i style="background:#eaf0ff"></i><div>Primary soft<br><code>#EAF0FF</code></div></div>
+<div class="s"><i style="background:#0e1726"></i><div>Ink (text, dark cards)<br><code>#0E1726</code></div></div>
+<div class="s"><i style="background:#5b6476"></i><div>Muted text<br><code>#5B6476</code></div></div>
+<div class="s"><i style="background:#f4f6fa;border-bottom:1px solid #e3e7ee"></i><div>Canvas<br><code>#F4F6FA</code></div></div>
+<div class="s"><i style="background:#0e9f6e"></i><div>Paid / success<br><code>#0E9F6E</code></div></div>
+<div class="s"><i style="background:#b45309"></i><div>Due / warning<br><code>#B45309</code></div></div>
+<div class="s"><i style="background:#d23b4e"></i><div>Overdue / danger<br><code>#D23B4E</code></div></div>
+</div>
+<p class="mut">Type: Plus Jakarta Sans, four sizes (13, 15, 18, 24). Radius 12px for controls, 16px for cards. One shadow level. All text meets WCAG AA contrast.</p>
+</section>
+
+<section class="band">
+<h2>Admin: black and white</h2>
+<div class="adm"><nav><span class="on">Overview</span><span>Businesses</span><span>Properties</span><span>Users</span><span>Payments</span></nav>
+<main><div class="row" style="margin-bottom:10px"><b style="font-size:16px">Businesses</b><span class="kb">Add business</span></div>
+<table><tr><th>Name</th><th>Plan</th><th>Status</th></tr><tr><td>Cozy Living</td><td>Pro</td><td><span class="dot"></span>Active</td></tr><tr><td>Green Nest PG</td><td>Free</td><td><span class="dot o"></span>Trial</td></tr></table></main></div>
+</section>
+
+<section class="band">
+<h2>Restructure</h2>
+<p>All colours live in one tokens file; components read tokens, pages compose components. The CSS that repaints classes with <code>!important</code> and <code>body:has(...)</code> goes away. Admin switches theme with <code>data-theme="admin"</code> on its layout.</p>
+<pre>styles/
+  tokens.css            colours, type, radius, shadows (+ admin theme)
+  globals.css           base reset only
+components/
+  ui/                   Button, Input, Select, Card, Badge, StatusBadge,
+                        Sheet (bottom sheet on phone), Skeleton, EmptyState
+  layout/               AppShell, TopBar, MobileTabBar, AdminSidebar, PageHeader
+  business/             PropertyCard, UnitCard, BookingCard, *FormModal ...
+  tenant/               InvoiceRow, PaymentCard ...
+  admin/                DataTable, StatTile
+lib/
+  status.ts             one map: invoice/unit/subscription status -> label + tone
+  format.ts             currency and date formatting</pre>
+<table class="plan stack"><thead><tr><th>Step</th><th>What changes</th><th>Reviewable result</th></tr></thead><tbody>
+<tr><td>1. Foundation</td><td>Tokens, font, shared UI and layout components, status map. Old global overrides removed.</td><td>Every page picks up the new colours and type</td></tr>
+<tr><td>2. Tenant area</td><td>Dashboard, invoices, property, profile, notifications, payment page rebuilt on the components.</td><td>Tenant app on a phone</td></tr>
+<tr><td>3. Business area</td><td>Dashboard, units, invoices, tenants, bookings, business; forms as bottom sheets; tables become card lists on phones.</td><td>Owner app on a phone</td></tr>
+<tr><td>4. Admin</td><td>Black and white theme, shared DataTable, mobile menu.</td><td>Admin on desktop and phone</td></tr>
+<tr><td>5. Login and website</td><td>Auth screens, then the public site gets the same tokens and font.</td><td>Login and rentities.in pages</td></tr>
+</tbody></table>
+<p class="mut" style="margin-top:12px">APIs, routes and data stay exactly as they are. Each step is its own commit on a <code>redesign</code> branch, checked on a phone viewport in the running app.</p>
+</section>
+</body></html>
