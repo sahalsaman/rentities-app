@@ -2,8 +2,8 @@ import UserModel from "@/models/User";
 import connectMongoDB from "@/lib/db";
 import { NextResponse } from "next/server";
 import { BusinessModel } from "@/models/Business";
-import { SubscriptionBillingCycle, SubscritptionStatus, UserRoles } from "@/utils/contants";
-import { subscription_plans } from "@/utils/data";
+import { SubscriptionBillingCycle, SubscritptionPlan, SubscritptionStatus, UserRoles } from "@/utils/contants";
+import { getPricing, trialEndsAt } from "@/lib/subscription-billing";
 import { sendOTPText } from "@/utils/sendToWhatsApp";
 
 export async function POST(request) {
@@ -54,23 +54,24 @@ export async function POST(request) {
     disabled: false,
   });
 
-  const selected_plan = subscription_plans.find((i) => i.id === "arp_subscription_trial");
-
+  // New businesses start on a free trial of the per-property-type plan; the admin sets its length.
+  const { trialDays } = await getPricing();
   const startDate = new Date();
-  // const endDate = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
+  const trialEnd = trialEndsAt(startDate, trialDays);
 
   const org = await BusinessModel.create({
     name: businessName,
     owner: newUser._id,
     subscription: {
-      plan: selected_plan.plan,
-      planId: selected_plan.id,
+      plan: SubscritptionPlan.PER_UNIT,
+      planId: "per_property_type",
       status: SubscritptionStatus.FREE,
       startDate,
-      // endDate,
-      billingCycle: selected_plan.billingCycle || SubscriptionBillingCycle.MONTHLY,
-      unitPrice: selected_plan.amount,
-      paymentMethod: "free",
+      trialEndsAt: trialEnd,
+      nextBillingDate: trialEnd,
+      billingCycle: SubscriptionBillingCycle.MONTHLY,
+      unitPrice: 0,
+      paymentMethod: "razorpay",
     },
   });
 

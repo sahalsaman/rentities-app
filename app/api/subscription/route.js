@@ -1,10 +1,9 @@
 import { NextResponse } from "next/server";
 import connectMongoDB from "@/lib/db";
 import { BusinessModel } from "@/models/Business";
-import { env } from "@/environment";
-import { subscription_plans } from "@/utils/data";
 import { getTokenValue } from "@/utils/tokenHandler";
-import { SubscriptionBillingCycle, SubscritptionStatus, TransactionType } from "@/utils/contants";
+import { getPricing, trialEndsAt } from "@/lib/subscription-billing";
+import { SubscriptionBillingCycle, SubscritptionPlan, SubscritptionStatus, TransactionType } from "@/utils/contants";
 
 
 // 🔹 Get current subscription
@@ -19,43 +18,38 @@ export async function GET(req) {
   return NextResponse.json(org?.subscription || { message: "Not Activated" });
 }
 
-// 🔹 Update subscription
+// 🔹 Start the per-property-type plan (free trial first) for a business that has no subscription yet
 export async function PUT(req) {
   try {
     await connectMongoDB();
     const user = getTokenValue(req);
-
     if (!user?.businessId)
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
 
-    const { plan } = await req.json();
-    const selected_plan = subscription_plans.find((i) => i.id === plan);
-    if (!selected_plan) return NextResponse.json({ message: "Invalid plan" }, { status: 400 });
+    const org = await BusinessModel.findById(user.businessId);
+    if (!org) return NextResponse.json({ message: "Business not found" }, { status: 404 });
+    if (org.subscription?.status === SubscritptionStatus.ACTIVE || org.subscription?.status === SubscritptionStatus.FREE)
+      return NextResponse.json({ success: true, subscription: org.subscription });
 
+    const { trialDays } = await getPricing();
     const startDate = new Date();
-
-    const subscription = {
-      plan: selected_plan.name,
-      planId: selected_plan.id,
-      status: selected_plan=="arp_subscription_trial"?SubscritptionStatus.FREE:SubscritptionStatus.ACTIVE,
+    const trialEnd = trialEndsAt(startDate, trialDays);
+    org.subscription = {
+      plan: SubscritptionPlan.PER_UNIT,
+      planId: "per_property_type",
+      status: SubscritptionStatus.FREE,
       startDate,
-      billingCycle: selected_plan.billingCycle || SubscriptionBillingCycle.MONTHLY,
-      unitPrice: selected_plan.amount,
+      trialEndsAt: trialEnd,
+      nextBillingDate: trialEnd,
+      billingCycle: SubscriptionBillingCycle.MONTHLY,
+      unitPrice: 0,
       paymentMethod: TransactionType.RAZORPAY,
     };
+    await org.save();
 
-    await BusinessModel.findByIdAndUpdate(
-      user.businessId,
-      { subscription },
-      { new: true }
-    );
-
-    return NextResponse.json({ success: true, subscription });
+    return NextResponse.json({ success: true, subscription: org.subscription });
   } catch (error) {
-    console.error("POST /subscription error:", error);
-    return NextResponse.json(
-      { message: "Failed to create order" },
-      { status: 500 }
-    );
+    console.error("PUT /subscription error:", error);
+    return NextResponse.json({ message: "Failed to start subscription" }, { status: 500 });
   }
 }

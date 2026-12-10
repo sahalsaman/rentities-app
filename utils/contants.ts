@@ -101,6 +101,7 @@ export enum SubscritptionPlan {
   FREE = "free",
   BASIC = 'basic',
   PRO = 'pro',
+  PER_UNIT = 'per-unit',
 }
 
 export enum SubscritptionStatus {

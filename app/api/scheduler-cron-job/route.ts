@@ -1,7 +1,8 @@
 import connectMongoDB from "@/lib/db";
 import BookingModel from "@/models/Booking";
 import InvoiceModel from "@/models/Invoice";
-import { BookingStatus, InvoiceStatus, RentAmountType, UnitStatus, SubscritptionStatus, SubscritptionPaymentStatus } from "@/utils/contants";
+import { BookingStatus, InvoiceStatus, RentAmountType, UnitStatus, SubscritptionPlan, SubscritptionStatus, SubscritptionPaymentStatus } from "@/utils/contants";
+import { computeBusinessBill, getPricing, trialEndsAt } from "@/lib/subscription-billing";
 import { sendInvoiceToWhatsApp } from "@/utils/sendToWhatsApp";
 import { NextResponse } from "next/server";
 import { BusinessModel, SubscriptionPaymentModel } from "@/models/Business";
@@ -185,76 +186,69 @@ const handleCheckout = async () => {
 }
 
 
+/**
+ * Monthly subscription invoice per business, priced per property type x units.
+ * Runs every day but bills each business once per calendar month, so a missed run still catches up.
+ * Businesses on a free trial are skipped until the trial ends.
+ */
 const generateSubscriptionPayment = async () => {
   try {
-    const today = new Date();
-    if (today.getDate() !== 4) {
-      console.log("⏩ Not the 1st day of the month — skipping billing.");
-      return;
-    }
+    const pricing = await getPricing();
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
+    const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+    const dueDate = new Date(now.getFullYear(), now.getMonth(), 10);
 
-    console.log("🚀 Running Subscription Cron Job...");
-
-    const businesss = await BusinessModel.find({
-      disabled: false,
-      deleted: false,
-      "subscription.status": SubscritptionStatus.ACTIVE,
+    const businesses = await BusinessModel.find({
+      disabled: { $ne: true },
+      deleted: { $ne: true },
+      "subscription.status": { $in: [SubscritptionStatus.FREE, SubscritptionStatus.ACTIVE] },
     });
 
-    const now = new Date();
-    const currentYear = now.getFullYear();
-    const currentMonth = now.getMonth();
-
-    // Start & End of this month
-    const monthStart = new Date(currentYear, currentMonth, 1);
-    const monthEnd = new Date(currentYear, currentMonth + 1, 1);
-
-    for (const org of businesss) {
+    for (const org of businesses) {
       const sub = org.subscription;
-
       if (!sub) continue;
 
-      // 1️⃣ Count invoices created this month
-      const noOfBookings = await InvoiceModel.countDocuments({
-        businessId: org._id,
-        createdAt: { $gte: monthStart, $lt: monthEnd },
-        type: RentAmountType.RENT,
-      });
+      if (sub.status === SubscritptionStatus.FREE) {
+        const trialEnd = sub.trialEndsAt || trialEndsAt(sub.startDate || org.createdAt, pricing.trialDays);
+        if (trialEnd > now) continue;
+      }
 
-      // 2️⃣ Calculate prices
-      const unitPrice = sub.unitPrice;
-      const totalPrice = unitPrice * noOfBookings;
+      const alreadyBilled = await SubscriptionPaymentModel.exists({ businessId: org._id, startDate: monthStart });
+      if (alreadyBilled) continue;
 
-      // 3️⃣ Create subscription payment entry
+      const { lines, total } = await computeBusinessBill(org._id, pricing);
+      const invoiceCount = await SubscriptionPaymentModel.countDocuments({ businessId: org._id });
+
       await SubscriptionPaymentModel.create({
         businessId: org._id,
-        plan: sub.plan,
-        status: SubscritptionPaymentStatus.PENDING,
+        plan: SubscritptionPlan.PER_UNIT,
+        invoiceNumber: `SUB-${String(org._id).slice(-6).toUpperCase()}-${invoiceCount + 1}`,
+        status: total > 0 ? SubscritptionPaymentStatus.PENDING : SubscritptionPaymentStatus.PAID,
         startDate: monthStart,
         endDate: monthEnd,
-        no_of_booking: noOfBookings,
-        plan_price: unitPrice,
-        total_price: totalPrice,
-        paymentMethod: sub.paymentMethod,
+        dueDate,
+        currency: pricing.currency,
+        lines,
+        total_price: total,
+        paymentMethod: sub.paymentMethod || "razorpay",
       });
 
-      // 4️⃣ Update next billing date
       await BusinessModel.updateOne(
         { _id: org._id },
         {
           $set: {
+            "subscription.plan": SubscritptionPlan.PER_UNIT,
+            "subscription.status": SubscritptionStatus.ACTIVE,
             "subscription.lastPaymentDate": now,
-            "subscription.nextBillingDate": new Date(currentYear, currentMonth + 1, 1),
-            "subscription.numberOfBookings": 0,
+            "subscription.nextBillingDate": monthEnd,
           },
         }
       );
 
-      console.log(`✅ Created subscription payment for org: ${org.name}`);
+      console.log(`Created subscription invoice for ${org.name}: ${pricing.currency}${total}`);
     }
-
-    console.log("🕒 Cron executed at:", new Date().toLocaleString());
   } catch (error) {
-    console.error("❌ Cron Error:", error);
+    console.error("Subscription billing cron error:", error);
   }
 }

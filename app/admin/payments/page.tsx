@@ -1,5 +1,6 @@
 "use client";
-import { useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
+import { SubscriptionInvoiceLines } from "@/components/SubscriptionInvoiceLines";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
 import { statusColorMap } from "@/utils/contants";
@@ -9,6 +10,7 @@ export default function PaymentsPage() {
   const [search, setSearch] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [openId, setOpenId] = useState<string | null>(null);
   const itemsPerPage = 10;
 
   const fetchPayments = async () => {
@@ -64,14 +66,19 @@ export default function PaymentsPage() {
           <table className="min-w-full border border-border rounded-lg">
             <thead className="bg-muted">
               <tr>
-                <th className="px-4 py-3 text-left">Business</th><th className="px-4 py-3 text-left">Plan</th><th className="px-4 py-3 text-left">Amount</th><th className="px-4 py-3 text-left">Method</th><th className="px-4 py-3 text-left">Status</th><th className="px-4 py-3 text-left">Started</th>
+                <th className="px-4 py-3 text-left">Business</th><th className="px-4 py-3 text-left">Billed for</th><th className="px-4 py-3 text-left">Amount</th><th className="px-4 py-3 text-left">Method</th><th className="px-4 py-3 text-left">Status</th><th className="px-4 py-3 text-left">Month</th>
               </tr>
             </thead>
 
             <tbody>
               {paginatedOrgs.map((payment) => (
-                <tr key={payment._id} className="border-b hover:bg-canvas transition"><td className="px-4 py-3 font-medium">{payment.businessId?.name || "—"}</td><td className="px-4 py-3 capitalize">{payment.plan || "—"}</td><td className="px-4 py-3 font-semibold">₹{Number(payment.total_price || payment.plan_price || 0).toLocaleString("en-IN")}</td><td className="px-4 py-3 capitalize">{payment.paymentMethod || "—"}</td><td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusColorMap[payment.status ?? ""] || "bg-muted text-foreground"}`}>{payment.status || "Pending"}</span></td><td className="px-4 py-3">{payment.startDate ? new Date(payment.startDate).toLocaleDateString("en-IN") : "—"}</td>
+                <Fragment key={payment._id}>
+                <tr className="cursor-pointer border-b hover:bg-canvas transition" onClick={() => setOpenId(openId === payment._id ? null : payment._id)} aria-expanded={openId === payment._id}><td className="px-4 py-3 font-medium">{payment.businessId?.name || "—"}{payment.invoiceNumber ? <span className="block text-xs font-normal text-muted-foreground">{payment.invoiceNumber}</span> : null}</td><td className="px-4 py-3 capitalize">{payment.lines?.length ? `${payment.lines.length} ${payment.lines.length === 1 ? "property" : "properties"}` : payment.plan || "—"}</td><td className="px-4 py-3 font-semibold">₹{Number(payment.total_price || payment.plan_price || 0).toLocaleString("en-IN")}</td><td className="px-4 py-3 capitalize">{payment.paymentMethod || "—"}</td><td className="px-4 py-3"><span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${statusColorMap[payment.status ?? ""] || "bg-muted text-foreground"}`}>{payment.status || "Pending"}</span></td><td className="px-4 py-3">{payment.startDate ? new Date(payment.startDate).toLocaleDateString("en-IN") : "—"}</td>
                 </tr>
+                {openId === payment._id && payment.lines?.length ? (
+                  <tr className="border-b bg-canvas"><td colSpan={6} className="px-4 py-3"><div className="max-w-xl"><SubscriptionInvoiceLines lines={payment.lines} total={payment.total_price} currency={payment.currency || "₹"} /></div></td></tr>
+                ) : null}
+                </Fragment>
               ))}
             </tbody>
           </table>

@@ -1,4 +1,5 @@
 'use client';
+import { formatDate } from '@/lib/format';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { User as UserIcon, Home, Bell, Users, ReceiptText, BriefcaseBusiness, DoorOpen } from 'lucide-react';
@@ -88,7 +89,7 @@ export default function BusinessLayout({ children }: { children: React.ReactNode
   const isOwner = user?.role == UserRoles.OWNER;
   const status = business?.subscription?.status;
   const bannerText =
-    status === SubscritptionStatus.FREE ? 'Free plan · Upgrade anytime'
+    status === SubscritptionStatus.FREE ? `Free trial${business?.subscription?.trialEndsAt ? ` until ${formatDate(business.subscription.trialEndsAt)}` : ''}`
       : status === SubscritptionStatus.EXPIRED ? 'Your subscription has expired. Renew to keep using Rentities.'
         : status === SubscritptionStatus.CANCELLED ? 'Your subscription was cancelled. Contact support for help.'
           : '';

@@ -4,7 +4,7 @@ import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import { BarChart3, Building2, ChevronDown, CreditCard, LayoutDashboard, LogOut, Menu, MessageSquareText, Tags, UserRound, Users, X } from 'lucide-react';
+import { BarChart3, Building2, ChevronDown, CreditCard, LayoutDashboard, LogOut, Menu, MessageSquareText, ReceiptIndianRupee, Tags, UserRound, Users, X } from 'lucide-react';
 import { app_config } from "@/app/app-config";
 import { UserRoles } from '@/utils/contants';
 import { isActivePath, type NavItem } from '@/components/layout/mobile-tab-bar';
@@ -16,6 +16,7 @@ const navigation: NavItem[] = [
   { title: 'Businesses', path: '/admin/business', icon: Building2 },
   { title: 'Properties', path: '/admin/properties', icon: BarChart3 },
   { title: 'Users', path: '/admin/users', icon: Users },
+  { title: 'Pricing', path: '/admin/pricing', icon: ReceiptIndianRupee },
   { title: 'Payments', path: '/admin/payments', icon: CreditCard },
   { title: 'Enquiries', path: '/admin/enquiries', icon: MessageSquareText },
   { title: 'Leads', path: '/admin/leads', icon: Tags },

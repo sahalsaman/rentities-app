@@ -1,0 +1,39 @@
+import { NextResponse } from "next/server";
+import connectMongoDB from "@/lib/db";
+import SubscriptionPricingModel from "@/models/SubscriptionPricing";
+import { getPricing } from "@/lib/subscription-billing";
+import { getTokenValue } from "@/utils/tokenHandler";
+import { PropertyType, UserRoles } from "@/utils/contants";
+
+const isAdmin = (request: Request) => (getTokenValue(request) as any)?.role === UserRoles.ADMIN;
+
+// Price list for the admin pricing page
+export async function GET(request: Request) {
+  if (!isAdmin(request)) return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+  await connectMongoDB();
+  return NextResponse.json(await getPricing());
+}
+
+// Save the price per unit for each property type, and the trial length
+export async function PUT(request: Request) {
+  if (!isAdmin(request)) return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+  try {
+    await connectMongoDB();
+    const body = await request.json();
+    const validTypes = new Set<string>(Object.values(PropertyType));
+    const prices = (Array.isArray(body?.prices) ? body.prices : [])
+      .filter((p: any) => validTypes.has(p?.propertyType))
+      .map((p: any) => ({ propertyType: p.propertyType, unitPrice: Math.max(0, Number(p.unitPrice) || 0) }));
+    const trialDays = Math.max(0, Math.round(Number(body?.trialDays) || 0));
+
+    await SubscriptionPricingModel.findOneAndUpdate(
+      { key: "default" },
+      { $set: { prices, trialDays } },
+      { upsert: true, new: true }
+    );
+    return NextResponse.json(await getPricing());
+  } catch (error: any) {
+    console.error("PUT /api/admin/pricing error:", error);
+    return NextResponse.json({ message: "Failed to save pricing" }, { status: 500 });
+  }
+}

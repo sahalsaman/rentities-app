@@ -1,156 +1,113 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { ArrowRightCircle, CheckCircle, ChevronRight, CircleChevronRight, Ticket } from "lucide-react";
-import { apiFetch } from "@/lib/api";  // Your API utility (or use axios directly)
-import Script from "next/script";
-import localStorageServiceSelectedOptions from "@/utils/localStorageHandler";
-import { IUser } from "@/app/types";
-import { FullscreenLoader } from "@/components/Loader";
-import { SubscritptionStatus } from "@/utils/contants";
 import toast from "react-hot-toast";
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { subscription_plans } from "@/utils/data";
-import { app_config } from "@/app/app-config";
-// import { useToaster } from "react-hot-toast";
+import { apiFetch } from "@/lib/api";
+import { formatDate, formatMoney } from "@/lib/format";
+import { PageSkeleton } from "@/components/Loader";
+import { PageContainer } from "@/components/layout/page-container";
+import { PageHeader } from "@/components/layout/page-header";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { SubscriptionInvoiceLines } from "@/components/SubscriptionInvoiceLines";
+import { SubscritptionStatus } from "@/utils/contants";
 
+type PricingResponse = {
+  pricing: { prices: { propertyType: string; unitPrice: number }[]; trialDays: number; currency: string };
+  estimate: { lines: any[]; total: number };
+  subscription: any;
+};
+
+/** Owner's plan: price per unit for each property type, and what next month's invoice would be. */
 export default function SubscriptionPlan() {
-  const [loading, setLoading] = useState(false);
-  const [user, setUser] = useState<IUser | null>(null);
-  const [activeSub, setActiveSub] = useState<any | "">("");
-  const [openDetailPopup, setOpenDetailPopup] = useState(false);
-  const [selectedPlan, setSelectedPlan] = useState<any | null>(null);
-  const [subscriptionPlans, setSubscriptionPlans] = useState<any[]>([])
+  const [data, setData] = useState<PricingResponse | null>(null);
+  const [starting, setStarting] = useState(false);
 
-
-  const fetchUser = async () => {
-    const res = await apiFetch("/api/me");
-    const data = await res.json();
-    setUser(data);
-  };
-
-  const fetchSucscription = async () => {
-    const res = await apiFetch("/api/subscription");
-    const data = await res.json();
-    setActiveSub(data);
-    setSubscriptionPlans(subscription_plans)
-  };
-
+  const load = () =>
+    apiFetch("/api/subscription/pricing")
+      .then((res) => res.json())
+      .then(setData)
+      .catch(() => toast.error("Could not load your plan"));
 
   useEffect(() => {
-    fetchUser();
-    fetchSucscription()
+    load();
   }, []);
 
-
-  const handlePlanSelect = async (plan: any) => {
-    if (plan.id === "arp_subcription_cus74") {
-      window.location.href = plan.buttonLink
-    }
-
-    setOpenDetailPopup(false);
-    setLoading(true);
-
+  const startTrial = async () => {
+    setStarting(true);
     try {
-      const res = await fetch("/api/subscription", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          plan: plan.id,
-          amount: plan.amount,
-        }),
-      });
-
-      await res.json(); 
-
-      toast.success("You have successfully activated the Free Trial plan.");
-      window.location.href = "/business/dashboard"
-
-    } catch (error) {
-      console.error(error);
-      toast("Error initiating payment");
+      const res = await apiFetch("/api/subscription", { method: "PUT" });
+      if (!res.ok) throw new Error();
+      toast.success("Your free trial has started");
+      window.location.href = "/business/dashboard";
+    } catch {
+      toast.error("Could not start the trial");
     } finally {
-      setLoading(false);
+      setStarting(false);
     }
   };
 
-  if (!user) return <FullscreenLoader />;
+  if (!data) return <PageSkeleton rows={6} />;
+
+  const { pricing, estimate, subscription } = data;
+  const currency = pricing.currency;
+  const onTrial = subscription?.status === SubscritptionStatus.FREE;
+  const paidTypes = pricing.prices.filter((p) => p.unitPrice > 0);
+  const nextBill = subscription?.nextBillingDate;
 
   return (
-    <div className="min-h-screen bg-canvas">
-      <div id="pricing" className="py-6 md:py-24 md:px-32 px-5 bg-canvas text-left">
-        <h2 className="text-xl sm:text-2xl font-bold mb-4">Pricing Plans</h2>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-8 max-w-4xl sm:max-w-6xl mx-auto">
-          {subscriptionPlans.map((plan, index) => (
-            <div
-              key={index}
-              className={`bg-card p-4 sm:p-6 rounded-xl shadow-lg md:shadow-2xl shadow-gray-200 border-2  relative overflow-hidden`}
-              onClick={() => { setSelectedPlan(plan); setOpenDetailPopup(true); }}
-            >{activeSub?.plan == plan?.name ?
-              <div className="absolute top-0 right-0 bg-primary text-white text-xs font-bold px-2 py-1 rounded-bl-xl">
-                CURRENT PLAN
-              </div>
-              : ""
-              }
-              <div className="flex justify-between items-center">
-                <div className="">
-                  <h3 className="text-md md:text-2xl font-semibold text-primary">{plan.name}</h3>
-                  <p className="text-muted-foreground text-sm sm:text-base">{plan.features[0] == "14 days free trial" ? plan.features[1] : plan.features[0]}</p>
-                  <p className="text-muted-foreground text-sm sm:text-base">{plan.features[0] == "14 days free trial" ? plan.features[2] : plan.features[1]}</p>
-                </div>
-                <div className={`${!plan.no_price && 'border-l-1'} pl-5 flex`}>
-                  {!plan.no_price ? <div>
-                    <p className="text-2xl  font-extrabold">{plan.price}</p>
-                    <p className="text-muted-foreground text-sm sm:text-base">{plan.period}</p>
-                  </div> : ""}
-                  <ChevronRight size={50} className="text-gray-300" />
-                </div>
-              </div>
+    <PageContainer className="max-w-3xl">
+      <PageHeader
+        title="Subscription"
+        description="You pay each month for every unit you manage. The price depends on the property type."
+      />
+
+      <Card className="mb-4 py-0">
+        <CardContent className="p-4">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <div>
+              <p className="text-sm text-muted-foreground">Next month's estimate</p>
+              <p className="text-3xl font-extrabold tabular-nums">{formatMoney(estimate.total, currency)}</p>
+            </div>
+            {subscription ? (
+              <StatusBadge status={subscription.status} label={onTrial ? "Free trial" : undefined} />
+            ) : null}
+          </div>
+          {subscription ? (
+            <p className="mb-3 text-sm text-muted-foreground">
+              {onTrial
+                ? `Free until ${formatDate(subscription.trialEndsAt || nextBill)}. Your first invoice comes after that.`
+                : nextBill
+                  ? `Next invoice on ${formatDate(nextBill)}.`
+                  : "Invoices are created on the 1st of each month."}
+            </p>
+          ) : (
+            <div className="mb-3">
+              <p className="mb-3 text-sm text-muted-foreground">
+                Start with {pricing.trialDays} days free. No payment needed now.
+              </p>
+              <Button block loading={starting} onClick={startTrial}>Start free trial</Button>
+            </div>
+          )}
+          <SubscriptionInvoiceLines lines={estimate.lines} total={estimate.total} currency={currency} />
+        </CardContent>
+      </Card>
+
+      <h2 className="mb-2 mt-6 text-base font-semibold">Price per unit, per month</h2>
+      <Card className="py-0">
+        <CardContent className="divide-y divide-border p-0">
+          {(paidTypes.length ? paidTypes : pricing.prices).map((p) => (
+            <div key={p.propertyType} className="flex items-center justify-between px-4 py-3 text-sm">
+              <span>{p.propertyType}</span>
+              <span className="font-semibold tabular-nums">{p.unitPrice > 0 ? formatMoney(p.unitPrice, currency) : "Free"}</span>
             </div>
           ))}
-        </div>
-      </div>
-
-      <Dialog open={openDetailPopup} onOpenChange={setOpenDetailPopup}>
-        <DialogContent>
-          <DialogTitle className="text-xl md:text-2xl font-bold text-primary">{selectedPlan?.name}</DialogTitle>
-          <div
-            className={`bg-card  ${selectedPlan?.borderColor} relative overflow-hidden`}
-          >
-            {selectedPlan?.highlight && (
-              <div className="absolute top-0 right-0 bg-primary text-white text-xs font-bold px-2 py-1 rounded-bl-xl">
-                POPULAR
-              </div>
-            )}
-
-
-            <div className="flex flex-col gap-4  md:gap-6 mb-6 md:mb-8">
-              <div className="text-center md:text-left">
-                <p className="text-5xl font-extrabold mb-1">{selectedPlan?.price}</p>
-                <p className="text-muted-foreground text-sm sm:text-base">{selectedPlan?.period}</p>
-              </div>
-
-              <div className="flex-1">
-                <ul className="space-y-2 sm:space-y-3 text-left text-sm sm:text-base">
-                  {selectedPlan?.features.map((feature: any, i: any) => (
-                    <li key={i} className="flex items-start space-x-2 text-foreground">
-                      <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5 text-primary flex-shrink-0 mt-0.5" />
-                      <span className="leading-relaxed">{feature}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-
-            {selectedPlan?.id != "arp_subscription_trial" ? <button
-              onClick={() => handlePlanSelect(selectedPlan)}
-              className={`${selectedPlan?.buttonStyle} bg-primary text-white font-semibold w-full py-3 px-4 sm:px-6 rounded-xl text-sm sm:text-base transition-all duration-200 hover:shadow-md active:scale-95 disabled:opacity-50`}
-              disabled={loading}>
-              {loading ? "Processing..." : selectedPlan?.buttonText}
-            </button> : ""}
-          </div>
-        </DialogContent>
-      </Dialog>
-    </div>
+        </CardContent>
+      </Card>
+      {paidTypes.length > 0 && paidTypes.length < pricing.prices.length && (
+        <p className="mt-2 text-xs text-muted-foreground">Property types not listed are free.</p>
+      )}
+    </PageContainer>
   );
 }
