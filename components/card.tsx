@@ -15,15 +15,15 @@ export default function DashboardCard({ title, value, icon: Icon, onClick,color 
 
   return (
     <Card
-      className="rounded-2xl border-slate-200 transition cursor-pointer p-3 shadow-sm hover:-translate-y-0.5 hover:shadow-md"
+      className="rounded-2xl border-border transition cursor-pointer p-3 shadow-sm hover:-translate-y-0.5 hover:shadow-md"
       onClick={onClick}
     >
       <CardContent className=" max-sm:p-0">
         <div className="flex items-center justify-between md:mb-4 mb-1">
-          {Icon && <Icon className="h-9 w-9 rounded-xl bg-blue-700 p-2 text-white" />}
-          <p className="mt-1 text-xl font-bold text-slate-900 sm:text-2xl">{value}</p>
+          {Icon && <Icon className="h-9 w-9 rounded-xl bg-primary p-2 text-white" />}
+          <p className="mt-1 text-xl font-bold text-foreground sm:text-2xl">{value}</p>
         </div>
-        <CardTitle className="text-sm font-medium text-slate-500">{title}</CardTitle>
+        <CardTitle className="text-sm font-medium text-muted-foreground">{title}</CardTitle>
       </CardContent>
     </Card>
   );

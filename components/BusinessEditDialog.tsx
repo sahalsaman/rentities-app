@@ -76,7 +76,7 @@ export default function EditBusinessDialog({ open, onClose, business, onUpdated 
             <Input value={website} onChange={(e) => setWebsite(e.target.value)} placeholder="https://example.com" />
           </div>
 
-          {error && <p className="text-red-500 text-sm">{error}</p>}
+          {error && <p className="text-danger text-sm">{error}</p>}
 
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={onClose}>

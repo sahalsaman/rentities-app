@@ -70,11 +70,11 @@ export default function PropertiesPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-3 py-3 sm:px-5">
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+      <div className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7">
         {/* <Breadcrumbs items={breadcrumbItems} /> */}
         <div className="w-full flex justify-between ">
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-blue-100 text-2xl font-bold text-blue-700">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-primary-soft text-2xl font-bold text-primary">
               {business?.name?.charAt(0).toUpperCase()}
             </div>
             <div >
@@ -91,7 +91,7 @@ export default function PropertiesPage() {
           {business?.website ? <p className="flex gap-1 items-center"><Globe size={14} />{business?.website}</p> : ""}
         </div>
       </div>
-      <div className="mt-4 mb-10 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+      <div className="mt-4 mb-10 overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
 
 
         <div className="flex flex-col text-md">

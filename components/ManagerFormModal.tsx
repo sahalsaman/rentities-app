@@ -94,7 +94,7 @@ export default function ManagerFormModal({ open, onClose, onSave, editData }: an
                 name="countryCode" // ✅ added
                 value={formData.countryCode || ""}
                 onChange={handleChange}
-                className="w-20 h-12 px-2 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-400"
+                className="w-20 h-12 px-2 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-ring/40"
                 style={{ maxWidth: '80px' }}
               >
                 {countryCodes.map((option) => (

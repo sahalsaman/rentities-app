@@ -1,17 +1,19 @@
 "use client";
 
-import { Building2, Users, DollarSign, Calendar, BellRing, Megaphone, PlusIcon, BadgeDollarSign, QrCodeIcon, Headset, Tickets, Paperclip, Bed, Share, MessageCircleMore, Lamp, ChartNoAxesCombined } from "lucide-react";
+import { Building2, Users, Calendar, CalendarClock, BellRing, PlusIcon, BadgeDollarSign, QrCodeIcon, Paperclip, Share, MessageCircleMore, DoorOpen, ChartNoAxesCombined, type LucideIcon } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
-import { IProperty } from "@/app/types";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
-import DashboardCard from "../../../components/card";
 import { useRouter } from "next/navigation";
 import { apiFetch } from "@/lib/api";
 import localStorageServiceSelectedOptions from "@/utils/localStorageHandler";
 import BookingAddEditModal from "@/components/BookingFormModal";
 import toast from "react-hot-toast";
-import { FullscreenLoader } from "@/components/Loader";
+import { PageContainer } from "@/components/layout/page-container";
+import { StatCard } from "@/components/ui/stat-card";
+import { Skeleton } from "@/components/ui/skeleton";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { formatMoney } from "@/lib/format";
 import { app_config } from "@/app/app-config";
 
 
@@ -47,8 +49,6 @@ export default function OwnerDashboard() {
     setLoader(true);
     try {
       const res = await apiFetch(`/api/dashboard?prop=${id}`); // replace with your API route
-      console.log(res);
-
       if (!res.ok) throw new Error("Failed to fetch dashboard status");
       const data = await res.json();
       setStatus({
@@ -103,80 +103,100 @@ export default function OwnerDashboard() {
     }
   };
 
-  const options = [
-    { title: 'New Booking', path: 'BOOKING_FORM', icon: <PlusIcon className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
-    { title: 'Booking QR', path: 'BOOKING_QR', icon: <QrCodeIcon className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> }, { title: 'Calendar', path: '/business/calendar', icon: <Calendar className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
-    { title: 'Dashboard', path: '/business/analytics', icon: <ChartNoAxesCombined className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
-    { title: 'Broadcast', path: '/business/announcement', icon: <MessageCircleMore className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
-    { title: 'Complaints', path: '/business/announcement', icon: <Paperclip className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
-    { title: 'Reminders', path: '/business/reminders', icon: <BellRing className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
-    { title: 'Finance', path: '/business/finance', icon: <BadgeDollarSign className="w-6 h-6 md:w-10 md:h-10 min-w-6 min-h-6" /> },
+  const quickActions: { title: string; path: string; icon: LucideIcon }[] = [
+    { title: 'Book', path: 'BOOKING_FORM', icon: PlusIcon },
+    { title: 'QR code', path: 'BOOKING_QR', icon: QrCodeIcon },
+    { title: 'Calendar', path: '/business/calendar', icon: Calendar },
+    { title: 'Analytics', path: '/business/analytics', icon: ChartNoAxesCombined },
+    { title: 'Broadcast', path: '/business/announcement', icon: MessageCircleMore },
+    { title: 'Complaints', path: '/business/announcement', icon: Paperclip },
+    { title: 'Reminders', path: '/business/reminders', icon: BellRing },
+    { title: 'Finance', path: '/business/finance', icon: BadgeDollarSign },
   ];
 
-  if (loader) return <FullscreenLoader />;
+  const runAction = (path: string) =>
+    path === "BOOKING_FORM" ? setShowBookingModal(true) : path === "BOOKING_QR" ? openQR() : router.push(path);
+
+  const currency = current_property?.currency ?? "₹";
+  const target = Number(status?.totalInvoiceAmount || 0);
+  const received = Number(status?.totalReceivedAmount || 0);
+  const collected = target > 0 ? Math.min(100, Math.round((received / target) * 100)) : 0;
+
+  if (loader) {
+    return (
+      <PageContainer className="space-y-4">
+        <Skeleton className="h-36 rounded-2xl" />
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}
+        </div>
+        <Skeleton className="h-40 rounded-2xl" />
+      </PageContainer>
+    );
+  }
 
   return (
-    <main className="text-gray-800 px-4 pt-5 mb-8 md:px-12 lg:px-20">
-      <div className="mb-6 rounded-2xl bg-gradient-to-r from-sky-950 to-blue-700 p-5 text-white shadow-lg md:hidden"><p className="text-xs font-semibold tracking-wider text-sky-200">OWNER WORKSPACE</p><h1 className="mt-1 text-2xl font-bold">Your rental overview</h1><p className="mt-1 text-sm text-sky-50/80">Everything important, at a glance.</p></div>
-      <h1 className="text-2xl hidden md:block font-bold mb-6">Dashboard</h1>
+    <PageContainer>
+      <h1 className="mb-5 hidden text-[28px] font-bold tracking-tight lg:block">Dashboard</h1>
 
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
-        <DashboardCard title="Total Units" value={status?.total_units} icon={Building2} />
-        <DashboardCard title="Available Units" value={status?.available_units} icon={Lamp} />
-        <DashboardCard title="Notice Period" value={status?.noticePeriod} icon={Paperclip} />
-        <DashboardCard title="Enrollments" value={status?.enrollments} icon={Users} />
-        <DashboardCard title="Monthly Target" value={`${current_property?.currency ?? ""}${status?.totalInvoiceAmount?.toLocaleString()}`} icon={Tickets} />
-        <DashboardCard title="Monthly Received" value={`${current_property?.currency ?? ""}${status?.totalReceivedAmount?.toLocaleString()}`} icon={BadgeDollarSign} />
-      </div>
-
-      <h2 className="mt-8 text-base font-bold text-slate-800 md:mt-16">Quick actions</h2><div className="grid grid-cols-4 gap-3 mt-4 md:grid-cols-8 md:gap-8">
-        {options.map((card, idx) => (
-          <div key={idx} className="flex flex-col justify-center items-center gap-1 md:gap-1.5 cursor-pointer hover:scale-105 transition-transform"
-            onClick={() => card.path === "BOOKING_FORM" ? setShowBookingModal(true) : card.path === "BOOKING_QR" ? openQR() : card.path==="SUPPORT"? window.open('https://wa.link/61dd4n', '_blank'):router.push(card.path)} >
-            <Button className="h-14 w-14 rounded-2xl shadow-sm md:h-20 md:w-20 hover:shadow-lg" variant="blue">
-              {card.icon}
-            </Button>
-            <span className="text-xs md:text-sm  text-nowrap text-center">{card.title}</span>
-          </div>
-        ))}
-      </div>
-
-      {qrOpen && (
-        <div className="fixed inset-0  flex justify-center items-center z-50" >
-          <div className="bg-white p-6 rounded-lg shadow-2xl text-center flex flex-col justify-center gap-5">
-            <h2 className="text-lg font-semibold mb-3">Booking QR Code</h2>
-
-            {/* ✅ Actual QR Code */}
-            <QRCodeCanvas
-              value={qrUrl}
-              size={300}
-              bgColor="#ffffff"
-              fgColor="#000000"
-              level="H"
-            // includeMargin={true}
-            />
-
-            {/* <p className="text-sm text-gray-500 mt-2 break-all">
-              {qrUrl}
-            </p> */}
-            <div className="space-y-2 mt-4">
-              <Button
-                className=" w-full"
-                onClick={handleShare}
-              >
-                Share <Share />
-              </Button>
-              <Button variant="outline"
-                className=" w-full"
-                onClick={() => setQrOpen(false)}
-              >
-                Close
-              </Button>
-            </div>
-          </div>
+      {/* This month's collection: the one number an owner opens the app for. */}
+      <section className="rounded-2xl bg-ink p-5 text-ink-foreground shadow-raised">
+        <p className="text-sm text-white/70">Collected this month</p>
+        <div className="mt-1 flex items-end justify-between gap-3">
+          <p className="text-3xl font-bold tracking-tight">{formatMoney(received, currency)}</p>
+          <p className="pb-1 text-sm text-white/70">of {formatMoney(target, currency)}</p>
         </div>
-      )}
-      {/* Add Booking Modal */}
+        <div className="mt-4 h-2 overflow-hidden rounded-full bg-card/15" role="progressbar" aria-valuenow={collected} aria-valuemin={0} aria-valuemax={100}>
+          <div className="h-full rounded-full bg-success" style={{ width: `${collected}%` }} />
+        </div>
+        <div className="mt-3 flex items-center justify-between text-sm">
+          <span className="text-white/70">{collected}% collected</span>
+          <button onClick={() => router.push('/business/invoices')} className="font-semibold text-white underline-offset-4 hover:underline">
+            View invoices
+          </button>
+        </div>
+      </section>
+
+      <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <StatCard label="Total units" value={status?.total_units} icon={Building2} onClick={() => router.push('/business/units')} />
+        <StatCard label="Available" value={status?.available_units} icon={DoorOpen} onClick={() => router.push('/business/units')} />
+        <StatCard label="Tenants" value={status?.enrollments} icon={Users} onClick={() => router.push('/business/tenants')} />
+        <StatCard label="On notice" value={status?.noticePeriod} icon={CalendarClock} onClick={() => router.push('/business/tenants')} />
+      </div>
+
+      <section className="mt-6">
+        <h2 className="mb-3 text-base font-bold">Quick actions</h2>
+        <div className="grid grid-cols-4 gap-2 rounded-2xl border border-border bg-card p-3 shadow-card md:grid-cols-8">
+          {quickActions.map(({ title, path, icon: Icon }) => (
+            <button
+              key={title}
+              onClick={() => runAction(path)}
+              className="flex min-w-0 flex-col items-center gap-1.5 rounded-xl px-1 py-2 text-center transition-colors hover:bg-muted active:bg-muted"
+            >
+              <span className="grid size-12 place-items-center rounded-2xl bg-primary-soft text-primary">
+                <Icon size={22} />
+              </span>
+              <span className="w-full truncate text-xs font-medium text-foreground">{title}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      <Dialog open={qrOpen} onOpenChange={setQrOpen}>
+        <DialogContent className="sm:max-w-sm">
+          <DialogHeader>
+            <DialogTitle>Booking QR code</DialogTitle>
+            <DialogDescription>Tenants scan this to book a unit at {current_property?.name || "this property"}.</DialogDescription>
+          </DialogHeader>
+          <div className="mx-auto rounded-2xl border border-border bg-card p-4">
+            <QRCodeCanvas value={qrUrl} size={240} bgColor="#ffffff" fgColor="#0e1726" level="H" />
+          </div>
+          <div className="grid gap-2">
+            <Button block onClick={handleShare}><Share /> Share link</Button>
+            <Button block variant="outline" onClick={() => setQrOpen(false)}>Close</Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       <BookingAddEditModal
         open={showBookingModal}
         onClose={() => {
@@ -186,6 +206,6 @@ export default function OwnerDashboard() {
           setShowBookingModal(false);
         }}
       />
-    </main>
+    </PageContainer>
   );
 }

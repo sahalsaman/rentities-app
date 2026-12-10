@@ -43,9 +43,9 @@ export default function SubscriptionPayments() {
         <h1 className="text-2xl font-bold">Subscription Invoices</h1>
 
       <div className="flex items-center gap-3">
-        <label htmlFor="subscription-year" className="text-sm font-medium text-slate-500">Year</label>
+        <label htmlFor="subscription-year" className="text-sm font-medium text-muted-foreground">Year</label>
         <Select value={String(selectedYear)} onValueChange={(value) => setSelectedYear(Number(value))}>
-          <SelectTrigger className="h-11 w-32 rounded-xl border-slate-200 bg-white text-sm font-medium shadow-sm"><SelectValue /></SelectTrigger>
+          <SelectTrigger className="h-11 w-32 rounded-xl border-border bg-card text-sm font-medium shadow-sm"><SelectValue /></SelectTrigger>
           <SelectContent>{Array.from({ length: 5 }).map((_, i) => { const year = new Date().getFullYear() - i; return <SelectItem key={year} value={String(year)}>{year}</SelectItem>; })}</SelectContent>
         </Select>
       </div>
@@ -58,7 +58,7 @@ export default function SubscriptionPayments() {
             <SubscriptionPaymentCard key={payment._id} invoice={payment} />
           ))
         ) : (
-          <p className="text-gray-600">No subscription payments found.</p>
+          <p className="text-muted-foreground">No subscription payments found.</p>
         )}
       </div>
     </div>

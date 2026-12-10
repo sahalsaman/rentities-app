@@ -6,9 +6,9 @@ import { Edit, Send } from "lucide-react";
 import localStorageServiceSelectedOptions from "@/utils/localStorageHandler";
 
 const statusColor = {
-  PAID: "bg-blue-100 text-blue-800",
-  PENDING: "bg-yellow-100 text-yellow-800",
-  FAILED: "bg-red-100 text-red-800",
+  PAID: "bg-primary-soft text-primary",
+  PENDING: "bg-warning-soft text-warning",
+  FAILED: "bg-danger-soft text-red-800",
 };
 
 export default function SubscriptionPaymentCard({ invoice }: any) {
@@ -24,7 +24,7 @@ export default function SubscriptionPaymentCard({ invoice }: any) {
           </span>
         </CardTitle>
 
-        <p className="text-gray-600 text-sm">
+        <p className="text-muted-foreground text-sm">
           {new Date(invoice.startDate).toLocaleDateString("en-GB", {
             day: "numeric",
             month: "short",
@@ -32,12 +32,12 @@ export default function SubscriptionPaymentCard({ invoice }: any) {
           })}
         </p>
 
-        <p className="text-gray-700 text-xs">#{invoice._id}</p>
+        <p className="text-foreground text-xs">#{invoice._id}</p>
 
         <div className="flex justify-between items-center mt-4">
           {/* <span
             className={`px-2 py-1 rounded-md text-xs font-medium ${
-              statusColor[invoice.status] || "bg-gray-100 text-gray-800"
+              statusColor[invoice.status] || "bg-muted text-foreground"
             }`}
           >
             {invoice.status}

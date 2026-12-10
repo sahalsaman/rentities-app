@@ -64,9 +64,9 @@ export default function Invoices() {
   if (!property?._id) return (
     <div className="p-4 pt-5 md:px-12 lg:px-20">
       <h1 className="text-2xl font-bold">Invoices</h1>
-      <div className="mt-6 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center">
-        <p className="font-semibold text-slate-800">No property selected</p>
-        <p className="mt-1 text-sm text-slate-500">Add or select a property from Business to view invoices.</p>
+      <div className="mt-6 rounded-2xl border border-dashed border-input bg-card p-10 text-center">
+        <p className="font-semibold text-foreground">No property selected</p>
+        <p className="mt-1 text-sm text-muted-foreground">Add or select a property from Business to view invoices.</p>
       </div>
     </div>
   );
@@ -77,8 +77,8 @@ export default function Invoices() {
       <div className="flex justify-between items-center  mb-6">
         <div>
           <h1 className="text-2xl font-bold">Invoices</h1>
-          {/* <p className="text-gray-600">Capacity: {unit.capacity}</p>
-          <p className="text-gray-600">Price: ${unit.price}</p> */}
+          {/* <p className="text-muted-foreground">Capacity: {unit.capacity}</p>
+          <p className="text-muted-foreground">Price: ${unit.price}</p> */}
         </div>
   <div className="flex gap-2">
   {[
@@ -95,8 +95,8 @@ export default function Invoices() {
       className={`rounded-full py-1 px-2.5 border text-sm shadow-sm cursor-pointer transition-all 
         ${
           selectedFilter === item.value
-            ? "bg-blue-700 text-white border-blue-700"
-            : "bg-white text-gray-700 border-gray-300 hover:bg-gray-100"
+            ? "bg-primary text-white border-primary"
+            : "bg-card text-foreground border-input hover:bg-muted"
         }`}
     >
       {item.label}
@@ -125,7 +125,7 @@ export default function Invoices() {
             />
           ))
         ) : (
-          <p className="text-gray-500">No invoices yet for this booking.</p>
+          <p className="text-muted-foreground">No invoices yet for this booking.</p>
         )}
       </div>
 

@@ -57,7 +57,7 @@ export default function UnitDetailPage() {
             />
           ))
         ) : (
-          <p className="text-gray-500">No invoices yet for this booking.</p>
+          <p className="text-muted-foreground">No invoices yet for this booking.</p>
         )}
       </div>
       <InvoiceFormModal

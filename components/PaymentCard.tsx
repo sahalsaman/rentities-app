@@ -11,7 +11,7 @@ interface Props {
 export default function PaymentCard({ invoice, property }: Props) {
   return (
     <div className="border-t-1 pt-2">
-      <p className="text-gray-600 text-sm">
+      <p className="text-muted-foreground text-sm">
         {invoice?.updatedAt
           ? new Date(invoice.updatedAt).toLocaleDateString("en-GB", {
             day: "numeric",
@@ -30,8 +30,8 @@ export default function PaymentCard({ invoice, property }: Props) {
         </h3>
       </div>
       <div className="flex  justify-between items-center">
-        <p className="text-gray-500 text-xs"> #{invoice?.invoiceId}</p>
-        <span className={`px-2 py-1 rounded-md text-xs font-medium ${statusColorMap[invoice?.status ?? ""] || "bg-gray-100 text-gray-800"}`} >
+        <p className="text-muted-foreground text-xs"> #{invoice?.invoiceId}</p>
+        <span className={`px-2 py-1 rounded-md text-xs font-medium ${statusColorMap[invoice?.status ?? ""] || "bg-muted text-foreground"}`} >
           {invoice.status}
         </span>
       </div>

@@ -77,8 +77,8 @@ export default function Announcements() {
       <div className="flex justify-between items-center  mb-6">
         <div>
           <h1 className="text-2xl font-bold">Announcements</h1>
-          {/* <p className="text-gray-600">Capacity: {unit.capacity}</p>
-          <p className="text-gray-600">Price: ${unit.price}</p> */}
+          {/* <p className="text-muted-foreground">Capacity: {unit.capacity}</p>
+          <p className="text-muted-foreground">Price: ${unit.price}</p> */}
         </div>
         <Button variant="blue" onClick={() => setShowAnnouncementModal(true)}>Add</Button>
       </div>
@@ -101,7 +101,7 @@ export default function Announcements() {
             />
           ))
         ) : (
-          <p className="text-gray-500">No announcements.</p>
+          <p className="text-muted-foreground">No announcements.</p>
         )}
       </div>
 

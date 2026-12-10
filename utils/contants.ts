@@ -1,3 +1,4 @@
+import { statusTone, toneClass } from "@/lib/status";
 export enum UserRoles {
   OWNER = 'Owner',
   MANAGER = 'Manager',
@@ -165,35 +166,14 @@ export const FLAT_TYPES = ["1BHK", "2BHK", "3BHK", "4BHK", "5BHK"];
 
 
 // utils/statusColors.ts
-export const statusColorMap: Record<string, string> = {
-  // 🏠 Property Status
-  Active: "bg-blue-100 text-blue-800",
-  Inactive: "bg-gray-100 text-gray-800",
-  Pending: "bg-yellow-100 text-yellow-800",
-  Draft: "bg-slate-100 text-slate-800",
+/**
+ * @deprecated Use <StatusBadge status=... /> from components/ui/status-badge.
+ * Kept for older call sites; colours now come from lib/status.ts so every status
+ * looks the same everywhere (paid = green, pending = amber, overdue = red).
+ */
+export const statusColorMap: Record<string, string> = new Proxy({} as Record<string, string>, {
+  get: (_target, key) => (typeof key === "string" ? toneClass[statusTone(key)] : undefined),
+});
 
-  // 🛏️ Unit Status
-  Available: "bg-blue-100 text-blue-800",
-  "Partially Occupied": "bg-yellow-100 text-yellow-800",
-  Occupied: "bg-red-100 text-red-800",
-  Maintenance: "bg-orange-100 text-orange-800",
-  Reserved: "bg-blue-100 text-blue-800",
-
-  // 📦 Booking Status
-  // Pending: "bg-yellow-100 text-yellow-800", repeated
-  Confirmed: "bg-blue-100 text-blue-800",
-  Cancelled: "bg-gray-200 text-gray-800",
-  "Checked-In": "bg-blue-100 text-blue-800",
-  "Checked-Out": "bg-purple-100 text-purple-800",
-
-  // 💰 Invoice Status
-  Paid: "bg-blue-100 text-blue-800",
-  PendingInvoice: "bg-yellow-100 text-yellow-800",
-  Overdue: "bg-red-100 text-red-800",
-  Balance: "bg-blue-100 text-blue-800",
-  CancelledInvoice: "bg-gray-100 text-gray-800",
-  Refunded: "bg-pink-100 text-pink-800",
-  "carry forworded": "bg-indigo-100 text-indigo-800",
-};
 
 

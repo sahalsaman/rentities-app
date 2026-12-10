@@ -24,6 +24,10 @@ const TONES: Record<string, BadgeTone> = {
   "partially booked": "warning",
   booked: "primary",
   maintenance: "danger",
+  occupied: "primary",
+  "partially occupied": "warning",
+  reserved: "primary",
+  confirmed: "primary",
   // Bookings
   "checked-in": "success",
   "checked-out": "neutral",
@@ -51,4 +55,19 @@ export function statusLabel(status?: string | null): string {
   if (!status) return "Unknown"
   const s = String(status).trim()
   return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
+/** Plain class names for a tone, for places that cannot render <StatusBadge>. */
+export const toneClass: Record<BadgeTone, string> = {
+  neutral: "bg-muted text-muted-foreground",
+  primary: "bg-primary-soft text-primary",
+  success: "bg-success-soft text-success",
+  warning: "bg-warning-soft text-warning",
+  danger: "bg-danger-soft text-danger",
+  info: "bg-info-soft text-info",
+  solid: "bg-primary text-primary-foreground",
+  outline: "border border-border text-foreground",
+  default: "bg-primary text-primary-foreground",
+  secondary: "bg-muted text-muted-foreground",
+  destructive: "bg-danger-soft text-danger",
 }

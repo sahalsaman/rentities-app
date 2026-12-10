@@ -22,21 +22,21 @@ export function StatCard({
     <Comp
       onClick={onClick}
       className={cn(
-        "flex flex-col items-start gap-3 rounded-2xl border border-border bg-card p-4 text-left shadow-card",
+        "flex items-start justify-between gap-2 rounded-2xl border border-border bg-card p-4 text-left shadow-card",
         onClick && "transition-colors hover:border-primary/40 active:bg-muted",
         className
       )}
     >
+      <span className="min-w-0">
+        <span className="block text-2xl font-bold tracking-tight text-foreground">{value}</span>
+        <span className="block truncate text-sm text-muted-foreground">{label}</span>
+        {hint && <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>}
+      </span>
       {Icon && (
-        <span className="grid size-9 place-items-center rounded-xl bg-primary-soft text-primary">
+        <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
           <Icon size={18} />
         </span>
       )}
-      <span>
-        <span className="block text-2xl font-bold tracking-tight text-foreground">{value}</span>
-        <span className="block text-sm text-muted-foreground">{label}</span>
-        {hint && <span className="mt-1 block text-xs text-muted-foreground">{hint}</span>}
-      </span>
     </Comp>
   )
 }

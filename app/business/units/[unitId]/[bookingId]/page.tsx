@@ -66,28 +66,28 @@ export default function BookingDetailPage() {
   return (
     <div >
       {/* Booking Header */}
-      <div className="flex flex-col justify-between items-start  gap-6 mb-6 bg-slate-50 p-8  shadow-sm border md:px-32 px-5 pt-5">
+      <div className="flex flex-col justify-between items-start  gap-6 mb-6 bg-canvas p-8  shadow-sm border md:px-32 px-5 pt-5">
         <div className="w-full flex justify-between">
           <div className="flex items-center gap-4">
             {/* Logo (first 2 letters of firstName) */}
-            <div className="w-20 h-20 flex items-center justify-center rounded-full bg-blue-600 text-white text-3xl font-semibold">
+            <div className="w-20 h-20 flex items-center justify-center rounded-full bg-primary text-white text-3xl font-semibold">
 
               {booking.userId?.firstName?.slice(0, 2).toUpperCase()}
             </div>
             <div>
               <h1 className="text-xl font-semibold">{booking.userId?.firstName} {booking.userId?.lastName}</h1>
-              <p className="text-gray-600">
+              <p className="text-muted-foreground">
                 {booking.userId?.countryCode} {booking.userId?.phone}
               </p>
               {booking.checkIn && booking.checkOut && (
-                <p className="text-gray-500 text-sm">
+                <p className="text-muted-foreground text-sm">
                   {new Date(booking.checkIn).toLocaleDateString()} →{" "}
                   {new Date(booking.checkOut).toLocaleDateString()}
                 </p>
               )}
               {booking.status && (
                 <span
-                  className={`px-2 py-1 rounded-md text-xs font-medium ${statusColorMap[booking?.status ?? ""] || "bg-gray-100 text-gray-800"
+                  className={`px-2 py-1 rounded-md text-xs font-medium ${statusColorMap[booking?.status ?? ""] || "bg-muted text-foreground"
                     }`}
                 >
                   {booking.status}
@@ -99,7 +99,7 @@ export default function BookingDetailPage() {
             <Button size="icon" variant="outline" onClick={() => { setShowBookingModal(true) }} >
               <Edit className="w-4 h-4" />
             </Button>
-            {/* <Trash className="w-4 h-4 text-red-600 mr-1 mt-2" onClick={() => {
+            {/* <Trash className="w-4 h-4 text-danger mr-1 mt-2" onClick={() => {
               setShowDelete(true);
             }} /> */}
           </div>
@@ -130,7 +130,7 @@ export default function BookingDetailPage() {
               />
             ))
           ) : (
-            <p className="text-gray-500">No invoices yet for this booking.</p>
+            <p className="text-muted-foreground">No invoices yet for this booking.</p>
           )}
         </div>
       </div>

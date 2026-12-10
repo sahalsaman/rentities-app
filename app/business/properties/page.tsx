@@ -39,7 +39,7 @@ export default function PropertiesPage() {
   ];
   return (
     <div className="p-4 pt-5 md:px-12 lg:px-20 mb-10">
-      <div className="mb-6 flex items-end justify-between gap-3"><div><p className="text-sm font-medium text-blue-700">Your portfolio</p><h1 className="text-2xl font-bold">Properties</h1><p className="mt-1 text-sm text-slate-500">Manage spaces your tenants call home.</p></div>
+      <div className="mb-6 flex items-end justify-between gap-3"><div><p className="text-sm font-medium text-primary">Your portfolio</p><h1 className="text-2xl font-bold">Properties</h1><p className="mt-1 text-sm text-muted-foreground">Manage spaces your tenants call home.</p></div>
         {business?.subscription && <Button onClick={() => { setAddEditOpen(true); setSelectedProperty(null); }} variant="blue">
           <span className="hidden sm:inline">Add Property</span><span className="sm:hidden">+ Add Property</span>
         </Button>}
@@ -56,7 +56,7 @@ export default function PropertiesPage() {
 
           />
         )) : (
-          <div className="col-span-full rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center"><p className="font-semibold text-slate-800">No properties yet</p><p className="mt-1 text-sm text-slate-500">Add your first property to start managing units and bookings.</p></div>
+          <div className="col-span-full rounded-2xl border border-dashed border-input bg-card p-10 text-center"><p className="font-semibold text-foreground">No properties yet</p><p className="mt-1 text-sm text-muted-foreground">Add your first property to start managing units and bookings.</p></div>
         )}
       </div>
 

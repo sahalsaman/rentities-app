@@ -43,11 +43,11 @@ export default function PropertiesPage() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-3 py-3 sm:px-5">
-      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-7">
+      <div className="rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-7">
         {/* <Breadcrumbs items={breadcrumbItems} /> */}
         <div className="w-full flex justify-between ">
           <div className="w-full flex flex-col md:flex-row md:gap-4 gap-2">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-blue-100 text-xl font-bold text-blue-700">
+            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-primary-soft text-xl font-bold text-primary">
               {user?.firstName?.slice(0, 2).toUpperCase()}
             </div>
             <div >
@@ -62,7 +62,7 @@ export default function PropertiesPage() {
           </Button>
         </div>
       </div>
-      <div className="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white text-sm shadow-sm">
+      <div className="mt-4 overflow-hidden rounded-2xl border border-border bg-card text-sm shadow-sm">
         <a className="p-4 border-b-1 border-b-gray-200 flex justify-between items-center" href='/privacy'
           target="_blank">
           Privacy and policy <ChevronRight/>
@@ -80,7 +80,7 @@ export default function PropertiesPage() {
           Help & Support <ChevronRight/>
         </a>
         <button onClick={() => { logout(); }}
-          className="p-4 border-b-1 border-b-gray-200 text-red-600 cursor-pointer">
+          className="p-4 border-b-1 border-b-gray-200 text-danger cursor-pointer">
           Logout
         </button>
       </div>

@@ -255,7 +255,7 @@ const [formData, setFormData] = useState<IProperty>({
         </DialogHeader>
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <Label>Upload Images <span className="text-xs text-gray-500 mt-1">
+            <Label>Upload Images <span className="text-xs text-muted-foreground mt-1">
               (Max 6 images, each under 1 MB)
             </span>
             </Label>
@@ -280,7 +280,7 @@ const [formData, setFormData] = useState<IProperty>({
                       onClick={() =>
                         setExistingImages((prev) => prev.filter((_, index) => index !== i))
                       }
-                      className="absolute top-1 right-1 bg-red-600 text-white text-xs px-2 py-1 rounded-full"
+                      className="absolute top-1 right-1 bg-danger text-white text-xs px-2 py-1 rounded-full"
                     >
                       ✕
                     </button>
@@ -307,7 +307,7 @@ const [formData, setFormData] = useState<IProperty>({
                       onClick={() =>
                         setImageFiles((prev) => prev.filter((_, index) => index !== i))
                       }
-                      className="absolute top-1 right-1 bg-red-600 text-white text-xs px-2 py-1 rounded-full   transition-all"
+                      className="absolute top-1 right-1 bg-danger text-white text-xs px-2 py-1 rounded-full   transition-all"
                     >
                       ✕
                     </button>
@@ -338,7 +338,7 @@ const [formData, setFormData] = useState<IProperty>({
                   name="selctedSelfRecieveBankOrUpi"
                   value={formData.selctedSelfRecieveBankOrUpi || ""}
                   onChange={handleChange}
-                  className="w-full h-12 border border-gray-300 rounded px-3 py-2"
+                  className="w-full h-12 border border-input rounded px-3 py-2"
                   required={formData?.is_paymentRecieveSelf}
                 >
                   <option value="">Select Bank/UPI*</option>
@@ -360,7 +360,7 @@ const [formData, setFormData] = useState<IProperty>({
                 <button
                   type="button"
                   onClick={() => setBankModalOpen(true)}
-                  className="px-3 py-1 bg-blue-700 text-xs text-white rounded hover:bg-blue-800"
+                  className="px-3 py-1 bg-primary text-xs text-white rounded hover:bg-primary-hover"
                 >
                   Add Bank/UPI
                 </button>
@@ -401,20 +401,20 @@ const [formData, setFormData] = useState<IProperty>({
             onChange={handleChange}
             placeholder="https://maps.google.com/..."
           />
-          <p className="mt-1 text-xs text-slate-500">Optional. Tenants can use this link to navigate directly to the property.</p>
+          <p className="mt-1 text-xs text-muted-foreground">Optional. Tenants can use this link to navigate directly to the property.</p>
           </div>
           <div>
             <Label htmlFor="property-country">Country*</Label>
             <div className="relative">
               <Input id="property-country" name="country" value={formData.country} onFocus={() => setShowCountrySuggestions(true)} onChange={(event) => { handleChange(event); setShowCountrySuggestions(true); }} placeholder="Search country" required />
-              {showCountrySuggestions && (() => { const matches = countries.filter((item) => item.name.toLowerCase().includes((formData.country || "").toLowerCase())).slice(0, 8); return matches.length ? <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-52 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl">{matches.map((item) => <button type="button" key={item.name} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-blue-50" onClick={() => { setFormData((prev) => ({ ...prev, country: item.name, city: "" })); setShowCountrySuggestions(false); }}>{item.name}</button>)}</div> : null; })()}
+              {showCountrySuggestions && (() => { const matches = countries.filter((item) => item.name.toLowerCase().includes((formData.country || "").toLowerCase())).slice(0, 8); return matches.length ? <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-52 overflow-y-auto rounded-xl border border-border bg-card p-1 shadow-xl">{matches.map((item) => <button type="button" key={item.name} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-primary-soft" onClick={() => { setFormData((prev) => ({ ...prev, country: item.name, city: "" })); setShowCountrySuggestions(false); }}>{item.name}</button>)}</div> : null; })()}
             </div>
           </div>
 
           <div className="relative">
             <Label htmlFor="property-state">State*</Label>
             <Input id="property-state" name="state" value={formData.state} onFocus={() => setShowStateSuggestions(true)} onChange={(event) => { handleChange(event); setShowStateSuggestions(true); }} placeholder={formData.country ? `Search states in ${formData.country}` : "Select country first"} required />
-            {showStateSuggestions && (() => { const country = countries.find((item) => item.name === formData.country); const matches = (country?.states || []).filter((item) => item.toLowerCase().includes((formData.state || "").toLowerCase())).slice(0, 8); return matches.length ? <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-52 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl">{matches.map((item) => <button type="button" key={item} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-blue-50" onClick={() => { setFormData((prev) => ({ ...prev, state: item })); setShowStateSuggestions(false); }}>{item}</button>)}</div> : null; })()}
+            {showStateSuggestions && (() => { const country = countries.find((item) => item.name === formData.country); const matches = (country?.states || []).filter((item) => item.toLowerCase().includes((formData.state || "").toLowerCase())).slice(0, 8); return matches.length ? <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-52 overflow-y-auto rounded-xl border border-border bg-card p-1 shadow-xl">{matches.map((item) => <button type="button" key={item} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-primary-soft" onClick={() => { setFormData((prev) => ({ ...prev, state: item })); setShowStateSuggestions(false); }}>{item}</button>)}</div> : null; })()}
           </div>
           <div className="relative">
             <Label htmlFor="property-city">City*</Label>
@@ -423,7 +423,7 @@ const [formData, setFormData] = useState<IProperty>({
               const country = countries.find((item) => item.name === formData.country);
               const cityList = country ? [...country.cities.tier1, ...country.cities.tier2, ...country.cities.tier3] : [];
               const matches = cityList.filter((item) => item.toLowerCase().includes((formData.city || "").toLowerCase())).slice(0, 8);
-              return matches.length ? <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-52 overflow-y-auto rounded-xl border border-slate-200 bg-white p-1 shadow-xl">{matches.map((item) => <button type="button" key={item} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-blue-50" onClick={() => { setFormData((prev) => ({ ...prev, city: item })); setShowCitySuggestions(false); }}>{item}</button>)}</div> : null;
+              return matches.length ? <div className="absolute left-0 right-0 top-full z-50 mt-1 max-h-52 overflow-y-auto rounded-xl border border-border bg-card p-1 shadow-xl">{matches.map((item) => <button type="button" key={item} className="block w-full rounded-lg px-3 py-2 text-left text-sm hover:bg-primary-soft" onClick={() => { setFormData((prev) => ({ ...prev, city: item })); setShowCitySuggestions(false); }}>{item}</button>)}</div> : null;
             })()}
           </div>
 

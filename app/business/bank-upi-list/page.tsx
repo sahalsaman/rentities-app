@@ -56,7 +56,7 @@ export default function BanksPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {banks.length ? (
           banks.map((bank) => (
-            <div key={bank._id} className="border p-4 rounded-xl shadow-sm bg-white">
+            <div key={bank._id} className="border p-4 rounded-xl shadow-sm bg-card">
               <div className="flex justify-between items-center mb-2">
                 <h2 className="font-semibold text-lg mb-1">
                   {bank.paymentRecieverOption || "UPI"}
@@ -74,13 +74,13 @@ export default function BanksPage() {
               </div>
 
               {bank.accountHolderName && (
-                <p className="text-gray-600 text-sm">
+                <p className="text-muted-foreground text-sm">
                   <b>Holder Name:</b> {bank.accountHolderName}
                 </p>
               )}
 
               {bank.value && (
-                <p className="text-gray-600 text-sm">
+                <p className="text-muted-foreground text-sm">
                   <b>
                     {bank.paymentRecieverOption === PaymentRecieverOptions.BANK
                       ? "A/C No"
@@ -110,14 +110,14 @@ export default function BanksPage() {
               )}
 
               {bank.ifsc && (
-                <p className="text-gray-600 text-sm">
+                <p className="text-muted-foreground text-sm">
                   <b>IFSC:</b> {bank.ifsc}
                 </p>
               )}
             </div>
           ))
         ) : (
-          <p className="text-gray-500">No bank/UPI details found.</p>
+          <p className="text-muted-foreground">No bank/UPI details found.</p>
         )}
       </div>
 

@@ -56,10 +56,10 @@ export default function UnitDetailPage() {
   return (
     <div >
       {/* Unit Header */}
-      <div className="flex flex-col justify-between items-start  gap-6 mb-6 bg-slate-50 p-8 pt-5 shadow-sm border md:px-32 px-5">
+      <div className="flex flex-col justify-between items-start  gap-6 mb-6 bg-canvas p-8 pt-5 shadow-sm border md:px-32 px-5">
         <div className="w-full flex justify-between">
           <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-blue-200 rounded-md flex items-center justify-center text-gray-500 text-2xl">
+            <div className="w-14 h-14 bg-primary-soft rounded-md flex items-center justify-center text-muted-foreground text-2xl">
               R
             </div>
 
@@ -67,18 +67,18 @@ export default function UnitDetailPage() {
             <div>
               <h1 className="text-2xl font-bold">{unit?.name}</h1>
               {/* {unit?.description && (
-              <p className="text-sm text-gray-600 line-clamp-2">{unit.description}</p>
+              <p className="text-sm text-muted-foreground line-clamp-2">{unit.description}</p>
             )} */}
 
               {unit?.type && (
-                <span className="px-2 py-1 bg-blue-100 text-blue-800 rounded-md text-xs">
+                <span className="px-2 py-1 bg-primary-soft text-primary rounded-md text-xs">
                   {unit.type}
                 </span>
               )}
               <div className="flex flex-wrap items-center gap-3 mt-2 ">
 
                 <p className=" text-xs flex gap-1">
-                  <ReceiptIndianRupee size={16} className="text-gray-700" />
+                  <ReceiptIndianRupee size={16} className="text-foreground" />
                   <span>  {current_property?.currency}{unit.amount?.toLocaleString()} {unit?.frequency && ` Per ${unit.frequency}`}</span>
                 </p>
                 {unit?.advanceAmount && unit?.advanceAmount > 0 ? (
@@ -98,7 +98,7 @@ export default function UnitDetailPage() {
             <Button size="icon" variant="outline" onClick={() => { setShowUnitModal(true) }} >
               <Edit className="w-4 h-4" />
             </Button>
-            {/* <Trash className="w-4 h-4 text-red-600 mr-1 mt-2" onClick={() => {
+            {/* <Trash className="w-4 h-4 text-danger mr-1 mt-2" onClick={() => {
               setShowDelete(true);
             }} /> */}
           </div>
@@ -121,7 +121,7 @@ export default function UnitDetailPage() {
               />
             ))
           ) : (
-            <p className="text-gray-500">No bookings yet for this unit.</p>
+            <p className="text-muted-foreground">No bookings yet for this unit.</p>
           )}
         </div>
       </div>

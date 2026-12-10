@@ -45,14 +45,14 @@ export default function InvoiceCard({ invoice, onEdit, onDelete, property }: Pro
         </p>
           <span>{property?.currency}{invoice.amount?.toLocaleString()}</span>
         </CardTitle>
-        <p className="text-gray-600 text-sm">   {invoice?.dueDate
+        <p className="text-muted-foreground text-sm">   {invoice?.dueDate
           ? new Date(invoice.dueDate).toLocaleDateString("en-GB", {
             day: "numeric",
             month: "short",
             year: "numeric",
           })
           : "—"}</p>
-        <p className="text-gray-700 text-xs">
+        <p className="text-foreground text-xs">
           #{invoice?.invoiceId}</p>
         <div className="flex  justify-between items-end">
 
@@ -60,7 +60,7 @@ export default function InvoiceCard({ invoice, onEdit, onDelete, property }: Pro
 
 
             <span
-              className={`px-2 py-1 rounded-md text-xs font-medium ${statusColorMap[invoice?.status ?? ""] || "bg-gray-100 text-gray-800"
+              className={`px-2 py-1 rounded-md text-xs font-medium ${statusColorMap[invoice?.status ?? ""] || "bg-muted text-foreground"
                 }`}
             >
               {invoice.status}

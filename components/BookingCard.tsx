@@ -25,7 +25,7 @@ export default function BookingCard({ booking, onEdit, onDelete }: BookingCardPr
         <div className="flex items-center justify-between ">
           <p className="text-lg font-semibold">{booking.userId?.firstName} {booking.userId?.lastName}</p>
           <span
-            className={`px-2 py-1 rounded-md text-xs font-medium ${statusColorMap[booking?.status ?? ""] || "bg-gray-100 text-gray-800"
+            className={`px-2 py-1 rounded-md text-xs font-medium ${statusColorMap[booking?.status ?? ""] || "bg-muted text-foreground"
               }`}
           >
             {booking.status}
@@ -34,12 +34,12 @@ export default function BookingCard({ booking, onEdit, onDelete }: BookingCardPr
 
         {/* <div className="flex items-center justify-between">
           {booking.phone && (
-            <p className="text-sm text-gray-600 flex items-center gap-1">
+            <p className="text-sm text-muted-foreground flex items-center gap-1">
               <Phone size={14} /> <span>{booking.countryCode}{booking.phone}</span>
             </p>
           )}
           {booking.whatsappNumber && (
-            <p className="text-sm text-gray-600 flex items-center gap-1">
+            <p className="text-sm text-muted-foreground flex items-center gap-1">
               <MessageCircle size={14} /> <span>{booking.whatsappCountryCode}{booking.whatsappNumber}</span>
             </p>
           )}
@@ -54,7 +54,7 @@ export default function BookingCard({ booking, onEdit, onDelete }: BookingCardPr
       </div>
 
       {/* Dates */}
-      <div className="flex gap-4 text-sm text-gray-500 mt-1">
+      <div className="flex gap-4 text-sm text-muted-foreground mt-1">
         {booking.checkIn && (
           <span className="flex items-center gap-1">
             <CalendarDays size={14} />
@@ -89,14 +89,14 @@ export default function BookingCard({ booking, onEdit, onDelete }: BookingCardPr
           )} */}
           {booking.amount && (
             <p className=" text-xs flex gap-1">
-              <ReceiptIndianRupee size={16} className="text-gray-700" />
+              <ReceiptIndianRupee size={16} className="text-foreground" />
               <span className="mr-4"> {current_property?.currency}{booking.amount.toLocaleString()}
               </span>
             </p>
           )}
 
         </div>
-        <button className='hover:text-gray-700 transition flex items-center gap-1 cursor-pointer '
+        <button className='hover:text-foreground transition flex items-center gap-1 cursor-pointer '
           onClick={() => router.push(`/business/units/${booking.unitId}/${booking._id}`)}
         >  <span className="text-sm">View Details</span>
           <ArrowRight size={18} />

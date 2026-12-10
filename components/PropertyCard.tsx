@@ -21,7 +21,7 @@ export default function PropertyCard({ property, currentProperty,onEdit, onDelet
   const location = property.location || property;
 
   return (
-    <div className="bg-white rounded-xl shadow p-4 border hover:shadow-md transition relative"
+    <div className="bg-card rounded-xl shadow p-4 border hover:shadow-md transition relative"
     >
       <div className='flex gap-2'>
         {imageUrl && (
@@ -48,18 +48,18 @@ export default function PropertyCard({ property, currentProperty,onEdit, onDelet
               >
                 {/* <Trash2 size={16} /> */}
               </button>
-              {/* <div className="text-xs w-fit rounded bg-blue-700 text-white px-2 py-1 ">{property.status}</div> */}
+              {/* <div className="text-xs w-fit rounded bg-primary text-white px-2 py-1 ">{property.status}</div> */}
 
             </div>
 
           </div>
           <div>
-            <p className="text-sm text-gray-500">{location.address}, {location.city}</p>
+            <p className="text-sm text-muted-foreground">{location.address}, {location.city}</p>
           </div>
           <Badge className='mt-2' variant="default">{property.category}</Badge>
           {/* <div className='flex justify-end  '>
           
-            <button className='hover:text-gray-700 transition flex items-center gap-1 cursor-pointer '
+            <button className='hover:text-foreground transition flex items-center gap-1 cursor-pointer '
               onClick={() => router.push(`/business/properties/${property._id}`)}
             >  <span className="text-sm">View Details</span>
               <ArrowRight size={18} />
@@ -67,7 +67,7 @@ export default function PropertyCard({ property, currentProperty,onEdit, onDelet
           </div> */}
         </div>
       </div>
- {currentProperty?._id===property._id?     <div className='bg-blue-700 text-white w-fit absolute bottom-0 right-0 rounded-br-xl rounded-tl-xl px-4 py-1 text-sm font-bold'>Selected</div>:""}
+ {currentProperty?._id===property._id?     <div className='bg-primary text-white w-fit absolute bottom-0 right-0 rounded-br-xl rounded-tl-xl px-4 py-1 text-sm font-bold'>Selected</div>:""}
     </div>
   );
 }

@@ -99,14 +99,14 @@ export default function ManagerPage() {
         {role !== UserRoles.MANAGER ? <Button variant="blue" onClick={() => setOpenModal(true)}>Add Manager</Button> : ""}
       </div>
       {error && (
-        <div className="bg-red-100 text-red-700 p-4 rounded mb-6">
+        <div className="bg-danger-soft text-danger p-4 rounded mb-6">
           {error}
         </div>
       )}
 
       {managers.length === 0 && !error ? (
-        role === UserRoles.MANAGER ? <p className="text-gray-500 text-center">You do not have permission to view this page.</p> :
-          <p className="text-gray-500 text-center">No managers found. Add a manager to get started.</p>
+        role === UserRoles.MANAGER ? <p className="text-muted-foreground text-center">You do not have permission to view this page.</p> :
+          <p className="text-muted-foreground text-center">No managers found. Add a manager to get started.</p>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {managers.map((manager, index) => (
@@ -119,13 +119,13 @@ export default function ManagerPage() {
 
                 {manager?.phone && <div className="flex items-center gap-2">
                   <Phone size={16} />
-                  <p className="text-sm text-gray-600 ">
+                  <p className="text-sm text-muted-foreground ">
                     {manager.phone}
                   </p>
                 </div>}
                 {manager.properties?.length ? <div className="flex items-center gap-2 mt-1">
                   <Building2 size={16} />
-                  <p className="text-sm text-gray-600 ">
+                  <p className="text-sm text-muted-foreground ">
                     {manager.properties?.map((p) => p.name).join(", ") || "None"}
                   </p>
                 </div> : ""}
