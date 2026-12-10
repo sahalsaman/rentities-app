@@ -1,3 +1,165 @@
 "use client";
-import{Building2,MapPin,Phone,Mail,MessageCircle,UserPlus}from"lucide-react";import{useEffect,useState}from"react";import{useRouter}from"next/navigation";import{apiFetch}from"@/lib/api";
-export default function Property(){const r=useRouter(),[b,setB]=useState<any>(null);useEffect(()=>{apiFetch("/api/user/portal").then(x=>x.ok?x.json():null).then(d=>setB(d?.booking))},[]);if(!b)return <main className="mx-auto max-w-3xl p-5"><section className="rounded-2xl bg-primary-soft p-5"><UserPlus className="text-primary"/><h1 className="mt-3 text-xl font-extrabold">Not added to a property yet?</h1><button onClick={()=>r.push("/user/dashboard")} className="mt-4 rounded-xl bg-primary px-4 py-2 text-sm font-bold text-white">Send a request</button></section></main>;const p=b.propertyId||{},u=b.unitId||{},biz=p.businessId||{},o=biz.owner||{},phone=o.phone?`${o.countryCode||""}${o.phone}`:"",location=p.location||p,address=[location.address,location.city,location.state,location.zipCode].filter(Boolean).join(", "),firstImage:any=p.images?.[0],imageUrl=typeof firstImage==="string"?firstImage:firstImage?.url||firstImage?.secure_url,mapUrl=location.gmapLink||`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;return <main className="mx-auto max-w-4xl p-4 pb-24 sm:p-6 lg:p-10"><p className="text-sm font-bold text-primary">Your stay</p><h1 className="mt-1 text-2xl font-extrabold">Property</h1><section className="mt-5 overflow-hidden rounded-3xl bg-card shadow-sm ring-1 ring-border">{imageUrl?<img src={imageUrl} alt={p.name} className="h-48 w-full object-cover"/>:<div className="grid h-36 place-items-center bg-primary text-white"><Building2 size={34}/></div>}<div className="p-5"><div className="flex gap-3">{biz.logo?<img src={biz.logo} alt="Logo" className="size-12 rounded-2xl object-cover"/>:<span className="grid size-12 place-items-center rounded-2xl bg-primary text-white"><Building2/></span>}<div><h2 className="text-xl font-extrabold">{p.name}</h2><p className="mt-1 flex gap-1 text-sm text-muted-foreground"><MapPin size={15}/>{address}</p></div></div><p className="mt-4 text-sm text-muted-foreground">{p.description}</p></div></section><section className="mt-5 rounded-2xl bg-card p-5 shadow-sm ring-1 ring-border"><h2 className="font-extrabold">Contact property</h2><div className="mt-4 grid grid-cols-3 gap-2">{phone&&<a href={`tel:${phone}`} className="flex flex-col items-center gap-1 rounded-xl bg-canvas p-3 text-xs font-bold text-foreground"><Phone size={18}/>Call</a>}{phone&&<a href={`https://wa.me/${phone.replace(/\D/g,"")}`} className="flex flex-col items-center gap-1 rounded-xl bg-canvas p-3 text-xs font-bold text-foreground"><MessageCircle size={18}/>WhatsApp</a>}{o.email&&<a href={`mailto:${o.email}`} className="flex flex-col items-center gap-1 rounded-xl bg-canvas p-3 text-xs font-bold text-foreground"><Mail size={18}/>Email</a>}</div></section><section className="mt-5 rounded-2xl bg-card p-5 shadow-sm ring-1 ring-border"><h2 className="font-extrabold">Booked unit</h2><p className="mt-3 text-lg font-bold">{u.name}</p><p className="text-sm text-muted-foreground">{u.type} · {u.floor||"Ground floor"}</p></section><section className="mt-5 rounded-2xl bg-card p-5 shadow-sm ring-1 ring-border"><h2 className="font-extrabold">Facilities</h2><div className="mt-3 flex flex-wrap gap-2">{[...(p.amenities||[]),...(p.services||[])].map((x:string)=><span key={x} className="rounded-full bg-primary-soft px-3 py-1.5 text-sm font-bold text-primary">{x}</span>)}</div></section><a target="_blank" rel="noreferrer" href={mapUrl} className="mt-5 flex justify-center gap-2 rounded-2xl bg-primary p-3 font-bold text-white"><MapPin size={18}/>Open in Google Maps</a><button type="button" className="mt-3 w-full rounded-2xl border border-primary/30 p-3 font-bold text-primary" onClick={()=>window.alert("Your checkout request has been noted. Please contact the property manager to confirm.")}>Request checkout</button></main>}
+
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Building2, DoorOpen, Mail, MapPin, MessageCircle, Phone, UserPlus } from "lucide-react";
+
+import { apiFetch } from "@/lib/api";
+import { PageContainer } from "@/components/layout/page-container";
+import { PageHeader } from "@/components/layout/page-header";
+import { Button } from "@/components/ui/button";
+import UserLoading from "../loading";
+
+/** "washing_machine" -> "Washing machine". */
+const humanize = (s: string) => {
+  const t = String(s).replace(/[_-]+/g, " ").trim();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
+const contactClass =
+  "flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl bg-canvas p-3 text-xs font-semibold text-foreground transition hover:bg-primary-soft hover:text-primary";
+
+export default function Property() {
+  const router = useRouter();
+  const [loaded, setLoaded] = useState(false);
+  const [b, setB] = useState<any>(null);
+
+  useEffect(() => {
+    apiFetch("/api/user/portal")
+      .then((x) => (x.ok ? x.json() : null))
+      .then((d) => setB(d?.booking))
+      .finally(() => setLoaded(true));
+  }, []);
+
+  if (!loaded) return <UserLoading />;
+
+  if (!b)
+    return (
+      <PageContainer className="max-w-3xl">
+        <section className="rounded-2xl bg-primary-soft p-5">
+          <UserPlus className="text-primary" />
+          <h1 className="mt-3 text-xl font-bold text-foreground">Not added to a property yet?</h1>
+          <Button className="mt-4" onClick={() => router.push("/user/dashboard")}>
+            Send a request
+          </Button>
+        </section>
+      </PageContainer>
+    );
+
+  const p = b.propertyId || {};
+  const u = b.unitId || {};
+  const biz = p.businessId || {};
+  const o = biz.owner || {};
+  const phone = o.phone ? `${o.countryCode || ""}${o.phone}` : "";
+  const location = p.location || p;
+  const address = [location.address, location.city, location.state, location.zipCode].filter(Boolean).join(", ");
+  const firstImage: any = p.images?.[0];
+  const imageUrl = typeof firstImage === "string" ? firstImage : firstImage?.url || firstImage?.secure_url;
+  const mapUrl = location.gmapLink || `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+  const facilities: string[] = [...(p.amenities || []), ...(p.services || [])];
+
+  return (
+    <PageContainer className="max-w-4xl space-y-4">
+      <PageHeader eyebrow="Your stay" title="Property" className="mb-1" />
+
+      <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-card">
+        {imageUrl ? (
+          <img src={imageUrl} alt={p.name} className="h-44 w-full bg-muted object-cover sm:h-56" />
+        ) : (
+          <div className="grid h-32 place-items-center bg-primary text-primary-foreground">
+            <Building2 size={34} />
+          </div>
+        )}
+        <div className="p-4 md:p-5">
+          <div className="flex gap-3">
+            {biz.logo ? (
+              <img src={biz.logo} alt="" className="size-12 shrink-0 rounded-xl object-cover" />
+            ) : (
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground">
+                <Building2 />
+              </span>
+            )}
+            <div className="min-w-0">
+              <h2 className="text-xl font-bold text-foreground">{p.name}</h2>
+              {address && (
+                <p className="mt-0.5 flex gap-1 text-sm text-muted-foreground">
+                  <MapPin size={15} className="mt-0.5 shrink-0" />
+                  {address}
+                </p>
+              )}
+            </div>
+          </div>
+          {p.description && <p className="mt-3 text-sm text-muted-foreground">{p.description}</p>}
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-border bg-card p-4 shadow-card md:p-5">
+        <h2 className="flex items-center gap-2 font-bold text-foreground">
+          <DoorOpen size={18} className="text-primary" /> Your unit
+        </h2>
+        <p className="mt-2 text-lg font-bold text-foreground">{u.name}</p>
+        <p className="text-sm text-muted-foreground">
+          {[u.type, u.floor || "Ground floor"].filter(Boolean).join(" · ")}
+        </p>
+      </section>
+
+      {(phone || o.email) && (
+        <section className="rounded-2xl border border-border bg-card p-4 shadow-card md:p-5">
+          <h2 className="font-bold text-foreground">Contact property</h2>
+          <div className="mt-3 grid grid-cols-3 gap-2">
+            {phone && (
+              <a href={`tel:${phone}`} className={contactClass}>
+                <Phone size={18} />
+                Call
+              </a>
+            )}
+            {phone && (
+              <a href={`https://wa.me/${phone.replace(/\D/g, "")}`} className={contactClass}>
+                <MessageCircle size={18} />
+                WhatsApp
+              </a>
+            )}
+            {o.email && (
+              <a href={`mailto:${o.email}`} className={contactClass}>
+                <Mail size={18} />
+                Email
+              </a>
+            )}
+          </div>
+        </section>
+      )}
+
+      {facilities.length > 0 && (
+        <section className="rounded-2xl border border-border bg-card p-4 shadow-card md:p-5">
+          <h2 className="font-bold text-foreground">Facilities</h2>
+          <div className="mt-3 flex flex-wrap gap-2">
+            {facilities.map((x) => (
+              <span key={x} className="rounded-full bg-primary-soft px-3 py-1.5 text-sm font-semibold text-primary">
+                {humanize(x)}
+              </span>
+            ))}
+          </div>
+        </section>
+      )}
+
+      <div className="grid gap-3 sm:grid-cols-2">
+        <a
+          target="_blank"
+          rel="noreferrer"
+          href={mapUrl}
+          className="flex h-12 items-center justify-center gap-2 rounded-xl bg-primary font-semibold text-primary-foreground transition hover:bg-primary-hover"
+        >
+          <MapPin size={18} />
+          Open in Google Maps
+        </a>
+        <Button
+          variant="outline"
+          size="lg"
+          onClick={() => window.alert("Your checkout request has been noted. Please contact the property manager to confirm.")}
+        >
+          Request checkout
+        </Button>
+      </div>
+    </PageContainer>
+  );
+}

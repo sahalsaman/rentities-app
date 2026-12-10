@@ -1,5 +1,10 @@
 "use client";
 
+import { Megaphone, Plus } from "lucide-react";
+import { PageContainer } from "@/components/layout/page-container";
+import { PageHeader } from "@/components/layout/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
+
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { IAnnouncement } from "@/app/types";
@@ -72,19 +77,20 @@ export default function Announcements() {
   if (loader) return <FullscreenLoader />;
 
   return (
-    <div className="p-4 pt-5 md:px-12 lg:px-20 mb-10">
-      {/* Unit Header */}
-      <div className="flex justify-between items-center  mb-6">
-        <div>
-          <h1 className="text-2xl font-bold">Announcements</h1>
-          {/* <p className="text-muted-foreground">Capacity: {unit.capacity}</p>
-          <p className="text-muted-foreground">Price: ${unit.price}</p> */}
-        </div>
-        <Button variant="blue" onClick={() => setShowAnnouncementModal(true)}>Add</Button>
-      </div>
+    <PageContainer>
+      <PageHeader
+        eyebrow="Broadcast"
+        title="Announcements"
+        description="Messages your tenants see in their app."
+        actions={
+          <Button onClick={() => setShowAnnouncementModal(true)}>
+            <Plus className="size-4" /> Add
+          </Button>
+        }
+      />
 
       {/* Announcement List */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
         {announcements.length > 0 ? (
           announcements.map((announcement) => (
             <AnnouncementCard
@@ -101,7 +107,12 @@ export default function Announcements() {
             />
           ))
         ) : (
-          <p className="text-muted-foreground">No announcements.</p>
+          <EmptyState
+            icon={Megaphone}
+            className="col-span-full"
+            title="No announcements yet"
+            description="Post one to tell every tenant about rent dates, repairs or events."
+          />
         )}
       </div>
 
@@ -117,6 +128,6 @@ export default function Announcements() {
       />
 
 
-    </div>
+    </PageContainer>
   );
 }

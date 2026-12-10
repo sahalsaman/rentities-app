@@ -8,10 +8,13 @@ import InvoiceFormModal from "../../../../../components/InvoiceFormModal";
 import InvoiceCard from "../../../../../components/InvoiceCard";
 import { apiFetch } from "@/lib/api";
 import localStorageServiceSelectedOptions from "@/utils/localStorageHandler";
-import { Edit, Pencil, Trash } from "lucide-react";
+import { ArrowLeft, Edit, ReceiptText } from "lucide-react";
+import { PageContainer } from "@/components/layout/page-container";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { formatDate, initials } from "@/lib/format";
 import DeleteConfirmModal from "@/components/DeleteConfirmModal";
 import { FullscreenLoader } from "@/components/Loader";
-import { statusColorMap } from "@/utils/contants";
 import BookingEditModal from "@/components/BookingEditModal";
 
 export default function BookingDetailPage() {
@@ -63,76 +66,72 @@ export default function BookingDetailPage() {
     { label: booking.userId?.firstName || "Enrolment", },
   ];
 
-  return (
-    <div >
-      {/* Booking Header */}
-      <div className="flex flex-col justify-between items-start  gap-6 mb-6 bg-canvas p-8  shadow-sm border md:px-32 px-5 pt-5">
-        <div className="w-full flex justify-between">
-          <div className="flex items-center gap-4">
-            {/* Logo (first 2 letters of firstName) */}
-            <div className="w-20 h-20 flex items-center justify-center rounded-full bg-primary text-white text-3xl font-semibold">
+  const name = [booking.userId?.firstName, booking.userId?.lastName].filter(Boolean).join(" ");
 
-              {booking.userId?.firstName?.slice(0, 2).toUpperCase()}
-            </div>
-            <div>
-              <h1 className="text-xl font-semibold">{booking.userId?.firstName} {booking.userId?.lastName}</h1>
-              <p className="text-muted-foreground">
+  return (
+    <PageContainer className="max-w-5xl">
+      <button
+        type="button"
+        onClick={() => router.push(`/business/units/${unitId}`)}
+        className="mb-4 flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft size={18} /> Unit
+      </button>
+
+      {/* Tenant summary */}
+      <section className="rounded-2xl border border-border bg-card p-4 shadow-card md:p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-14 shrink-0 place-items-center rounded-full bg-primary text-lg font-semibold text-primary-foreground">
+              {initials(name)}
+            </span>
+            <div className="min-w-0">
+              <h1 className="truncate text-xl font-bold text-foreground">{name || "Tenant"}</h1>
+              <p className="truncate text-sm text-muted-foreground">
                 {booking.userId?.countryCode} {booking.userId?.phone}
               </p>
-              {booking.checkIn && booking.checkOut && (
-                <p className="text-muted-foreground text-sm">
-                  {new Date(booking.checkIn).toLocaleDateString()} →{" "}
-                  {new Date(booking.checkOut).toLocaleDateString()}
-                </p>
-              )}
-              {booking.status && (
-                <span
-                  className={`px-2 py-1 rounded-md text-xs font-medium ${statusColorMap[booking?.status ?? ""] || "bg-muted text-foreground"
-                    }`}
-                >
-                  {booking.status}
-                </span>
-              )}
+              {booking.status && <StatusBadge status={booking.status} className="mt-1" />}
             </div>
           </div>
-          <div className="flex gap-2">
-            <Button size="icon" variant="outline" onClick={() => { setShowBookingModal(true) }} >
-              <Edit className="w-4 h-4" />
-            </Button>
-            {/* <Trash className="w-4 h-4 text-danger mr-1 mt-2" onClick={() => {
-              setShowDelete(true);
-            }} /> */}
-          </div>
+          <Button size="icon" variant="outline" onClick={() => setShowBookingModal(true)} aria-label="Edit booking">
+            <Edit className="size-4" />
+          </Button>
         </div>
-      </div>
-
+        {(booking.checkIn || booking.checkOut) && (
+          <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm">
+            <div>
+              <dt className="text-xs text-muted-foreground">Check-in</dt>
+              <dd className="font-semibold text-foreground">{booking.checkIn ? formatDate(booking.checkIn) : "Not set"}</dd>
+            </div>
+            <div>
+              <dt className="text-xs text-muted-foreground">Check-out</dt>
+              <dd className="font-semibold text-foreground">{booking.checkOut ? formatDate(booking.checkOut) : "Not set"}</dd>
+            </div>
+          </dl>
+        )}
+      </section>
 
       {/* Invoice List */}
-      <div className=" md:px-32 px-5">
-        {/* <div className="flex justify-between items-center mb-5">
-          <h2 className="text-2xl font-bold">Invoices</h2>
-          <Button onClick={() => setShowInvoiceModal(true)}>Add Invoice</Button>
-        </div> */}
-        <div className="flex flex-col gap-4 mb-10">
-          {invoices.length > 0 ? (
-            invoices.map((invoice) => (
-              <InvoiceCard
-                key={invoice._id}
-                invoice={invoice}
-                onEdit={(i) => {
-                  setEditInvoiceData(i);
-                  setShowInvoiceModal(true);
-                }}
-                onDelete={(id) => {
-                  setShowDelete(true);
-                }}
-                property={property}
-              />
-            ))
-          ) : (
-            <p className="text-muted-foreground">No invoices yet for this booking.</p>
-          )}
-        </div>
+      <h2 className="mb-3 mt-6 text-lg font-bold text-foreground">Invoices</h2>
+      <div className="mb-6 flex flex-col gap-3">
+        {invoices.length > 0 ? (
+          invoices.map((invoice) => (
+            <InvoiceCard
+              key={invoice._id}
+              invoice={invoice}
+              onEdit={(i) => {
+                setEditInvoiceData(i);
+                setShowInvoiceModal(true);
+              }}
+              onDelete={() => {
+                setShowDelete(true);
+              }}
+              property={property}
+            />
+          ))
+        ) : (
+          <EmptyState icon={ReceiptText} title="No invoices yet" description="Invoices for this booking show up here." />
+        )}
       </div>
 
       {/* Booking Delete Dialog */}
@@ -174,6 +173,6 @@ export default function BookingDetailPage() {
         }}
         editData={booking}
       />
-    </div>
+    </PageContainer>
   );
 }

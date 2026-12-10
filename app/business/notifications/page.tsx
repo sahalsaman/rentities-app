@@ -1,3 +1,50 @@
 "use client";
-import { useEffect,useState } from "react";import { apiFetch } from "@/lib/api";
-export default function Notifications(){const [items,setItems]=useState<any[]>([]);useEffect(()=>{apiFetch("/api/notifications").then(r=>r.json()).then(setItems);apiFetch("/api/notifications",{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({all:true})})},[]);return <div className="mx-auto max-w-3xl p-4 pt-5 md:px-12 lg:px-20"><p className="text-sm font-semibold text-primary">Updates</p><h1 className="text-2xl font-bold">Notifications</h1><div className="mt-6 space-y-3">{items.length?items.map(i=><a key={i._id} href={i.href||"#"} className="block rounded-2xl border bg-card p-4"><p className="font-semibold">{i.title}</p><p className="mt-1 text-sm text-muted-foreground">{i.message}</p><p className="mt-2 text-xs text-muted-foreground">{new Date(i.createdAt).toLocaleString()}</p></a>):<p className="rounded-2xl border border-dashed p-10 text-center text-muted-foreground">You’re all caught up.</p>}</div></div>}
+
+import { useEffect, useState } from "react";
+import { BellRing } from "lucide-react";
+
+import { apiFetch } from "@/lib/api";
+import { formatDate } from "@/lib/format";
+import { PageContainer } from "@/components/layout/page-container";
+import { PageHeader } from "@/components/layout/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
+
+export default function Notifications() {
+  const [items, setItems] = useState<any[]>([]);
+
+  useEffect(() => {
+    apiFetch("/api/notifications")
+      .then((r) => r.json())
+      .then((d) => setItems(Array.isArray(d) ? d : []));
+    apiFetch("/api/notifications", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ all: true }),
+    });
+  }, []);
+
+  return (
+    <PageContainer className="max-w-3xl">
+      <PageHeader eyebrow="Updates" title="Notifications" />
+      <div className="space-y-3">
+        {items.length ? (
+          items.map((i) => (
+            <a
+              key={i._id}
+              href={i.href || "#"}
+              className="block rounded-2xl border border-border bg-card p-4 shadow-card transition hover:border-primary/40"
+            >
+              <p className="font-semibold text-foreground">{i.title}</p>
+              <p className="mt-1 text-sm text-muted-foreground">{i.message}</p>
+              <p className="mt-2 text-xs text-muted-foreground">
+                {formatDate(i.createdAt, { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}
+              </p>
+            </a>
+          ))
+        ) : (
+          <EmptyState icon={BellRing} title="You're all caught up" description="New bookings, payments and complaints show up here." />
+        )}
+      </div>
+    </PageContainer>
+  );
+}

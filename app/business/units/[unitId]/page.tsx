@@ -8,7 +8,12 @@ import BookingCard from "../../../../components/BookingCard";
 import BookingAddEditModal from "../../../../components/BookingFormModal";
 import { apiFetch } from "@/lib/api";
 import localStorageServiceSelectedOptions from "@/utils/localStorageHandler";
-import { Edit, Pencil, ReceiptIndianRupee, Trash } from "lucide-react";
+import { ArrowLeft, CalendarDays, DoorOpen, Edit, Plus } from "lucide-react";
+import { PageContainer } from "@/components/layout/page-container";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { Badge } from "@/components/ui/badge";
+import { EmptyState } from "@/components/ui/empty-state";
+import { formatMoney } from "@/lib/format";
 import UnitAddEditModal from "@/components/UnitFormModal";
 import DeleteConfirmModal from "@/components/DeleteConfirmModal";
 import { FullscreenLoader } from "@/components/Loader";
@@ -53,77 +58,83 @@ export default function UnitDetailPage() {
   ];
 
 
+  const canBook = unit.status === UnitStatus.AVAILABLE || unit.status === UnitStatus.PARTIALLY_BOOKED;
+  const freeSlots = (unit?.noOfSlots ?? 0) - (unit?.currentBooking ?? 0);
+
   return (
-    <div >
-      {/* Unit Header */}
-      <div className="flex flex-col justify-between items-start  gap-6 mb-6 bg-canvas p-8 pt-5 shadow-sm border md:px-32 px-5">
-        <div className="w-full flex justify-between">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 bg-primary-soft rounded-md flex items-center justify-center text-muted-foreground text-2xl">
-              R
-            </div>
+    <PageContainer className="max-w-5xl">
+      <button
+        type="button"
+        onClick={() => router.push("/business/units")}
+        className="mb-4 flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground"
+      >
+        <ArrowLeft size={18} /> Units
+      </button>
 
-            {/* Unit Info */}
-            <div>
-              <h1 className="text-2xl font-bold">{unit?.name}</h1>
-              {/* {unit?.description && (
-              <p className="text-sm text-muted-foreground line-clamp-2">{unit.description}</p>
-            )} */}
-
-              {unit?.type && (
-                <span className="px-2 py-1 bg-primary-soft text-primary rounded-md text-xs">
-                  {unit.type}
-                </span>
-              )}
-              <div className="flex flex-wrap items-center gap-3 mt-2 ">
-
-                <p className=" text-xs flex gap-1">
-                  <ReceiptIndianRupee size={16} className="text-foreground" />
-                  <span>  {current_property?.currency}{unit.amount?.toLocaleString()} {unit?.frequency && ` Per ${unit.frequency}`}</span>
-                </p>
-                {unit?.advanceAmount && unit?.advanceAmount > 0 ? (
-                  <p className=" text-xs">
-                    Advance: {current_property?.currency}{unit.advanceAmount?.toLocaleString()}
-                  </p>
-                ) : ""}
-                {unit?.noOfSlots > 1 && (
-                  <span className="px-2 py-1 bg-pink-100 text-pink-800 rounded-md text-xs">
-                    Available Slots: {unit.noOfSlots - (unit?.currentBooking ?? 0)}
-                  </span>
-                )}
+      {/* Unit summary */}
+      <section className="rounded-2xl border border-border bg-card p-4 shadow-card md:p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex min-w-0 items-center gap-3">
+            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
+              <DoorOpen size={22} />
+            </span>
+            <div className="min-w-0">
+              <h1 className="truncate text-xl font-bold text-foreground">{unit?.name}</h1>
+              <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                {unit?.status && <StatusBadge status={unit.status} />}
+                {unit?.type && <Badge variant="neutral">{unit.type}</Badge>}
               </div>
             </div>
           </div>
-          <div className="flex gap-2">
-            <Button size="icon" variant="outline" onClick={() => { setShowUnitModal(true) }} >
-              <Edit className="w-4 h-4" />
-            </Button>
-            {/* <Trash className="w-4 h-4 text-danger mr-1 mt-2" onClick={() => {
-              setShowDelete(true);
-            }} /> */}
+          <Button size="icon" variant="outline" onClick={() => setShowUnitModal(true)} aria-label="Edit unit">
+            <Edit className="size-4" />
+          </Button>
+        </div>
+
+        <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-border pt-4 text-sm sm:grid-cols-3">
+          <div>
+            <dt className="text-xs text-muted-foreground">Rent</dt>
+            <dd className="font-semibold text-foreground">
+              {formatMoney(unit.amount, current_property?.currency)}
+              {unit?.frequency && <span className="font-normal text-muted-foreground"> / {unit.frequency}</span>}
+            </dd>
           </div>
-        </div>
-      </div>
-      <div className=" md:px-32 px-5 ">
-        <div className="flex justify-between  items-center  mb-5">
-          <h1 className="text-2xl font-bold">Bookings</h1>
-          {/* Booking Button */}
-          {unit.status === UnitStatus.AVAILABLE || unit.status === UnitStatus.PARTIALLY_BOOKED ? <Button onClick={() => setShowBookingModal(true)} variant="blue" className="whitespace-nowrap">
-            Add Booking
-          </Button> : ""}
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {bookings.length > 0 ? (
-            bookings.map((booking) => (
-              <BookingCard
-                key={booking._id}
-                booking={booking}
-              />
-            ))
-          ) : (
-            <p className="text-muted-foreground">No bookings yet for this unit.</p>
+          {unit?.advanceAmount && unit.advanceAmount > 0 ? (
+            <div>
+              <dt className="text-xs text-muted-foreground">Advance</dt>
+              <dd className="font-semibold text-foreground">{formatMoney(unit.advanceAmount, current_property?.currency)}</dd>
+            </div>
+          ) : null}
+          {unit?.noOfSlots > 1 && (
+            <div>
+              <dt className="text-xs text-muted-foreground">Free beds</dt>
+              <dd className="font-semibold text-foreground">
+                {freeSlots} of {unit.noOfSlots}
+              </dd>
+            </div>
           )}
-        </div>
+        </dl>
+      </section>
+
+      <div className="mb-3 mt-6 flex items-center justify-between gap-3">
+        <h2 className="text-lg font-bold text-foreground">Bookings</h2>
+        {canBook && (
+          <Button size="sm" onClick={() => setShowBookingModal(true)}>
+            <Plus className="size-4" /> Add booking
+          </Button>
+        )}
+      </div>
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
+        {bookings.length > 0 ? (
+          bookings.map((booking) => <BookingCard key={booking._id} booking={booking} />)
+        ) : (
+          <EmptyState
+            icon={CalendarDays}
+            className="col-span-full"
+            title="No bookings yet"
+            description={canBook ? "Add a booking when a tenant takes this unit." : undefined}
+          />
+        )}
       </div>
 
       {/* Add Booking Modal */}
@@ -168,6 +179,6 @@ export default function UnitDetailPage() {
         editData={unit}
       />
 
-    </div>
+    </PageContainer>
   );
 }

@@ -4,7 +4,8 @@ import { Button } from "@/components/ui/button";
 import { IBooking } from "@/app/types";
 import { CalendarDays, Phone, MapPin, ArrowRight, MessageCircle, ReceiptIndianRupee } from "lucide-react";
 import { useParams, useRouter } from "next/navigation";
-import { statusColorMap } from "@/utils/contants";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { formatDate } from "@/lib/format";
 import localStorageServiceSelectedOptions from "@/utils/localStorageHandler";
 
 interface BookingCardProps {
@@ -18,18 +19,13 @@ export default function BookingCard({ booking, onEdit, onDelete }: BookingCardPr
   const { id, unitId } = useParams();
   const current_property = localStorageServiceSelectedOptions.getItem()?.property
   return (
-    <div className="border rounded-lg p-4 md:p-5 shadow-sm  hover:shadow-md transition">
+    <div className="rounded-2xl border border-border bg-card p-4 shadow-card transition hover:border-primary/40 md:p-5">
       {/* Left Side - Booking Info */}
       <div className="flex flex-col gap-1">
         {/* Name & Status */}
         <div className="flex items-center justify-between ">
           <p className="text-lg font-semibold">{booking.userId?.firstName} {booking.userId?.lastName}</p>
-          <span
-            className={`px-2 py-1 rounded-md text-xs font-medium ${statusColorMap[booking?.status ?? ""] || "bg-muted text-foreground"
-              }`}
-          >
-            {booking.status}
-          </span>
+          <StatusBadge status={booking.status} />
         </div>
 
         {/* <div className="flex items-center justify-between">
@@ -58,13 +54,13 @@ export default function BookingCard({ booking, onEdit, onDelete }: BookingCardPr
         {booking.checkIn && (
           <span className="flex items-center gap-1">
             <CalendarDays size={14} />
-            {new Date(booking.checkIn).toLocaleDateString()}
+            {formatDate(booking.checkIn)}
           </span>
         )}
         {booking.checkOut && (
           <span className="flex items-center gap-1">
             <CalendarDays size={14} />
-            {new Date(booking.checkOut).toLocaleDateString()}
+            {formatDate(booking.checkOut)}
           </span>
         )}
       </div>
@@ -96,7 +92,7 @@ export default function BookingCard({ booking, onEdit, onDelete }: BookingCardPr
           )}
 
         </div>
-        <button className='hover:text-foreground transition flex items-center gap-1 cursor-pointer '
+        <button className='flex min-h-10 cursor-pointer items-center gap-1 font-semibold text-primary transition hover:text-primary-hover'
           onClick={() => router.push(`/business/units/${booking.unitId}/${booking._id}`)}
         >  <span className="text-sm">View Details</span>
           <ArrowRight size={18} />

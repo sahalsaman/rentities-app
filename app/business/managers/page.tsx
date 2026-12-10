@@ -7,7 +7,10 @@ import ManagerFormModal from "@/components/ManagerFormModal";
 import { apiFetch } from "@/lib/api";
 import { Badge } from "@/components/ui/badge";
 import { FullscreenLoader } from "@/components/Loader";
-import { Building2, Edit, Phone, PhoneCall } from "lucide-react";
+import { Building2, Edit, Phone, Plus, Users } from "lucide-react";
+import { PageContainer } from "@/components/layout/page-container";
+import { PageHeader } from "@/components/layout/page-header";
+import { EmptyState } from "@/components/ui/empty-state";
 import { UserRoles } from "@/utils/contants";
 
 interface Manager {
@@ -93,11 +96,18 @@ export default function ManagerPage() {
   if (loader) return <FullscreenLoader />;
 
   return (
-    <div className="p-4 pt-5 md:px-12 lg:px-20 mb-10">
-      <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold">Managers</h1>
-        {role !== UserRoles.MANAGER ? <Button variant="blue" onClick={() => setOpenModal(true)}>Add Manager</Button> : ""}
-      </div>
+    <PageContainer>
+      <PageHeader
+        eyebrow="Team"
+        title="Managers"
+        actions={
+          role !== UserRoles.MANAGER ? (
+            <Button onClick={() => setOpenModal(true)}>
+              <Plus className="size-4" /> Add<span className="hidden sm:inline"> manager</span>
+            </Button>
+          ) : null
+        }
+      />
       {error && (
         <div className="bg-danger-soft text-danger p-4 rounded mb-6">
           {error}
@@ -105,16 +115,19 @@ export default function ManagerPage() {
       )}
 
       {managers.length === 0 && !error ? (
-        role === UserRoles.MANAGER ? <p className="text-muted-foreground text-center">You do not have permission to view this page.</p> :
-          <p className="text-muted-foreground text-center">No managers found. Add a manager to get started.</p>
+        role === UserRoles.MANAGER ? (
+          <EmptyState icon={Users} title="Owners only" description="You do not have permission to view this page." />
+        ) : (
+          <EmptyState icon={Users} title="No managers yet" description="Add a manager to let someone else run a property for you." />
+        )
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
           {managers.map((manager, index) => (
-            <Card key={manager._id} className="shadow-md p-4">
+            <Card key={manager._id} className="p-4">
               <CardContent className="p-0">
                 <div className="flex justify-between items-center mb-2">
-                  <h3 className="text-xl font-semibold">{manager.firstName} {manager.lastName || ""}</h3>
-                  <Badge variant="default">{manager.disabled ? "Disabled" : "Active"}</Badge>
+                  <h3 className="text-lg font-semibold">{manager.firstName} {manager.lastName || ""}</h3>
+                  <Badge variant={manager.disabled ? "danger" : "success"}>{manager.disabled ? "Disabled" : "Active"}</Badge>
                 </div>
 
                 {manager?.phone && <div className="flex items-center gap-2">
@@ -134,7 +147,8 @@ export default function ManagerPage() {
                 <div className="flex justify-end gap-2">
                   <Button
                     variant="outline"
-                    size="sm"
+                    size="icon"
+                    aria-label="Edit manager"
                     onClick={() => {
                       setEditManager(manager);
                       setOpenModal(true);
@@ -167,6 +181,6 @@ export default function ManagerPage() {
           editData={editManager}
         />
       )}
-    </div>
+    </PageContainer>
   );
 }
