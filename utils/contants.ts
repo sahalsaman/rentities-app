@@ -178,3 +178,12 @@ export const statusColorMap: Record<string, string> = new Proxy({} as Record<str
 
 
 
+
+// 📌 Tenant complaint status
+export enum ComplaintStatus {
+  OPEN = "Open",
+  IN_PROGRESS = "In progress",
+  RESOLVED = "Resolved",
+}
+
+export const COMPLAINT_CATEGORIES = ["Maintenance", "Plumbing", "Electrical", "Cleaning", "Internet", "Water", "Security", "Noise", "Other"];

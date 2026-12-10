@@ -11,10 +11,10 @@ export function calculateDueDate(frequency: RentFrequency): Date {
       dueDate.setDate(dueDate.getDate() + 1);
       break;
     case RentFrequency.MONTH:
-      dueDate.setMonth(dueDate.getDate() + 5);
+      dueDate.setDate(dueDate.getDate() + 5);
       break;
     case RentFrequency.YEAR:
-      dueDate.setFullYear(dueDate.getDate() + 10);
+      dueDate.setDate(dueDate.getDate() + 10);
       break;
     default:
       // fallback — 5 days (if frequency missing)

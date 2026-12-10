@@ -49,6 +49,8 @@ export default function BookingAddEditModal({ open, onClose, onSave, editData, u
   });
 
   const fetchUnits = () => {
+    // The selected property is read from local storage, which may not be set on first load.
+    if (!property?._id) return setUnits([]);
     apiFetch(`/api/unit?propertyId=${property?._id}`)
       .then(async (res) => {
         const body = await res.text();
@@ -68,7 +70,7 @@ export default function BookingAddEditModal({ open, onClose, onSave, editData, u
     if (editData) {
       setFormData(editData);
     } else {
-      if (!unitData) fetchUnits();
+      if (!unitData && open) fetchUnits();
       setFormData((prev) => ({
         ...prev,
         unitId: unitData?._id || "",
@@ -77,7 +79,7 @@ export default function BookingAddEditModal({ open, onClose, onSave, editData, u
         propertyId: property?._id || "",
       }));
     }
-  }, [editData, unitData]);
+  }, [editData, unitData, open]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;

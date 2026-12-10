@@ -13,10 +13,10 @@ import { InvoiceRow } from "@/components/tenant/invoice-row";
 import UserLoading from "../loading";
 
 const QUICK_ACCESS = [
-  { label: "Complaints", icon: MessageSquare },
-  { label: "Co-guests", icon: UsersRound },
-  { label: "Events", icon: CalendarDays },
-  { label: "Broadcasts", icon: Radio },
+  { label: "Complaints", path: "/user/complaints", icon: MessageSquare },
+  { label: "Co-guests", path: "/user/co-guests", icon: UsersRound },
+  { label: "Events", path: "/user/events", icon: CalendarDays },
+  { label: "Broadcasts", path: "/user/broadcasts", icon: Radio },
 ];
 
 const PROFILE_FIELDS: [string, string][] = [
@@ -108,11 +108,11 @@ export default function TenantDashboard() {
           <section>
             <h2 className="mb-3 text-base font-bold">Quick access</h2>
             <div className="grid grid-cols-4 gap-2">
-              {QUICK_ACCESS.map(({ label, icon: Icon }) => (
+              {QUICK_ACCESS.map(({ label, path, icon: Icon }) => (
                 <button
                   key={label}
                   type="button"
-                  onClick={() => window.alert(`${label} will be available here soon.`)}
+                  onClick={() => router.push(path)}
                   className="flex min-w-0 flex-col items-center gap-1.5 rounded-2xl border border-border bg-card px-1 py-3 shadow-card transition-colors active:bg-muted"
                 >
                   <span className="grid size-10 place-items-center rounded-xl bg-primary-soft text-primary"><Icon size={20} /></span>

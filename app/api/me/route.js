@@ -47,17 +47,17 @@ export async function PUT(request) {
     }
 
     const body = await request.json();
-    const { firstName, lastName, phone, countryCode, email, address } = body;
+    const { firstName, lastName, email, address, verificationIdCard, verificationIdCardNumber } = body;
 
     const updatedUser = await UserModel.findByIdAndUpdate(
       user.id,
       {
         ...(firstName && { firstName }),
         ...(lastName && { lastName }),
-        ...(phone && { phone }),
-        ...(countryCode && { countryCode }),
         ...(email && { email }),
         ...(address && { address }),
+        ...(verificationIdCard && { verificationIdCard }),
+        ...(verificationIdCardNumber && { verificationIdCardNumber }),
         profileCompleted: true,
       },
       { new: true } // return updated document

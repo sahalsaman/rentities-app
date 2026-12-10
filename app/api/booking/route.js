@@ -11,6 +11,7 @@ import { BookingStatus, InvoiceStatus, RentAmountType, UnitStatus, Subscritption
 import { calculateDueDate, calculateNextBillingdate } from "@/utils/functions";
 import { BusinessModel } from "@/models/Business";
 import UserModel from "@/models/User";
+import Notification from "@/models/Notification";
 
 // Helper to validate ObjectId
 function isValidObjectId(id) {
@@ -86,7 +87,7 @@ export async function POST(request) {
 
     const unit = await UnitModel.findById(body.unitId).populate("propertyId")
 
-    if (!unit) {
+    if (!unit || String(unit.businessId) !== String(user.businessId)) {
       return NextResponse.json({ message: "Unit not found for the given property" }, { status: 404 });
     }
 
@@ -159,6 +160,13 @@ export async function POST(request) {
       code,
       userId: userData._id,
     });
+    await Notification.create({
+      businessId: unit.businessId,
+      userId: userData._id,
+      title: "Booking confirmed",
+      message: `Your booking for ${unit.propertyId?.name || "your property"} has been created.`,
+      href: "/user/property",
+    });
 
     const dueDate = calculateDueDate(booking?.frequency)
 
@@ -204,15 +212,13 @@ export async function POST(request) {
     }
 
     if (invoices.length > 0) {
-      const res = await InvoiceModel.insertMany(invoices);
-      res?.map(i => {
-        sendInvoiceToWhatsApp({...booking, code, userId: userData}, booking.amount, i.invoiceId, dueDate);
-      })
+      const created = await InvoiceModel.insertMany(invoices);
+      created.forEach(i => {
+        sendInvoiceToWhatsApp({ code, userId: userData }, i.amount, i.invoiceId, dueDate);
+      });
+      // insertMany returns the saved documents; the plain objects above have no _id.
+      await BookingModel.findByIdAndUpdate(booking._id, { lastInvoiceId: created[created.length - 1]._id });
     }
-
-    await BookingModel.findByIdAndUpdate(booking._id, {
-      lastInvoiceId: invoices[invoices.length - 1]._id
-    })
 
     if (unit.noOfSlots >= 1 && unit.currentBooking < unit.noOfSlots && (booking.status === BookingStatus.CHECKED_IN || booking.status === BookingStatus.BOOKED)) {
       await UnitModel.findByIdAndUpdate(booking.unitId,

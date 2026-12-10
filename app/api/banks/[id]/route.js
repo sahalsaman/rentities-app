@@ -2,13 +2,17 @@ import { NextResponse } from "next/server";
 import { SelfRecieveBankOrUpiModel } from "@/models/SelfRecieveBankOrUpi";
 import connectMongoDB from "@/lib/db";
 import { env } from "@/environment";
+import { getTokenValue } from "@/utils/tokenHandler";
 import { PaymentRecieverOptions } from "@/utils/contants";
 import { deleteFromCloudinary, updateCloudinaryImage } from "@/utils/upload_image";
 
-export async function GET(req, { params }) {
+export async function GET(req, context) {
+  const params = await context.params;
   try {
+    const user = getTokenValue(req);
+    if (!user?.businessId) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     await connectMongoDB();
-    const bank = await SelfRecieveBankOrUpiModel.findById(params.id);
+    const bank = await SelfRecieveBankOrUpiModel.findOne({ _id: params.id, business: user.businessId });
     if (!bank) return NextResponse.json({ message: "Bank not found" }, { status: 404 });
     return NextResponse.json(bank);
   } catch (error) {
@@ -21,10 +25,13 @@ export async function GET(req, { params }) {
 export async function PUT(req, context) {
   const params = await context.params;
   try {
+    const user = getTokenValue(req);
+    if (!user?.businessId) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     await connectMongoDB();
     const body = await req.json();
+    delete body.business;
 
-    const bank = await SelfRecieveBankOrUpiModel.findById(params.id);
+    const bank = await SelfRecieveBankOrUpiModel.findOne({ _id: params.id, business: user.businessId });
     if (!bank) return NextResponse.json({ message: "Bank not found" }, { status: 404 });
 
     if (body.qrImage && body.paymentRecieverOption === PaymentRecieverOptions.UPIQR) {
@@ -45,9 +52,11 @@ export async function PUT(req, context) {
 export async function DELETE(req, context) {
   const params = await context.params;
   try {
+    const user = getTokenValue(req);
+    if (!user?.businessId) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     await connectMongoDB();
 
-    const bank = await SelfRecieveBankOrUpiModel.findById(params.id);
+    const bank = await SelfRecieveBankOrUpiModel.findOne({ _id: params.id, business: user.businessId });
     if (!bank) return NextResponse.json({ message: "Bank not found" }, { status: 404 });
 
     if (bank.value && bank.paymentRecieverOption === PaymentRecieverOptions.UPIQR) {

@@ -11,7 +11,7 @@ export async function GET(request) {
     await connectMongoDB();
     const user = getTokenValue(request);
 
-    if (user.role != UserRoles.ADMIN) {
+    if (user?.role !== UserRoles.ADMIN) {
     return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 

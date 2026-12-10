@@ -38,7 +38,10 @@ const emptyText: Record<Tab, { title: string; description: string }> = {
 
 export default function TenantsPage() {
   const router = useRouter();
-  const property = localStorage.getItem()?.property;
+  // Read the selected property after mount: local storage is not available on the server,
+  // and reading it during render made the server and client HTML differ.
+  const [property, setProperty] = useState<any>(null);
+  useEffect(() => setProperty(localStorage.getItem()?.property || null), []);
   const [bookings, setBookings] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<Tab>("Active");
@@ -52,6 +55,7 @@ export default function TenantsPage() {
       .finally(() => setLoading(false));
 
   useEffect(() => {
+    if (!property?._id) return;
     void load();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [property?._id]);

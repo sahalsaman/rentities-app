@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
 import connectMongoDB from "@/lib/db";
 import PropertyModel from "@/models/Property";
 import UnitModel from "@/models/Unit"; // Ensure this exists
@@ -6,6 +7,8 @@ import BookingModel from "@/models/Booking";
 import InvoiceModel from "@/models/Invoice";
 import { SelfRecieveBankOrUpiModel } from "@/models/SelfRecieveBankOrUpi";
 
+
+const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 export async function GET(req) {
   try {
@@ -109,18 +112,28 @@ async function getProperties(search, category, city, page, limit) {
   const query = { deleted: false, disabled: false };
 
   if (category) query.category = category;
-  if (city) query.city = new RegExp(`^${city.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\$&")}$`, "i");
+  // Older records keep address fields at the top level; newer ones nest them under location.
+  const and = [];
+  if (city) {
+    const cityRegex = new RegExp(`^${escapeRegex(city)}$`, "i");
+    and.push({ $or: [{ city: cityRegex }, { "location.city": cityRegex }] });
+  }
 
   if (search) {
-    const regex = new RegExp(search, "i"); // case-insensitive search
-    query.$or = [
+    const regex = new RegExp(escapeRegex(search), "i"); // case-insensitive, user text matched literally
+    and.push({ $or: [
       { name: regex },
       { address: regex },
       { city: regex },
       { state: regex },
       { country: regex },
-    ];
+      { "location.address": regex },
+      { "location.city": regex },
+      { "location.state": regex },
+      { "location.country": regex },
+    ] });
   }
+  if (and.length) query.$and = and;
 
   const skip = (page - 1) * limit;
 
@@ -134,6 +147,8 @@ async function getProperties(search, category, city, page, limit) {
       address: 1,
       amenities: 1,
       services: 1,
+      category: 1,
+      location: 1,
       city: 1,
       state: 1,
     })
@@ -211,6 +226,7 @@ async function getProperties(search, category, city, page, limit) {
 
 // 🔹 Function: Property Detail (with Units)
 async function getPropertyDetail(propertyId) {
+  if (!mongoose.Types.ObjectId.isValid(propertyId)) return { message: "Property not found" };
   const property = await PropertyModel.findOne(
     { _id: propertyId, deleted: false, disabled: false },
     {
@@ -222,6 +238,7 @@ async function getPropertyDetail(propertyId) {
       amenities: 1,
       services: 1,
       category: 1,
+      location: 1,
       city: 1,
       state: 1,
       country: 1,
@@ -233,7 +250,7 @@ async function getPropertyDetail(propertyId) {
   }
 
   const units = await UnitModel.find(
-    { propertyId: property._id },
+    { propertyId: property._id, deleted: false, disabled: false },
     { _id: 1, name: 1, type: 1, amount: 1, status: 1, frequency: 1, noOfSlots: 1 }
   );
 

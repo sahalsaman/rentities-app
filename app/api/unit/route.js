@@ -1,3 +1,5 @@
+import mongoose from "mongoose";
+import PropertyModel from "@/models/Property";
 import { NextResponse } from "next/server";
 import connectMongoDB from "@/lib/db";
 import UnitModel from "@/models/Unit";
@@ -15,7 +17,7 @@ export async function GET(request) {
 
   const url = new URL(request.url);
   const propertyId = url.searchParams.get("propertyId");
-  if (!propertyId) {
+  if (!propertyId || !mongoose.Types.ObjectId.isValid(propertyId)) {
     return NextResponse.json({ message: "Missing propertyId" }, { status: 400 });
   }
 
@@ -74,6 +76,11 @@ export async function POST(request) {
   if (!business?.subscription || business?.subscription?.status === SubscritptionStatus.EXPIRED) {
     return NextResponse.json({ message: "Business subscription expired" }, { status: 403 });
   }
+
+  // Units may only be added to a property of the caller's own business.
+  const ownsProperty = mongoose.Types.ObjectId.isValid(body.propertyId)
+    && await PropertyModel.exists({ _id: body.propertyId, businessId: user.businessId });
+  if (!ownsProperty) return NextResponse.json({ message: "Property not found" }, { status: 404 });
 
   if (body.isMultipleUnit) {
    

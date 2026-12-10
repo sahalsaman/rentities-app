@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+// Register referenced schemas before nested Mongoose population.
+import "@/models";
 import connectMongoDB from "@/lib/db";
 import BookingModel from "@/models/Booking";
 import InvoiceModel from "@/models/Invoice";

@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Users, Calendar, CalendarClock, BellRing, PlusIcon, BadgeDollarSign, QrCodeIcon, Paperclip, Share, MessageCircleMore, DoorOpen, ChartNoAxesCombined, type LucideIcon } from "lucide-react";
+import { Building2, Users, Calendar, CalendarClock, BellRing, PlusIcon, BadgeDollarSign, QrCodeIcon, MessageSquareWarning, Share, MessageCircleMore, DoorOpen, ChartNoAxesCombined, type LucideIcon } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -109,7 +109,7 @@ export default function OwnerDashboard() {
     { title: 'Calendar', path: '/business/calendar', icon: Calendar },
     { title: 'Analytics', path: '/business/analytics', icon: ChartNoAxesCombined },
     { title: 'Broadcast', path: '/business/announcement', icon: MessageCircleMore },
-    { title: 'Complaints', path: '/business/announcement', icon: Paperclip },
+    { title: 'Complaints', path: '/business/complaints', icon: MessageSquareWarning },
     { title: 'Reminders', path: '/business/reminders', icon: BellRing },
     { title: 'Finance', path: '/business/finance', icon: BadgeDollarSign },
   ];

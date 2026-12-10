@@ -38,6 +38,10 @@ const TONES: Record<string, BadgeTone> = {
   inactive: "neutral",
   draft: "neutral",
   disabled: "neutral",
+  // Complaints
+  open: "warning",
+  "in progress": "primary",
+  resolved: "success",
   // Subscriptions
   free: "warning",
   trial: "warning",

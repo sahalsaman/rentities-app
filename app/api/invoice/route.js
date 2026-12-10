@@ -97,10 +97,15 @@ export async function PUT(request) {
       return NextResponse.json({ message: "Invalid invoice ID" }, { status: 400 });
     }
 
+    const user = getTokenValue(request);
+    if (!user?.businessId) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+
     await connectMongoDB();
     const body = await request.json();
-    body.paidAt = new Date()
-    const updated = await InvoiceModel.findByIdAndUpdate(id, body, { new: true });
+    delete body.businessId;
+    // Only a payment marks the paid time; ordinary edits keep it unchanged.
+    if (body.status === InvoiceStatus.PAID) body.paidAt = new Date();
+    const updated = await InvoiceModel.findOneAndUpdate({ _id: id, businessId: user.businessId }, body, { new: true });
 
     if (!updated) {
       return NextResponse.json({ message: "Invoice not found" }, { status: 404 });
@@ -124,8 +129,11 @@ export async function DELETE(request) {
       return NextResponse.json({ message: "Invalid invoice ID" }, { status: 400 });
     }
 
+    const user = getTokenValue(request);
+    if (!user?.businessId) return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+
     await connectMongoDB();
-    const deleted = await InvoiceModel.findByIdAndDelete(id);
+    const deleted = await InvoiceModel.findOneAndDelete({ _id: id, businessId: user.businessId });
 
     if (!deleted) {
       return NextResponse.json({ message: "Invoice not found" }, { status: 404 });
