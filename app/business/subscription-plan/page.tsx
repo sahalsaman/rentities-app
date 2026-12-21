@@ -11,21 +11,47 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { SubscriptionInvoiceLines } from "@/components/SubscriptionInvoiceLines";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SubscritptionStatus } from "@/utils/contants";
+import { cn } from "@/lib/utils";
 
+type Plan = {
+  propertyType: string;
+  planId: string;
+  name: string;
+  isDefault: boolean;
+  unitPrice: number;
+  description: string;
+  features: string[];
+  trialDays: number;
+  discount: number;
+};
+type Line = {
+  propertyId: string;
+  propertyName: string;
+  propertyType: string;
+  planId: string;
+  planName: string;
+  unitPrice: number;
+  units: number;
+  amount: number;
+  specialPrice?: boolean;
+};
 type PricingResponse = {
-  pricing: {
-    prices: { propertyType: string; unitPrice: number; description: string; features: string[]; trialDays: number; discount: number }[];
-    currency: string;
-  };
-  estimate: { lines: any[]; total: number };
+  pricing: { prices: Plan[]; currency: string };
+  estimate: { lines: Line[]; total: number };
   subscription: any;
+  canChangePlan?: boolean;
 };
 
-/** Owner's plan: price per unit for each property type, and what next month's invoice would be. */
+/** Owner's plan: what next month's invoice would be, and the subscription plan of each property. */
 export default function SubscriptionPlan() {
   const [data, setData] = useState<PricingResponse | null>(null);
   const [starting, setStarting] = useState(false);
+  // Property whose plan is being changed, and the plan picked for it (waiting for confirmation)
+  const [changing, setChanging] = useState<Line | null>(null);
+  const [picked, setPicked] = useState<Plan | null>(null);
+  const [saving, setSaving] = useState(false);
 
   const load = () =>
     apiFetch("/api/subscription/pricing")
@@ -51,19 +77,49 @@ export default function SubscriptionPlan() {
     }
   };
 
+  const closeChange = () => {
+    if (saving) return;
+    setChanging(null);
+    setPicked(null);
+  };
+
+  const confirmChange = async () => {
+    if (!changing || !picked) return;
+    setSaving(true);
+    try {
+      const res = await apiFetch("/api/subscription/property-plan", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ propertyId: changing.propertyId, planId: picked.planId }),
+      });
+      const body = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(body?.message);
+      toast.success(`${changing.propertyName} is now on the ${picked.name} plan`);
+      setChanging(null);
+      setPicked(null);
+      await load();
+    } catch (e: any) {
+      toast.error(e?.message || "Could not change the plan");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   if (!data) return <PageSkeleton rows={6} />;
 
-  const { pricing, estimate, subscription } = data;
+  const { pricing, estimate, subscription, canChangePlan } = data;
   const currency = pricing.currency;
   const onTrial = subscription?.status === SubscritptionStatus.FREE;
-  const paidTypes = pricing.prices.filter((p) => p.unitPrice > 0);
   const nextBill = subscription?.nextBillingDate;
+  const plansFor = (type: string) => pricing.prices.filter((p) => p.propertyType === type);
+  const planPrice = (p: Plan) =>
+    p.unitPrice > 0 ? `${formatMoney(p.unitPrice, currency)} / unit / month` : "Free";
 
   return (
     <PageContainer className="max-w-3xl">
       <PageHeader
         title="Subscription"
-        description="You pay each month for every unit you manage. The price depends on the property type."
+        description="You pay each month for every unit you manage. The price depends on each property's plan."
       />
 
       <Card className="mb-4 py-0">
@@ -93,37 +149,106 @@ export default function SubscriptionPlan() {
               <Button block loading={starting} onClick={startTrial}>Start plan</Button>
             </div>
           )}
-          <SubscriptionInvoiceLines lines={estimate.lines} total={estimate.total} currency={currency} />
+          <SubscriptionInvoiceLines
+            lines={estimate.lines}
+            total={estimate.total}
+            currency={currency}
+            renderAction={(line: any) => (
+              <span className="mt-1.5 flex flex-wrap items-center gap-2">
+                <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium text-foreground">
+                  {line.planName || "Standard"} plan
+                </span>
+                {canChangePlan && line.propertyId && (
+                  <Button size="sm" variant="outline" className="h-7 px-2.5 text-xs" onClick={() => setChanging(line)}>
+                    Upgrade
+                  </Button>
+                )}
+              </span>
+            )}
+          />
         </CardContent>
       </Card>
 
-      <h2 className="mb-2 mt-6 text-base font-semibold">Price per unit, per month</h2>
-      <div className="grid gap-3 sm:grid-cols-2">
-        {(paidTypes.length ? paidTypes : pricing.prices).map((p) => (
-          <Card key={p.propertyType} className="py-0">
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between gap-3">
-                <p className="font-semibold">{p.propertyType}</p>
-                <p className="shrink-0 font-bold tabular-nums">{p.unitPrice > 0 ? formatMoney(p.unitPrice, currency) : "Free"}</p>
-              </div>
-              {(p.trialDays > 0 || p.discount > 0) && (
-                <p className="mt-1 text-xs font-medium text-primary">
-                  {[p.trialDays > 0 ? `${p.trialDays}-day free trial` : "", p.discount > 0 ? `${p.discount}% off` : ""].filter(Boolean).join(" · ")}
-                </p>
+      <Dialog open={!!changing} onOpenChange={(open) => !open && closeChange()}>
+        <DialogContent>
+          {changing && !picked && (
+            <>
+              <DialogHeader>
+                <DialogTitle>Change subscription</DialogTitle>
+                <DialogDescription>
+                  {changing.propertyName} · {changing.propertyType}
+                </DialogDescription>
+              </DialogHeader>
+              <ul className="grid max-h-[60vh] gap-2 overflow-y-auto">
+                {plansFor(changing.propertyType).map((plan) => {
+                  const current = plan.planId === changing.planId;
+                  return (
+                    <li key={plan.planId}>
+                      <button
+                        type="button"
+                        disabled={current}
+                        onClick={() => setPicked(plan)}
+                        className={cn(
+                          "w-full rounded-xl border p-3 text-left transition-colors",
+                          current ? "cursor-default border-primary bg-primary/5" : "cursor-pointer border-border hover:border-foreground/40"
+                        )}
+                      >
+                        <span className="flex items-start justify-between gap-3">
+                          <span className="font-semibold">{plan.name}</span>
+                          {current ? (
+                            <span className="shrink-0 text-xs font-semibold text-primary">Current plan</span>
+                          ) : (
+                            <span className="shrink-0 text-sm font-bold tabular-nums">{planPrice(plan)}</span>
+                          )}
+                        </span>
+                        {current && <span className="block text-sm font-bold tabular-nums">{planPrice(plan)}</span>}
+                        {(plan.trialDays > 0 || plan.discount > 0) && (
+                          <span className="mt-1 block text-xs font-medium text-primary">
+                            {[plan.trialDays > 0 ? `${plan.trialDays}-day free trial` : "", plan.discount > 0 ? `${plan.discount}% off` : ""]
+                              .filter(Boolean)
+                              .join(" · ")}
+                          </span>
+                        )}
+                        {plan.description && <span className="mt-1 block text-sm text-muted-foreground">{plan.description}</span>}
+                        {plan.features?.length > 0 && (
+                          <span className="mt-1 block text-sm text-muted-foreground">
+                            {plan.features.map((f, i) => (
+                              <span key={i} className="block">• {f}</span>
+                            ))}
+                          </span>
+                        )}
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+              {plansFor(changing.propertyType).length < 2 && (
+                <p className="text-sm text-muted-foreground">There are no other plans for {changing.propertyType} yet.</p>
               )}
-              {p.description && <p className="mt-1 text-sm text-muted-foreground">{p.description}</p>}
-              {p.features?.length > 0 && (
-                <ul className="mt-2 list-inside list-disc text-sm text-muted-foreground">
-                  {p.features.map((f, i) => <li key={i}>{f}</li>)}
-                </ul>
-              )}
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-      {paidTypes.length > 0 && paidTypes.length < pricing.prices.length && (
-        <p className="mt-2 text-xs text-muted-foreground">Property types not listed are free.</p>
-      )}
+              <DialogFooter>
+                <Button variant="outline" onClick={closeChange}>Close</Button>
+              </DialogFooter>
+            </>
+          )}
+          {changing && picked && (
+            <>
+              <DialogHeader>
+                <DialogTitle>Switch to {picked.name}?</DialogTitle>
+                <DialogDescription>
+                  {changing.propertyName} moves from the {changing.planName || "Standard"} plan to the {picked.name} plan
+                  ({planPrice(picked)}{picked.discount > 0 ? `, ${picked.discount}% off` : ""}). The new plan is used from
+                  your next invoice.
+                  {changing.specialPrice ? " This property has a special price, which stays in place." : ""}
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter>
+                <Button variant="outline" disabled={saving} onClick={() => setPicked(null)}>Back</Button>
+                <Button loading={saving} onClick={confirmChange}>Confirm change</Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </PageContainer>
   );
 }

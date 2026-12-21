@@ -68,7 +68,12 @@ async function getPaymentDetail(bookingCode) {
       whatsappNumber: 1,
       createdAt: 1,
     }
-  ).populate({ path: "propertyId", populate: { path: "businessId", populate: { path: "owner", select: "firstName lastName phone countryCode email" } } }).populate("unitId").populate("userId");
+  )
+    // Public endpoint: populate only what the payment page shows. The full user document
+    // includes the login OTP and contact details, so it must never be returned here.
+    .populate({ path: "propertyId", select: "name is_paymentRecieveSelf selctedSelfRecieveBankOrUpi" })
+    .populate({ path: "unitId", select: "name" })
+    .populate({ path: "userId", select: "firstName" });
 
   if (!booking) {
     return null;

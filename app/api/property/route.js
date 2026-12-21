@@ -98,6 +98,9 @@ export async function POST(request) {
     // These keys are transport-only and must never be persisted.
     delete body.new_images;
     delete body.existingImages;
+    // Billing fields are set by the admin (special price) or the plan change endpoint, never on create.
+    delete body.subscriptionUnitPrice;
+    delete body.subscriptionPlanId;
 
 
 

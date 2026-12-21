@@ -69,10 +69,8 @@ export const authOptions: NextAuthOptions = {
         const user = await UserModel.findOne({ phone, countryCode });
         if (!user || user.disabled || user.deleted) return null;
 
-        const isLocalTestAccount = process.env.NODE_ENV !== "production" && ["8547929822", "9947929822"].includes(phone);
-        const isDefaultOtp = isLocalTestAccount && otp === "109876";
         const expired = new Date() > new Date(user.otpExpireTime || 0);
-        if ((!isDefaultOtp && expired) || (!isDefaultOtp && user.otp !== otp)) return null;
+        if (expired || user.otp !== otp) return null;
 
         const business = user.businessId
           ? await BusinessModel.findById(user.businessId).select("subscription.plan")

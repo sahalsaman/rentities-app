@@ -28,7 +28,7 @@ export function MobileTabBar({ items }: { items: NavItem[] }) {
             href={path}
             aria-current={active ? "page" : undefined}
             className={cn(
-              "flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-xl py-1.5 text-[11px] font-medium transition-colors",
+              "flex min-w-0 flex-1 flex-col items-center rounded-xl py-1.5 text-[11px] font-medium transition-colors",
               active ? "text-primary" : "text-muted-foreground"
             )}
           >

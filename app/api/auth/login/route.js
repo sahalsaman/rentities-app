@@ -4,7 +4,7 @@ import connectMongoDB from "@/lib/db";
 import { NextResponse } from "next/server";
 import { sendOTPText } from "@/utils/sendToWhatsApp";
 import { UserRoles } from "@/utils/contants";
-import { allowRateLimit, clientIp, showOtpInToast } from "@/lib/security";
+import { allowRateLimit, clientIp } from "@/lib/security";
 
 export async function POST(req) {
   try {
@@ -34,10 +34,7 @@ export async function POST(req) {
     }
 
 
-    // Local-only test accounts: avoid calling Meta while validating role routing.
-    // Production always sends an approved WhatsApp template.
-    const isLocalTestAccount = process.env.NODE_ENV !== "production" && ["8547929822", "9947929822"].includes(phone);
-    const otp = isLocalTestAccount ? "109876" : Math.floor(100000 + Math.random() * 900000).toString();
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
     const otpExpireTime = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes from now
 
     await UserModel.findByIdAndUpdate(user._id, {
@@ -48,20 +45,14 @@ export async function POST(req) {
       },
     });
 
-    // Temporary testing aid: echo the code so the login screen can show it in a toast.
-    // Always on outside production; on live only while SHOW_OTP_IN_TOAST=true. Anyone who
-    // types a phone number then sees its code, so switch it off before real users sign up.
-    const exposeOtp = showOtpInToast();
-    if (!isLocalTestAccount) {
-      const result = await sendOTPText(countryCode, phone, otp, `${user?.firstName} ${user?.lastName}`);
-      if (!result?.success && !exposeOtp) return NextResponse.json({ message: result?.error || "Unable to send OTP" }, { status: 502 });
-    }
+    // The code is only ever delivered over WhatsApp; it is never returned to the browser.
+    const result = await sendOTPText(countryCode, phone, otp, `${user?.firstName} ${user?.lastName}`);
+    if (!result?.success) return NextResponse.json({ message: "Unable to send OTP on WhatsApp. Please try again." }, { status: 502 });
 
     return NextResponse.json({
       message: "OTP sent successfully", data: {
         countryCode: countryCode,
         phone: phone,
-        ...(exposeOtp ? { otp } : {}),
       }
     }, { status: 201 });
   } catch (err) {

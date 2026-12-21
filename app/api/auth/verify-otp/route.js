@@ -23,14 +23,12 @@ export async function POST(req) {
     return NextResponse.json({ message: "User account deleted, please contact rentities team " }, { status: 403 });
   }
 
-  const isLocalTestAccount = process.env.NODE_ENV !== "production" && ["8547929822", "9947929822"].includes(phone);
-  const isDefaultOtp = isLocalTestAccount && otp === "109876";
   const isOtpExpired = new Date() > new Date(user.otpExpireTime || 0);
-  if (isOtpExpired && !isDefaultOtp) {
+  if (isOtpExpired) {
     return NextResponse.json({ message: "OTP Expired" }, { status: 400 });
   }
 
-  if (user.otp !== otp && !isDefaultOtp) {
+  if (user.otp !== otp) {
     return NextResponse.json({ message: "Invalid OTP" }, { status: 400 });
   }
 
