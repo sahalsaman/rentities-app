@@ -1,6 +1,6 @@
 
 
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { Toaster } from 'react-hot-toast'
 import { Analytics } from "@vercel/analytics/next"
@@ -13,6 +13,13 @@ const jakarta = Plus_Jakarta_Sans({
   variable: "--font-jakarta",
   display: "swap",
 });
+
+// viewport-fit=cover lets env(safe-area-inset-*) report the iPhone home-indicator area.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+};
 
 export const metadata: Metadata = {
    title: {
@@ -66,9 +73,13 @@ export const metadata: Metadata = {
     creator: "@webcos",
   },
    icons: {
-    icon: "/app%20logo-white.png",
-    shortcut: "/app%20logo-white.png",
-    apple: "/app%20logo-white.png",
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icons/icon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+    ],
+    shortcut: "/favicon.ico",
+    apple: [{ url: "/icons/apple-touch-icon.png", sizes: "180x180" }],
   },
 };
 

@@ -18,27 +18,27 @@ export function MobileTabBar({ items }: { items: NavItem[] }) {
   return (
     <nav
       aria-label="Main"
-      className="safe-bottom fixed inset-x-0 bottom-0 z-40 flex border-t border-border bg-card/95 px-2 pt-1.5 shadow-bar backdrop-blur lg:hidden"
+      className="tabbar-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-2 pt-2 shadow-bar backdrop-blur lg:hidden"
     >
-      {items.map(({ title, path, icon: Icon }) => {
-        const active = isActivePath(pathname, path)
-        return (
-          <Link
-            key={path}
-            href={path}
-            aria-current={active ? "page" : undefined}
-            className={cn(
-              "flex min-w-0 flex-1 flex-col items-center rounded-xl py-1.5 text-[11px] font-medium transition-colors",
-              active ? "text-primary" : "text-muted-foreground"
-            )}
-          >
-            <span className={cn("grid h-7 w-12 place-items-center rounded-full transition-colors", active && "bg-primary-soft")}>
+      <div className="mx-auto flex max-w-md justify-center gap-1">
+        {items.map(({ title, path, icon: Icon }) => {
+          const active = isActivePath(pathname, path)
+          return (
+            <Link
+              key={path}
+              href={path}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "flex min-w-0 max-w-[4rem] flex-1 flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-medium transition-colors",
+                active ? "bg-primary-soft text-primary" : "text-muted-foreground active:bg-muted"
+              )}
+            >
               <Icon size={20} strokeWidth={active ? 2.25 : 1.75} />
-            </span>
-            <span className="truncate">{title}</span>
-          </Link>
-        )
-      })}
+              <span className="max-w-full truncate">{title}</span>
+            </Link>
+          )
+        })}
+      </div>
     </nav>
   )
 }

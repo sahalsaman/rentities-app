@@ -7,11 +7,13 @@ export default function manifest(): MetadataRoute.Manifest {
     description: "Smart rental property management",
     start_url: "/",
     display: "standalone",
-    background_color: "#1677e8",
-    theme_color: "#1677e8",
+    background_color: "#2453d6",
+    theme_color: "#2453d6",
     icons: [
-      { src: "/app%20logo-white.png", sizes: "192x192", type: "image/png" },
-      { src: "/app%20logo-white.png", sizes: "512x512", type: "image/png" },
+      { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: "/icons/icon-maskable-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
+      { src: "/icons/icon-maskable-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
   };
 }

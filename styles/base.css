@@ -38,7 +38,11 @@
 @layer utilities {
   /* Space for the fixed mobile tab bar plus the iPhone home indicator. */
   .pb-tabbar {
-    padding-bottom: calc(5rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(6rem + env(safe-area-inset-bottom));
+  }
+  /* Bottom padding for the mobile tab bar: a little breathing room above the screen edge, plus the iPhone home indicator. */
+  .tabbar-safe {
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
   }
   .safe-bottom {
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
