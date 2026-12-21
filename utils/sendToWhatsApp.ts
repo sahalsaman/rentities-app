@@ -1,7 +1,11 @@
-import { app_config } from "@/app/app-config";
 import { env } from "@/environment";
+import { tenantPaymentLink } from "@/utils/tenantPaymentLink";
 
 type WhatsAppTemplateParameter = { type: "text"; text: string };
+type WhatsAppTemplateComponent = Record<string, unknown>;
+
+// Graph API v21.0 is switched off on 21 Jan 2027; v25.0 is supported until July 2028.
+const DEFAULT_API_VERSION = "v25.0";
 
 function formatPhone(phone: string): string {
   return phone.replace(/\D/g, "").replace(/^00/, "");
@@ -20,7 +24,7 @@ function getMetaConfig() {
   return {
     phoneNumberId,
     accessToken,
-    apiVersion: env.WHATSAPP_API_VERSION || "v21.0",
+    apiVersion: env.WHATSAPP_API_VERSION || DEFAULT_API_VERSION,
     language: env.WHATSAPP_TEMPLATE_LANGUAGE || "en_US",
   };
 }
@@ -28,9 +32,14 @@ function getMetaConfig() {
 async function sendTemplate(
   phone: string,
   templateName: string,
-  bodyParameters: WhatsAppTemplateParameter[]
+  bodyParameters: WhatsAppTemplateParameter[],
+  extraComponents: WhatsAppTemplateComponent[] = [],
+  languageOverride?: string
 ) {
-  const { phoneNumberId, accessToken, apiVersion, language } = getMetaConfig();
+  const config = getMetaConfig();
+  const { phoneNumberId, accessToken, apiVersion } = config;
+  // Each approved template has its own language code; it must match exactly.
+  const language = languageOverride || config.language;
   const response = await fetch(
     `https://graph.facebook.com/${apiVersion}/${phoneNumberId}/messages`,
     {
@@ -47,10 +56,11 @@ async function sendTemplate(
         template: {
           name: templateName,
           language: { code: language },
-          ...(bodyParameters.length
+          ...(bodyParameters.length || extraComponents.length
             ? {
                 components: [
-                  { type: "body", parameters: bodyParameters },
+                  ...(bodyParameters.length ? [{ type: "body", parameters: bodyParameters }] : []),
+                  ...extraComponents,
                 ],
               }
             : {}),
@@ -81,8 +91,22 @@ export async function sendOTPText(
     const response = await sendTemplate(
       `${countryCode}${phone}`,
       env.WHATSAPP_OTP_TEMPLATE_NAME || "rentities_login_otp",
-      // The approved Rentities template has two OTP placeholders.
-      [{ type: "text", text: otp }, { type: "text", text: otp }]
+      // Approved AUTHENTICATION template (en_US):
+      //   body "OTP Code: {{1}}. This is your OTP code for {{2}}. ..." + "Copy code" URL button.
+      // The button needs the code as its own parameter; leaving it out causes Meta error #131008.
+      [
+        { type: "text", text: otp },
+        { type: "text", text: env.WHATSAPP_OTP_PURPOSE_TEXT || "Rentities login" },
+      ],
+      [
+        {
+          type: "button",
+          sub_type: "url",
+          index: "0",
+          parameters: [{ type: "text", text: otp }],
+        },
+      ],
+      env.WHATSAPP_OTP_TEMPLATE_LANGUAGE
     );
     console.log("WhatsApp OTP accepted by Meta.");
     return { success: true, messageId: response?.messages?.[0]?.id || null };
@@ -105,17 +129,22 @@ export async function sendInvoiceToWhatsApp(
       year: "numeric",
     });
     const tenantName = `${booking?.userId?.firstName || ""} ${booking?.userId?.lastName || ""}`.trim() || "Tenant";
-    const paymentLink = `${app_config.PUBLIC_BASE_URL}/user/payment/${booking.code}`;
+    // No-login payment page on the website, keyed by the tenant's unguessable pay token.
+    // The link is a body parameter (not a URL button), so changing it needs no Meta re-approval.
+    const paymentLink = await tenantPaymentLink(booking?.userId);
     const response = await sendTemplate(
       `${booking?.userId?.countryCode || ""}${booking?.userId?.phone || ""}`,
-      env.WHATSAPP_INVOICE_TEMPLATE_NAME || "rentities_payment_reminder",
+      env.WHATSAPP_INVOICE_TEMPLATE_NAME || "rentities_invoice_due",
       [
         { type: "text", text: tenantName },
         { type: "text", text: invoiceId },
         { type: "text", text: `₹${amount}` },
         { type: "text", text: dueDateStr },
         { type: "text", text: paymentLink },
-      ]
+      ],
+      [],
+      // The approved rentities_invoice_due (Utility) template is in "en", not "en_US".
+      env.WHATSAPP_INVOICE_TEMPLATE_LANGUAGE
     );
     console.log("WhatsApp invoice notification accepted by Meta.");
     return { success: true, messageId: response?.messages?.[0]?.id || null };

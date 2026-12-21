@@ -37,6 +37,9 @@ const UserSchema = new Schema(
     note: { type: String },
     verificationIdCard: { type: String },
     verificationIdCardNumber: { type: String },
+    // Unguessable token for the public, no-login payment page: rentities.in/user/<payToken>/payments.
+    // Set lazily the first time a payment link is sent (see utils/tenantPaymentLink.ts).
+    payToken: { type: String, unique: true, sparse: true, index: true },
 
     disabled: { type: Boolean, required: true, default: false },
     deleted: { type: Boolean, required: true, default: false },

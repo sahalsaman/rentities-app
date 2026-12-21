@@ -3,7 +3,10 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { IBooking, IInvoice, IProperty } from "@/app/types";
-import { Edit, MessageCircle, Send, Trash } from "lucide-react";
+import { Edit, Loader2, Mail, MessageCircle, Send, Trash } from "lucide-react";
+import { useState } from "react";
+import toast from "react-hot-toast";
+import { apiFetch } from "@/lib/api";
 import { InvoiceStatus, statusColorMap } from "@/utils/contants";
 import { app_config } from "@/app/app-config";
 
@@ -15,6 +18,23 @@ interface Props {
 }
 
 export default function InvoiceCard({ invoice, onEdit, onDelete, property }: Props) {
+  const [emailing, setEmailing] = useState(false);
+  const tenantEmail = (invoice?.bookingId as IBooking)?.userId?.email;
+
+  async function sendInvoiceEmail() {
+    if (!invoice._id || emailing) return;
+    setEmailing(true);
+    try {
+      const res = await apiFetch(`/api/invoice/email?id=${invoice._id}`, { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data?.message || "Could not send the email");
+      toast.success(data?.message || "Invoice emailed");
+    } catch (err: any) {
+      toast.error(err?.message || "Could not send the email");
+    } finally {
+      setEmailing(false);
+    }
+  }
 
   function sendToWhatsappMesaage(invoice: IInvoice, property?: any) {
     const phone = invoice.bookingId?.whatsappCountryCode + invoice.bookingId?.whatsappNumber;
@@ -70,6 +90,16 @@ export default function InvoiceCard({ invoice, onEdit, onDelete, property }: Pro
             {invoice.status !== InvoiceStatus.PAID && <Button size="icon" variant="blue" onClick={() => sendToWhatsappMesaage(invoice,property)}>
               <Send className="w-4 h-4" />
             </Button>}
+            <Button
+              size="icon"
+              variant="outline"
+              onClick={sendInvoiceEmail}
+              disabled={emailing}
+              title={tenantEmail ? `Email invoice to ${tenantEmail}` : "Email invoice"}
+              aria-label="Email invoice"
+            >
+              {emailing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mail className="w-4 h-4" />}
+            </Button>
             <Button size="icon" variant="outline" onClick={() => onEdit(invoice)}>
               <Edit className="w-4 h-4" />
             </Button>

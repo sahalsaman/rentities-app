@@ -123,14 +123,7 @@ The user module uses the same blue visual theme as the business module. Desktop 
 - API routes normally call `getTokenValue(request)` from `src/utils/tokenHandler.ts`.
 - Do not expose server credentials with `NEXT_PUBLIC_`.
 
-Local-only OTP test accounts are intentionally enabled in the login API while `NODE_ENV !== "production"`:
-
-```text
-8547929822 / 109876  (owner)
-9947929822 / 109876  (tenant)
-```
-
-Remove or change this test bypass before any public staging environment if it is no longer wanted.
+OTPs are only delivered over WhatsApp (`utils/sendToWhatsApp.ts`), in every environment. There is no fixed test OTP and the code is never returned to the browser, so local login needs working Meta credentials in `.env.local`.
 
 ## Tenant data flow
 
@@ -228,7 +221,7 @@ WHATSAPP_ACCESS_TOKEN=
 WHATSAPP_API_VERSION=v21.0
 WHATSAPP_TEMPLATE_LANGUAGE=en_US
 WHATSAPP_OTP_TEMPLATE_NAME=rentities_login_otp
-WHATSAPP_INVOICE_TEMPLATE_NAME=rentities_payment_reminder
+WHATSAPP_INVOICE_TEMPLATE_NAME=rentities_invoice_due 
 WHATSAPP_API_WEBHOOK_TOKEN=
 
 RAZORPAY_KEY_ID=

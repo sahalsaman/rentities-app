@@ -31,7 +31,8 @@ export default function PropertiesPage() {
   }, []);
 
   const planOf = (pro: any) =>
-    pro.subscriptionUnitPrice != null ? "special" : (pricing.find((p) => p.propertyType === pro.category)?.unitPrice || 0) > 0 ? "paid" : "free";
+    pro.subscriptionUnitPrice != null ? "special" : ((pricing.find((p) => p.propertyType === pro.category && pro.subscriptionPlanId && p.planId === pro.subscriptionPlanId) ||
+        pricing.find((p) => p.propertyType === pro.category))?.unitPrice || 0) > 0 ? "paid" : "free";
   const filteredOrgs = properties?.filter((pro: any) =>
     pro.name?.toLowerCase().includes(search.toLowerCase()) &&
     matches(typeFilter, pro.category) &&
@@ -141,7 +142,10 @@ export default function PropertiesPage() {
       )}
       <PropertyEditDialog
         property={selected}
-        planPrice={pricing.find((p) => p.propertyType === selected?.category)}
+        planPrice={
+          pricing.find((p) => p.propertyType === selected?.category && selected?.subscriptionPlanId && p.planId === selected.subscriptionPlanId) ||
+          pricing.find((p) => p.propertyType === selected?.category)
+        }
         onClose={() => setSelected(null)}
         onSaved={(p) => setProperties((list) => list.map((x) => (x._id === p._id ? p : x)))}
       />

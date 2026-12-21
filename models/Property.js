@@ -37,6 +37,8 @@ const PropertySchema = new Schema(
     is_paymentRecieveSelf: { type: Boolean, default: true },
     // Admin-set special subscription price per unit; overrides the property type's price when set
     subscriptionUnitPrice: { type: Number, default: null, min: 0 },
+    // Subscription plan the owner picked for this property (a planId of its type); empty means the type's default plan
+    subscriptionPlanId: { type: String, default: null },
   },
   { timestamps: true }
 );

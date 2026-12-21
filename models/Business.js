@@ -21,6 +21,8 @@ const SubscriptionPaymentSchema = new Schema(
         propertyId: { type: Types.ObjectId, ref: "Property" },
         propertyName: String,
         propertyType: String,
+        planId: String,
+        planName: String,
         unitPrice: Number,
         units: Number,
         discount: Number, // percent

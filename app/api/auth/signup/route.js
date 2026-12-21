@@ -5,7 +5,6 @@ import { BusinessModel } from "@/models/Business";
 import { SubscriptionBillingCycle, SubscritptionPlan, SubscritptionStatus, UserRoles } from "@/utils/contants";
 import { sendOTPText } from "@/utils/sendToWhatsApp";
 import { notifyAdmin } from "@/lib/admin-notify";
-import { showOtpInToast } from "@/lib/security";
 
 export async function POST(request) {
   await connectMongoDB();
@@ -81,13 +80,15 @@ export async function POST(request) {
 
   await UserModel.findByIdAndUpdate(newUser._id, { businessId: org?._id })
 
-  await sendOTPText(countryCode, phone, otp, newUser?.firstName + " " + newUser?.lastName)
+  const result = await sendOTPText(countryCode, phone, otp, newUser?.firstName + " " + newUser?.lastName);
+  if (!result?.success) {
+    return NextResponse.json({ message: "Account created, but we couldn't send the OTP on WhatsApp. Please log in to get a new code." }, { status: 502 });
+  }
 
   return NextResponse.json({
     message: "OTP sent successfully", data: {
       countryCode: countryCode,
       phone: phone,
-      ...(showOtpInToast() ? { otp } : {}),
     }
   }, { status: 201 });
 }

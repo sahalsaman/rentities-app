@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "seed:saas-admin": "node scripts/seed-saas-admin.mjs",
-    "verify:saas-admin": "node scripts/verify-saas-admin.mjs"
+    "verify:saas-admin": "node scripts/verify-saas-admin.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.1.1",
@@ -53,6 +55,7 @@
     "@types/react-dom": "^19",
     "tailwindcss": "^4",
     "tw-animate-css": "^1.3.4",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^4.1.12"
   }
 }
