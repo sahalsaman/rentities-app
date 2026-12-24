@@ -47,3 +47,30 @@ export function calculateNextBillingdate(checkInDate: Date, frequency: RentFrequ
 
   return calculatedDate
 }
+
+/**
+ * The first billing date after `after`, counting whole periods from the check-in date.
+ * Counting from check-in keeps the billing day fixed (a tenant who joined on the 31st is billed on
+ * the 28th in February and on the 31st again in March), and a back-dated check-in lands on the next
+ * upcoming date instead of one already in the past, which the daily job would never pick up.
+ */
+export function nextBillingDateAfter(checkIn: Date | string, frequency: RentFrequency, after: Date = new Date()): Date {
+  const start = new Date(checkIn);
+  const at = (periods: number) => {
+    const d = new Date(start);
+    if (frequency === RentFrequency.DAY) d.setDate(d.getDate() + periods);
+    else if (frequency === RentFrequency.WEEK) d.setDate(d.getDate() + periods * 7);
+    else {
+      const months = frequency === RentFrequency.YEAR ? periods * 12 : periods;
+      const day = d.getDate();
+      d.setDate(1);
+      d.setMonth(d.getMonth() + months);
+      const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+      d.setDate(Math.min(day, lastDay));
+    }
+    return d;
+  };
+  let periods = 1;
+  while (at(periods) <= after) periods += 1;
+  return at(periods);
+}

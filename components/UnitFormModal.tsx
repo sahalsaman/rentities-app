@@ -85,7 +85,7 @@ export default function UnitAddEditModal({ property, open, onClose, onSave, edit
   };
 
 
-  const isHostelOrPG = property?.category?.toLowerCase().includes("hostel") || property?.category?.toLowerCase().includes("pg") || property?.category?.toLowerCase().includes("Co-Working");
+  const isHostelOrPG = property?.category?.toLowerCase().includes("hostel") || property?.category?.toLowerCase().includes("pg") || property?.category?.toLowerCase().includes("dormitory") || property?.category?.toLowerCase().includes("Co-Working");
   const isFlatOrApartment = property?.category?.toLowerCase().includes("flat") || property?.category?.toLowerCase().includes("apartment") || property?.category?.toLowerCase().includes("house");
 
   return (

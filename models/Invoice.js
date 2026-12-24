@@ -22,6 +22,10 @@ const InvoiceSchema = new Schema(
     },  
     paymentId:{ type: String}, 
     paidAt:{type:Date},
+    // "processing" while a UPI Autopay debit is on its way: the invoice must not be paid another way meanwhile.
+    autopayStatus: { type: String, enum: ["processing", "failed", null], default: null },
+    // Last WhatsApp reminder sent from the assistant, so the same tenant isn't messaged twice a day.
+    lastReminderAt: { type: Date },
     disabled: { type: Boolean, required: true, default: false },
     deleted: { type: Boolean, required: true, default: false },
   },

@@ -32,6 +32,8 @@ const PropertySchema = new Schema(
     currency: { type: String, required: true },
     disabled: { type: Boolean, required: true, default: false },
     deleted: { type: Boolean, required: true, default: false },
+    // Shown on the public website (rentities.in/properties). Older records without a value count as shown.
+    displayOnSite: { type: Boolean, default: true },
     managers: [{ type: Types.ObjectId, ref: "User" }],
     selctedSelfRecieveBankOrUpi: { type: Types.ObjectId, ref: "SelfRecieveBankOrUpi", default: null },
     is_paymentRecieveSelf: { type: Boolean, default: true },

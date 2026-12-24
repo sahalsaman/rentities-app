@@ -134,7 +134,7 @@ export async function PUT(request) {
 
   await connectMongoDB();
   const body = await request.json();
-  const allowedFields = ["name", "description", "amenities", "services", "location", "floor", "status", "category", "currency", "is_paymentRecieveSelf", "selctedSelfRecieveBankOrUpi", "new_images", "existingImages"];
+  const allowedFields = ["name", "description", "amenities", "services", "location", "floor", "status", "category", "currency", "is_paymentRecieveSelf", "selctedSelfRecieveBankOrUpi", "new_images", "existingImages", "displayOnSite"];
   for (const key of Object.keys(body)) if (!allowedFields.includes(key)) delete body[key];
   try {
     const existinProperty = await PropertyModel.findOne(

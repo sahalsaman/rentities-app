@@ -7,8 +7,9 @@ import { notifyAdmin } from "@/lib/admin-notify";
 import { sendInvoiceToWhatsApp } from "@/utils/sendToWhatsApp";
 import { NextResponse } from "next/server";
 import { BusinessModel, SubscriptionPaymentModel } from "@/models/Business";
-import { calculateDueDate, calculateNextBillingdate } from "@/utils/functions";
+import { calculateDueDate, nextBillingDateAfter } from "@/utils/functions";
 import UnitModel from "@/models/Unit";
+import { runAutopay } from "@/lib/autopay";
 
 export async function GET(request: Request) {
 
@@ -22,6 +23,12 @@ export async function GET(request: Request) {
     await connectMongoDB();
     // new invoice generating
     await generateInvoice()
+    // Collect rent by UPI Autopay first, so those tenants aren't also asked to pay by hand
+    try {
+      await runAutopay();
+    } catch (error) {
+      console.error("Autopay job error:", error);
+    }
     // send overdue message
     await sendOverdueMessage()
     // daily collected mount payout to business
@@ -50,6 +57,7 @@ const generateInvoice = async () => {
 
   const bookings = await BookingModel.find({
     disabled: false,
+    deleted: false,
     status: BookingStatus.CHECKED_IN,
     nextBillingDate: { $gte: startOfDay, $lte: endOfDay },
   }).populate('businessId').populate('propertyId').populate('userId');
@@ -64,7 +72,8 @@ const generateInvoice = async () => {
 
     let carryForwarded = 0;
 
-    if (lastInvoice && lastInvoice.status !== InvoiceStatus.PAID) {
+    // An invoice Autopay is collecting right now is not carried forward, or it would be charged twice.
+    if (lastInvoice && lastInvoice.status !== InvoiceStatus.PAID && lastInvoice.autopayStatus !== "processing") {
       carryForwarded = lastInvoice.balance || 0;
       lastInvoice.status = InvoiceStatus.CARRY_FORWARDED; // You can add a new status if needed
       await lastInvoice.save();
@@ -96,20 +105,18 @@ const generateInvoice = async () => {
 
     });
 
-    let nextBillingDate = calculateNextBillingdate(booking.checkInDate, booking.frequency)
+    let nextBillingDate = nextBillingDateAfter(booking.checkIn || booking.nextBillingDate, booking.frequency, endOfDay)
     await BookingModel.findByIdAndUpdate(booking._id, {
       nextBillingDate,
       lastInvoiceId: newInvoice._id
     })
-    sendInvoiceToWhatsApp(booking, new_amount, invoiceId, dueDate);
-
-    return
+    await sendInvoiceToWhatsApp(booking, new_amount, invoiceId, dueDate);
   }
   console.log("cron handle nvoice working.........", new Date());
 }
 
 const sendOverdueMessage = async () => {
-  const invoices = await InvoiceModel.find({ disabled: false, status: InvoiceStatus.PENDING }).populate({
+  const invoices = await InvoiceModel.find({ disabled: false, status: InvoiceStatus.PENDING, autopayStatus: { $ne: "processing" } }).populate({
     path: "bookingId",
     populate: {
       path: "userId",
@@ -128,7 +135,7 @@ const sendOverdueMessage = async () => {
       }
       let booking = invoice?.bookingId
 
-      sendInvoiceToWhatsApp(booking, invoice.amount, invoice.invoiceId, dueDate);
+      await sendInvoiceToWhatsApp(booking, invoice.amount, invoice.invoiceId, dueDate);
 
     }
   }

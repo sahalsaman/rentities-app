@@ -4,6 +4,7 @@ import connectMongoDB from "@/lib/db";
 import { getTokenValue } from "@/utils/tokenHandler";
 import { UserRoles } from "@/utils/contants";
 import UserModel from "@/models/User";
+import { safeIdNumber } from "@/lib/identity";
 
 // Helper to validate ObjectId
 function isValidObjectId(id) {
@@ -34,7 +35,14 @@ export async function POST(request) {
       disabled: false
     });
 
+    const verificationIdCardNumber = safeIdNumber(body.verificationIdCard, body.verificationIdCardNumber);
+
     if (existingUser) {
+      // Fill in a missing ID, but never replace one the tenant or another owner already gave.
+      if (verificationIdCardNumber && !existingUser.verificationIdCardNumber)
+        await UserModel.findByIdAndUpdate(existingUser._id, {
+          $set: { verificationIdCard: body.verificationIdCard, verificationIdCardNumber },
+        });
       return NextResponse.json(
         { message: "User with this phone number already exists", user: { _id: existingUser._id, firstName: existingUser.firstName, lastName: existingUser.lastName } },
         { status: 200 }
@@ -51,6 +59,7 @@ export async function POST(request) {
       email: body.email,
       address: body.address,
       note: body.note,
+      ...(verificationIdCardNumber && { verificationIdCard: body.verificationIdCard, verificationIdCardNumber }),
       role: UserRoles.USER,
       profileCompleted: true,
     });
@@ -87,6 +96,8 @@ export async function PUT(request) {
 
     const allowedFields = ["firstName", "lastName", "email", "address", "note", "verificationIdCard", "verificationIdCardNumber"];
     const updates = Object.fromEntries(Object.entries(body).filter(([key]) => allowedFields.includes(key)));
+    if (updates.verificationIdCardNumber)
+      updates.verificationIdCardNumber = safeIdNumber(updates.verificationIdCard, updates.verificationIdCardNumber);
     const userData = await UserModel.findOneAndUpdate({ phone: body.phone }, updates, { new: true });
 
     return NextResponse.json(

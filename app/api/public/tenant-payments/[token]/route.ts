@@ -38,7 +38,7 @@ export async function GET(_req: Request, context: { params: Promise<{ token: str
       UnitModel.find({ _id: { $in: unitIds } }, { _id: 1, name: 1 }).lean(),
       InvoiceModel.find(
         { bookingId: { $in: bookings.map((b) => b._id) }, deleted: false, disabled: false },
-        { _id: 1, invoiceId: 1, bookingId: 1, amount: 1, type: 1, status: 1, dueDate: 1, paidAt: 1, createdAt: 1 }
+        { _id: 1, invoiceId: 1, bookingId: 1, amount: 1, type: 1, status: 1, dueDate: 1, paidAt: 1, createdAt: 1, autopayStatus: 1 }
       ).sort({ dueDate: -1 }).lean(),
     ]);
 
@@ -95,11 +95,12 @@ export async function GET(_req: Request, context: { params: Promise<{ token: str
         status: i.status,
         dueDate: i.dueDate,
         paidAt: i.paidAt || null,
-        payable: DUE.includes(i.status),
+        payable: DUE.includes(i.status) && i.autopayStatus !== "processing",
+        autopayProcessing: i.autopayStatus === "processing",
       };
     });
 
-    const totalDue = invoiceViews.filter((i: any) => i.payable).reduce((sum: number, i: any) => sum + i.amount, 0);
+    const totalDue = invoiceViews.filter((i: any) => i.payable || i.autopayProcessing).reduce((sum: number, i: any) => sum + i.amount, 0);
 
     return NextResponse.json(
       {

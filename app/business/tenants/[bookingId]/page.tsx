@@ -2,11 +2,14 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import { ArrowLeft, Building2, CalendarDays, Phone, ReceiptText } from "lucide-react";
+import { ArrowLeft, Building2, CalendarDays, Phone, ReceiptText, Repeat, Share2 } from "lucide-react";
 
 import { apiFetch } from "@/lib/api";
 import { formatDate, formatMoney, initials } from "@/lib/format";
 import { PageContainer } from "@/components/layout/page-container";
+import { TenantChecks } from "@/components/TenantChecks";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/ui/status-badge";
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -16,6 +19,7 @@ export default function TenantDetail() {
   const [booking, setBooking] = useState<any>(null);
   const [unit, setUnit] = useState<any>(null);
   const [invoices, setInvoices] = useState<any[]>([]);
+  const [autopay, setAutopay] = useState<any>(null);
 
   useEffect(() => {
     apiFetch(`/api/booking?bookingId=${bookingId}`)
@@ -30,6 +34,10 @@ export default function TenantDetail() {
     apiFetch(`/api/invoice?bookingId=${bookingId}`)
       .then((r) => r.json())
       .then((d) => setInvoices(Array.isArray(d) ? d : []));
+    apiFetch(`/api/autopay?bookingId=${bookingId}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then(setAutopay)
+      .catch(() => setAutopay(null));
   }, [bookingId]);
 
   if (!booking)
@@ -44,6 +52,12 @@ export default function TenantDetail() {
   const tenant = booking.userId || {};
   const name = [tenant.firstName, tenant.lastName].filter(Boolean).join(" ") || "Tenant";
   const phone = tenant.phone ? `${tenant.countryCode || ""}${tenant.phone}` : "";
+
+  // Opens the owner's own WhatsApp with the message ready, so nothing is sent until they press send.
+  const autopayMessage = `Hi ${tenant.firstName || ""}, you can set up UPI Autopay for your rent here. You approve it once in your UPI app: ${autopay?.url}`;
+  const shareAutopay = () =>
+    window.open(`https://wa.me/${phone.replace(/\D/g, "")}?text=${encodeURIComponent(autopayMessage)}`, "_blank", "noopener");
+  const autopayOn = autopay?.status === "active" || autopay?.status === "paused";
 
   return (
     <PageContainer className="max-w-3xl">
@@ -113,6 +127,33 @@ export default function TenantDetail() {
           </dl>
         </section>
       </div>
+
+      <TenantChecks booking={booking} />
+
+      {autopay && (
+        <section className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-card">
+          <div className="flex items-center justify-between gap-3">
+            <h2 className="flex items-center gap-2 font-bold text-foreground">
+              <Repeat size={18} className="text-primary" /> UPI Autopay
+            </h2>
+            {autopayOn && (
+              <Badge variant={autopay.status === "active" ? "success" : "warning"}>{autopay.status === "active" ? "On" : "Paused"}</Badge>
+            )}
+          </div>
+          <p className="mt-2 text-sm text-muted-foreground">
+            {autopay.status === "active"
+              ? `Rent up to ${formatMoney(autopay.maxAmount)} is collected automatically.`
+              : autopay.status === "paused"
+                ? "The tenant paused Autopay in their UPI app. Rent won't be collected until they resume it."
+                : autopay.available
+                  ? `The tenant approves once, then rent is collected automatically.${autopay.approveEachTime ? " Rent above ₹15,000 also needs their approval in the UPI app each time." : ""}`
+                  : autopay.reason}
+          </p>
+          {autopay.available && phone && (
+            <Button variant="secondary" className="mt-3" onClick={shareAutopay}><Share2 /> Share Autopay link</Button>
+          )}
+        </section>
+      )}
 
       <section className="mt-4 rounded-2xl border border-border bg-card p-4 shadow-card">
         <h2 className="flex items-center gap-2 font-bold text-foreground">

@@ -145,6 +145,44 @@ It authenticates the logged-in tenant and returns:
 
 Use this endpoint for new tenant dashboard/profile/property/invoice work. Avoid depending on the old `rentities_tenant_booking_code` local-storage path except for WhatsApp payment links under `/user/payment/[id]`.
 
+## Assistant (WhatsApp and in-app)
+
+One rules-based engine in `lib/assistant/` answers both channels. It uses no AI service.
+
+- `parse.ts` turns text into an intent; `owner.ts` and `tenant.ts` answer; `session.ts` holds the pending question or Yes/No for 15 minutes.
+- WhatsApp comes in through `app/api/webhook/whatsapp/route.js`, the in-app chat (`/business/assistant`) through `POST /api/assistant`.
+- The sender's WhatsApp number decides who they are. Owners see their business, managers only their properties, tenants only their stay. Keep every query inside `scope.filter`.
+- Anything that messages a tenant, books a unit or marks rent paid must be confirmed with a one-time button.
+- Meta redelivers webhooks: `WhatsAppMessage.waMessageId` is unique so nothing runs twice. The same collection keeps delivery errors.
+- Replies are free-form messages, allowed only within 24 hours of the person's last message. Meta charges for them after 1,000 a month.
+
+## UPI Autopay
+
+`lib/autopay.ts` runs Razorpay recurring payments. Tenants approve at `/autopay/<payToken>` (no login), the daily cron requests debits
+two days before the due date, and `/api/webhook/razerpay-invoice` settles results.
+
+- Only for properties with `is_paymentRecieveSelf === false`. Admin sets this under Properties > Rent collection. The money lands in the
+  Rentities Razorpay account; **there is no payout to owners yet**.
+- `invoice.autopayStatus === "processing"` means a debit is on its way. Never collect, carry forward or mark that invoice paid.
+- A debit whose result is unknown stays `processing` until `reconcileCharges` has asked Razorpay. Do not mark it failed on a timeout.
+- Rent above ₹15,000 needs the tenant's approval in their UPI app every time. Mandates above ₹99,999 are not possible.
+
+## Owner subscription payments
+
+- `lib/subscription-payment.ts`: the owner pays a monthly invoice at `/business/subcription-invoices` through Razorpay Checkout. The money
+  goes to the Rentities Razorpay account. It is separate from rent, which must keep reaching owners directly.
+- Each invoice reuses one Razorpay order, so it can't be paid twice. Mark an invoice paid only after Razorpay says the payment is captured.
+- The `payment.captured` event on `/api/webhook/razerpay-invoice` settles invoices when the owner closes the app too early.
+
+## Tenant ID check and rental agreement
+
+- **Never collect, store, log or show a full Aadhaar number.** UIDAI's rules forbid it for a business like ours. Pass every ID through
+  `safeIdNumber` in `lib/identity.ts`, and lean user objects through `safeUser` before returning them.
+- `lib/kyc.ts` checks Aadhaar in DigiLocker through Cashfree Secure ID (`/user/kyc`). It is hidden until `CASHFREE_VRS_*` is set. Only the
+  name and last 4 digits are kept, and the tenant can delete them. It must stay optional: the owner can check another ID in person.
+- `lib/agreement.ts` issues an agreement with every booking; the tenant presses Accept at `/user/agreement`. `models/Agreement.js` keeps each
+  version. Never edit a saved version: changed rent, advance or check-in makes a new one that needs accepting again.
+
 ## Property schema and image behavior
 
 Model: `models/Property.js`

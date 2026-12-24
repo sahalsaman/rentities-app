@@ -16,6 +16,7 @@ import { formatDate, initials } from "@/lib/format";
 import DeleteConfirmModal from "@/components/DeleteConfirmModal";
 import { FullscreenLoader } from "@/components/Loader";
 import BookingEditModal from "@/components/BookingEditModal";
+import { TenantChecks } from "@/components/TenantChecks";
 
 export default function BookingDetailPage() {
   const params = useParams();
@@ -110,6 +111,8 @@ export default function BookingDetailPage() {
           </dl>
         )}
       </section>
+
+      <TenantChecks booking={booking} />
 
       {/* Invoice List */}
       <h2 className="mb-3 mt-6 text-lg font-bold text-foreground">Invoices</h2>

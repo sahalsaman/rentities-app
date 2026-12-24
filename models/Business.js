@@ -33,6 +33,7 @@ const SubscriptionPaymentSchema = new Schema(
     ],
     total_price: { type: Number, required: true },
     paymentMethod: { type: String },
+    paidAt: { type: Date },
     razorpay_orderId: String,
     razorpay_paymentId: String,
     razorpay_signature: String,

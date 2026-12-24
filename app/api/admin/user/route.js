@@ -4,6 +4,7 @@ import connectMongoDB from "@/lib/db";
 import UserModel from "@/models/User";
 import { getTokenValue } from "@/utils/tokenHandler";
 import { UserRoles } from "@/utils/contants";
+import { safeUser } from "@/lib/identity";
 
 // 📍 GET all managers for current org
 export async function GET(request) {
@@ -17,7 +18,7 @@ export async function GET(request) {
 
     const users = await UserModel.find().select("-otp -otpExpireTime -password").sort({ createdAt: -1 }).lean()
 
-    return NextResponse.json(users, { status: 200 });
+    return NextResponse.json(users.map(safeUser), { status: 200 });
   } catch (err) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }

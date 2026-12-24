@@ -12,15 +12,15 @@ export function isActivePath(pathname: string, path: string) {
   return pathname === path || pathname.startsWith(path + "/")
 }
 
-/** Fixed bottom navigation for phones. Hidden from lg up, where the top bar shows the same items. */
+/** Floating bottom navigation for phones: a rounded pill that sits above the screen edge. Hidden from lg up, where the top bar shows the same items. */
 export function MobileTabBar({ items }: { items: NavItem[] }) {
   const pathname = usePathname()
   return (
     <nav
       aria-label="Main"
-      className="tabbar-safe fixed inset-x-0 bottom-0 z-40 border-t border-border bg-card/95 px-2 pt-2 shadow-bar backdrop-blur lg:hidden"
+      className="tabbar-float fixed inset-x-3 z-40 mx-auto max-w-md rounded-full border border-border bg-card/95 p-1.5 shadow-[0_8px_30px_rgb(14_23_38/0.14)] backdrop-blur lg:hidden"
     >
-      <div className="mx-auto flex max-w-md justify-center gap-1">
+      <div className="flex items-center justify-between gap-1">
         {items.map(({ title, path, icon: Icon }) => {
           const active = isActivePath(pathname, path)
           return (
@@ -29,7 +29,7 @@ export function MobileTabBar({ items }: { items: NavItem[] }) {
               href={path}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "flex min-w-0 max-w-[4rem] flex-1 flex-col items-center gap-0.5 rounded-2xl px-1 py-1.5 text-[11px] font-medium transition-colors",
+                "flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-full px-1 py-1.5 text-[11px] font-medium transition-colors",
                 active ? "bg-primary-soft text-primary" : "text-muted-foreground active:bg-muted"
               )}
             >

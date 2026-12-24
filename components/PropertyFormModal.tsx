@@ -56,6 +56,7 @@ const [formData, setFormData] = useState<IProperty>({
   amenities: [],
   currency: CurrencyType.INR,
   disabled: false,
+  displayOnSite: true,
   is_paymentRecieveSelf: true,
   selctedSelfRecieveBankOrUpi: ''
 });
@@ -88,6 +89,7 @@ const [formData, setFormData] = useState<IProperty>({
         country: location.country || initialData.country || '',
         zipCode: location.zipCode || initialData.zipCode || '',
         gmapLink: location.gmapLink || initialData.gmapLink || '',
+        displayOnSite: initialData.displayOnSite !== false,
       });
       setExistingImages(initialData?.images as any ?? []);
       
@@ -98,6 +100,7 @@ const [formData, setFormData] = useState<IProperty>({
         address: '',
         city: '',
         floor: '',
+        displayOnSite: true,
       }));
     }
   }, [initialData]);
@@ -137,6 +140,7 @@ const [formData, setFormData] = useState<IProperty>({
         amenities: [],
         currency: CurrencyType.INR,
         disabled: false,
+        displayOnSite: true,
         is_paymentRecieveSelf: true,
         selctedSelfRecieveBankOrUpi: ""
       }
@@ -457,6 +461,21 @@ const [formData, setFormData] = useState<IProperty>({
           <Label>Status*</Label>
           <Select value={formData.status || undefined} onValueChange={(value) => setFormData((prev) => ({ ...prev, status: value as PropertyStatus }))}><SelectTrigger><SelectValue placeholder="Select a status" /></SelectTrigger><SelectContent>{Object.values(PropertyStatus).map((type) => <SelectItem key={type} value={type}>{type}</SelectItem>)}</SelectContent></Select>
 
+
+          <div className="flex items-start gap-3 rounded-xl border border-border p-3">
+            <input
+              id="property-display-on-site"
+              type="checkbox"
+              className="mt-0.5 size-5 shrink-0 cursor-pointer accent-primary"
+              checked={formData.displayOnSite !== false}
+              onChange={(e) => setFormData((prev) => ({ ...prev, displayOnSite: e.target.checked }))}
+              aria-describedby="property-display-on-site-help"
+            />
+            <div>
+              <Label htmlFor="property-display-on-site" className="cursor-pointer">Display on the site</Label>
+              <p id="property-display-on-site-help" className="mt-0.5 text-xs text-muted-foreground">Show this property on rentities.in/properties.</p>
+            </div>
+          </div>
 
           <Label>Currency*</Label>
           <Select value={formData.currency || "₹"} onValueChange={(value) => setFormData((prev) => ({ ...prev, currency: value as CurrencyType }))}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{Object.entries(CurrencyType).map(([code, symbol]) => <SelectItem key={code} value={symbol}>{code} - {symbol}</SelectItem>)}</SelectContent></Select>

@@ -3,6 +3,7 @@ import connectMongoDB from "@/lib/db";
 import UserModel from "@/models/User";
 import { getTokenValue } from "@/utils/tokenHandler";
 import { UserRoles } from "@/utils/contants";
+import { safeUser } from "@/lib/identity";
 
 /** Admin edits a user: disabled (status) and remark. */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -23,7 +24,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
       .select("-otp -otpExpireTime -password")
       .lean();
     if (!updated) return NextResponse.json({ message: "User not found" }, { status: 404 });
-    return NextResponse.json(updated);
+    return NextResponse.json(safeUser(updated));
   } catch (error) {
     console.error("PATCH /api/admin/user/[id] error:", error);
     return NextResponse.json({ message: "Failed to update user" }, { status: 500 });

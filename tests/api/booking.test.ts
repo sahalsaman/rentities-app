@@ -5,6 +5,8 @@ import InvoiceModel from "@/models/Invoice";
 import UserModel from "@/models/User";
 import NotificationModel from "@/models/Notification";
 import { BusinessModel } from "@/models/Business";
+import AgreementModel from "@/models/Agreement";
+import PropertyModel from "@/models/Property";
 import { sendInvoiceToWhatsApp } from "@/utils/sendToWhatsApp";
 import * as bookingRoute from "@/app/api/booking/route";
 import { POST as verifyTenant } from "@/app/api/booking/verify/route";
@@ -15,6 +17,8 @@ vi.mock("@/models/Unit", async () => ({ default: (await import("../helpers/mocks
 vi.mock("@/models/Invoice", async () => ({ default: (await import("../helpers/mocks")).makeModel() }));
 vi.mock("@/models/User", async () => ({ default: (await import("../helpers/mocks")).makeModel() }));
 vi.mock("@/models/Notification", async () => ({ default: (await import("../helpers/mocks")).makeModel() }));
+vi.mock("@/models/Agreement", async () => ({ default: (await import("../helpers/mocks")).makeModel() }));
+vi.mock("@/models/Property", async () => ({ default: (await import("../helpers/mocks")).makeModel() }));
 vi.mock("@/models/Business", async () => {
   const { makeModel } = await import("../helpers/mocks");
   return { BusinessModel: makeModel(), SubscriptionPaymentModel: makeModel() };
@@ -30,6 +34,9 @@ const Invoice = vi.mocked(InvoiceModel) as any;
 const User = vi.mocked(UserModel) as any;
 const Notification = vi.mocked(NotificationModel) as any;
 const Business = vi.mocked(BusinessModel) as any;
+
+const Agreement = vi.mocked(AgreementModel) as any;
+const Property = vi.mocked(PropertyModel) as any;
 
 const businessId = oid();
 const token = signToken({ id: oid(), role: "Owner", businessId });
@@ -57,6 +64,27 @@ describe("POST /api/booking", () => {
     User.findById.mockResolvedValue(tenant);
     Booking.create.mockImplementation(async (doc: any) => ({ _id: oid(), ...doc }));
     Invoice.insertMany.mockImplementation(async (docs: any[]) => docs.map((d) => ({ _id: oid(), ...d })));
+    Agreement.findOne.mockReturnValue(query(null));
+    Agreement.create.mockImplementation(async (doc: any) => ({ _id: oid(), ...doc }));
+  });
+
+  it("issues a rental agreement with the booking's terms and asks the tenant to accept it", async () => {
+    const u = unit({ name: "Room 4" });
+    Unit.findById.mockReturnValue(query(u));
+    await book({ unitId: u._id, userId: tenant._id, status: "Checked-In", checkIn: "2027-01-15", amount: 8000, advanceAmount: 16000, noticeDays: "45", otherTerms: "No smoking" });
+    const saved = Agreement.create.mock.calls[0][0];
+    expect(saved).toMatchObject({ businessId, userId: tenant._id, version: 1, noticeDays: 45 });
+    const text = saved.clauses.map((c: any) => c.text).join("\n");
+    for (const part of ["Room 4 at Green Villa", "15 January 2027", "₹8,000 for each month", "₹16,000", "at least 45 days", "No smoking"]) expect(text).toContain(part);
+    expect(Notification.create).toHaveBeenCalledWith(expect.objectContaining({ userId: tenant._id, href: "/user/agreement" }));
+  });
+
+  it("still books when the agreement can't be saved", async () => {
+    const u = unit();
+    Unit.findById.mockReturnValue(query(u));
+    Agreement.create.mockRejectedValue(new Error("db down"));
+    expect((await book({ unitId: u._id, userId: tenant._id, status: "Booked", amount: 8000 })).status).toBe(201);
+    expect(Invoice.insertMany).toHaveBeenCalled();
   });
 
   it("requires a signed-in business user", async () => {
@@ -209,6 +237,25 @@ describe("PUT /api/booking", () => {
     });
   });
 
+  it.each([
+    ["the rent changes", { amount: 9000 }, 1],
+    ["only the check-out date is set", { checkOut: "2027-06-01" }, 0],
+  ])("handles the agreement when %s", async (_label, change, versions) => {
+    const id = oid();
+    const before = { _id: id, businessId, amount: 8000, advanceAmount: 0, checkIn: "2027-01-15", status: "Checked-In", frequency: "Month" };
+    Booking.findOne.mockReturnValue(query({ ...before, unitId: unit() }));
+    Booking.findOneAndUpdate.mockResolvedValue({ ...before, ...change });
+    Property.findById.mockResolvedValue({ name: "Green Villa" });
+    Business.findById.mockResolvedValue({ name: "Acme" });
+    User.findById.mockResolvedValue({ _id: oid(), firstName: "Asha" });
+    Agreement.create.mockReset().mockImplementation(async (doc: any) => doc);
+    Agreement.findOne.mockReturnValue(query({ version: 1, status: "accepted", noticeDays: 60, otherTerms: "No smoking" }));
+    const res = await bookingRoute.PUT(makeRequest(`/api/booking?id=${id}`, { method: "PUT", token, body: { status: "Checked-In", checkIn: "2027-01-15", ...change } }));
+    expect(res.status).toBe(200);
+    expect(Agreement.create).toHaveBeenCalledTimes(versions);
+    if (versions) expect(Agreement.create.mock.calls[0][0]).toMatchObject({ version: 2, noticeDays: 60, otherTerms: "No smoking" });
+  });
+
   it("returns 404 for a booking of another business", async () => {
     Booking.findOne.mockReturnValue(query(null));
     const res = await bookingRoute.PUT(makeRequest(`/api/booking?id=${oid()}`, { method: "PUT", token, body: {} }));
@@ -234,6 +281,13 @@ describe("POST /api/booking/verify (find or add tenant)", () => {
     expect(User.create).toHaveBeenCalledWith(
       expect.objectContaining({ firstName: "Tenant", countryCode: "+91", role: "User", profileCompleted: true })
     );
+  });
+
+  it("saves only the last 4 digits of an Aadhaar number", async () => {
+    User.findOne.mockResolvedValue(null);
+    User.create.mockReset().mockImplementation(async (doc: any) => doc);
+    await verifyTenant(makeRequest("/api/booking/verify", { method: "POST", token, body: { phone: "9000000001", verificationIdCard: "Aadhar", verificationIdCardNumber: "1234 5678 9012" } }));
+    expect(User.create.mock.calls[0][0].verificationIdCardNumber).toBe("XXXX XXXX 9012");
   });
 
   it("requires a phone number", async () => {

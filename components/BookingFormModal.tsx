@@ -13,6 +13,8 @@ import toast from "react-hot-toast";
 import { countryCodes, defaultData } from "@/utils/data";
 import { Textarea } from "./ui/textarea";
 import { FormSelect } from "@/components/ui/form-select";
+import { AgreementTermsFields } from "@/components/TenantChecks";
+import { isAadhaar } from "@/lib/identity";
 
 interface Props {
   open: boolean;
@@ -46,6 +48,8 @@ export default function BookingAddEditModal({ open, onClose, onSave, editData, u
     amount: unitData ? unitData?.amount : 0,
     advanceAmount: unitData ? unitData?.advanceAmount : 0,
     status: BookingStatus.CHECKED_IN,
+    noticeDays: 30,
+    otherTerms: "",
   });
 
   const fetchUnits = () => {
@@ -85,6 +89,7 @@ export default function BookingAddEditModal({ open, onClose, onSave, editData, u
     const { name, value } = e.target;
     setFormData((prev) => ({
       ...prev,
+      ...(name === "verificationIdCard" ? { verificationIdCardNumber: "" } : {}),
       [name]: name === "amount" || name === "advanceAmount" ? Number(value) : value,
     }));
   };
@@ -154,6 +159,9 @@ export default function BookingAddEditModal({ open, onClose, onSave, editData, u
     }
   };
 
+  // The full Aadhaar number may not be collected (see lib/identity.ts).
+  const aadhaar = isAadhaar(formData.verificationIdCard);
+
   return (
     <Dialog open={open} onOpenChange={onClose}>
       <DialogContent className="max-h-[90vh] overflow-y-auto p-6">
@@ -200,7 +208,7 @@ export default function BookingAddEditModal({ open, onClose, onSave, editData, u
             </div>
 
             <div>
-              <Label htmlFor="verificationIdCard">Verification ID Type*</Label>
+              <Label htmlFor="verificationIdCard">Verification ID Type</Label>
               <FormSelect
                 id="verificationIdCard"
                 name="verificationIdCard"
@@ -208,7 +216,7 @@ export default function BookingAddEditModal({ open, onClose, onSave, editData, u
                 onChange={handleChange}
                 placeholder="Select ID type"
                 options={[
-                  { value: "Aadhar", label: "Aadhar" },
+                  { value: "Aadhar", label: "Aadhaar" },
                   { value: "Passport", label: "Passport" },
                   { value: "DrivingLicense", label: "Driving License" },
                 ]}
@@ -216,13 +224,18 @@ export default function BookingAddEditModal({ open, onClose, onSave, editData, u
             </div>
 
             <div>
-              <Label htmlFor="verificationIdCardNumber">ID Number*</Label>
+              <Label htmlFor="verificationIdCardNumber">{aadhaar ? "Last 4 digits of Aadhaar" : "ID Number"}</Label>
               <Input
                 id="verificationIdCardNumber"
                 name="verificationIdCardNumber"
                 value={formData.verificationIdCardNumber || ""}
-                onChange={handleChange}
-                placeholder="Enter your ID number"
+                onChange={(e) => {
+                  // Typing or pasting the whole number leaves its last 4 digits.
+                  if (aadhaar) e.target.value = e.target.value.replace(/\D/g, "").slice(-4);
+                  handleChange(e);
+                }}
+                placeholder={aadhaar ? "1234" : "Enter your ID number"}
+                {...(aadhaar ? { inputMode: "numeric" as const, pattern: "[0-9]{4}", title: "The last 4 digits only" } : {})}
               />
             </div>
 
@@ -290,6 +303,8 @@ export default function BookingAddEditModal({ open, onClose, onSave, editData, u
                 options={Object.values(BookingStatus).map((s) => ({ value: s, label: s }))}
               />
             </div>
+
+            <AgreementTermsFields noticeDays={formData.noticeDays} otherTerms={formData.otherTerms || ""} onChange={handleChange} />
 
             <div className="grid grid-cols-2 gap-2 pt-2">
               <Button type="button" variant="secondary" onClick={() => setStep(1)}>

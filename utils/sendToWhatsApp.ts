@@ -1,5 +1,6 @@
 import { env } from "@/environment";
 import { tenantPaymentLink } from "@/utils/tenantPaymentLink";
+import type { AssistantReply } from "@/lib/assistant/types";
 
 type WhatsAppTemplateParameter = { type: "text"; text: string };
 type WhatsAppTemplateComponent = Record<string, unknown>;
@@ -29,45 +30,22 @@ function getMetaConfig() {
   };
 }
 
-async function sendTemplate(
-  phone: string,
-  templateName: string,
-  bodyParameters: WhatsAppTemplateParameter[],
-  extraComponents: WhatsAppTemplateComponent[] = [],
-  languageOverride?: string
-) {
-  const config = getMetaConfig();
-  const { phoneNumberId, accessToken, apiVersion } = config;
-  // Each approved template has its own language code; it must match exactly.
-  const language = languageOverride || config.language;
-  const response = await fetch(
-    `https://graph.facebook.com/${apiVersion}/${phoneNumberId}/messages`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        messaging_product: "whatsapp",
-        recipient_type: "individual",
-        to: formatPhone(phone),
-        type: "template",
-        template: {
-          name: templateName,
-          language: { code: language },
-          ...(bodyParameters.length || extraComponents.length
-            ? {
-                components: [
-                  ...(bodyParameters.length ? [{ type: "body", parameters: bodyParameters }] : []),
-                  ...extraComponents,
-                ],
-              }
-            : {}),
-        },
-      }),
-    }
-  );
+/** Sends one message through the Cloud API and throws with Meta's message and code on failure. */
+async function postMessage(phone: string, message: Record<string, unknown>) {
+  const { phoneNumberId, accessToken, apiVersion } = getMetaConfig();
+  const response = await fetch(`https://graph.facebook.com/${apiVersion}/${phoneNumberId}/messages`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({
+      messaging_product: "whatsapp",
+      recipient_type: "individual",
+      to: formatPhone(phone),
+      ...message,
+    }),
+  });
 
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
@@ -79,6 +57,33 @@ async function sendTemplate(
   }
 
   return data;
+}
+
+async function sendTemplate(
+  phone: string,
+  templateName: string,
+  bodyParameters: WhatsAppTemplateParameter[],
+  extraComponents: WhatsAppTemplateComponent[] = [],
+  languageOverride?: string
+) {
+  const config = getMetaConfig();
+  // Each approved template has its own language code; it must match exactly.
+  const language = languageOverride || config.language;
+  return postMessage(phone, {
+    type: "template",
+    template: {
+      name: templateName,
+      language: { code: language },
+      ...(bodyParameters.length || extraComponents.length
+        ? {
+            components: [
+              ...(bodyParameters.length ? [{ type: "body", parameters: bodyParameters }] : []),
+              ...extraComponents,
+            ],
+          }
+        : {}),
+    },
+  });
 }
 
 export async function sendOTPText(
@@ -151,5 +156,48 @@ export async function sendInvoiceToWhatsApp(
   } catch (error: any) {
     console.error("WhatsApp invoice notification error:", error?.message);
     return { success: false, error: error?.message, code: error?.code };
+  }
+}
+
+const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
+
+/**
+ * Sends an assistant reply as free-form text, reply buttons or a list. Meta only allows these within
+ * 24 hours of the person's last message, which always holds when answering an incoming one.
+ */
+export async function sendAssistantReply(phone: string, reply: AssistantReply) {
+  try {
+    const { text, buttons, list } = reply;
+    const interactive = Boolean(buttons?.length || list?.rows.length);
+    // Button messages allow 1,024 characters; longer answers go first as plain text.
+    const splitText = interactive && text.length > 1000;
+    if (!interactive || splitText) {
+      await postMessage(phone, { type: "text", text: { body: clip(text, 4096), preview_url: false } });
+      if (!interactive) return { success: true };
+    }
+    const body = { text: splitText ? "What next?" : text };
+    const action = buttons?.length
+      ? { buttons: buttons.slice(0, 3).map((b) => ({ type: "reply", reply: { id: b.id, title: clip(b.title, 20) } })) }
+      : {
+          button: clip(list!.button, 20),
+          sections: [
+            {
+              title: "Options",
+              rows: list!.rows.slice(0, 10).map((r) => ({
+                id: r.id,
+                title: clip(r.title, 24),
+                ...(r.description ? { description: clip(r.description, 72) } : {}),
+              })),
+            },
+          ],
+        };
+    await postMessage(phone, {
+      type: "interactive",
+      interactive: { type: buttons?.length ? "button" : "list", body, action },
+    });
+    return { success: true };
+  } catch (error: any) {
+    console.error("WhatsApp assistant reply error:", error?.message, error?.code);
+    return { success: false, error: error?.message };
   }
 }

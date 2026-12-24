@@ -13,7 +13,7 @@ export const app_config = {
     PUBLIC_URL: "www.rentities.in",
     EMAIL: "hello@rentities.in",
     SUPPORT_EMAIL: "hello@rentities.in",
-    PHONE_NUMBER: "+91 8157 9298 22",
-    WHATSAPP_NUMBER: "918157929822",
+    PHONE_NUMBER: "+91 9947929822",
+    WHATSAPP_NUMBER: "919947929822",
     ADDRESS: "Webcos Technologies, Kozhikode, Kerala, India"
 }

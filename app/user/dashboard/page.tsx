@@ -9,6 +9,8 @@ import { formatMoney } from "@/lib/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PageContainer } from "@/components/layout/page-container";
+import { AutopayCard } from "@/components/tenant/autopay-card";
+import { SetupCards } from "@/components/tenant/setup-cards";
 import { InvoiceRow } from "@/components/tenant/invoice-row";
 import UserLoading from "../loading";
 
@@ -72,6 +74,8 @@ export default function TenantDashboard() {
         </section>
       ) : (
         <>
+          <SetupCards />
+
           {/* What the tenant needs to know first: is anything due? */}
           {due.length > 0 ? (
             <section className="rounded-2xl bg-primary p-5 text-primary-foreground shadow-raised">
@@ -104,6 +108,8 @@ export default function TenantDashboard() {
             </span>
             <ChevronRight className="text-muted-foreground" size={20} />
           </button>
+
+          <AutopayCard />
 
           <section>
             <h2 className="mb-3 text-base font-bold">Quick access</h2>

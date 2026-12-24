@@ -11,7 +11,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { DetailList } from "./DetailList";
 
-/** View a property, set a special per-unit subscription price, or disable it. */
+/** View a property, set a special per-unit subscription price, choose how rent is collected, or disable it. */
 export function PropertyEditDialog({
   property,
   planPrice,
@@ -25,12 +25,14 @@ export function PropertyEditDialog({
 }) {
   const [special, setSpecial] = useState("");
   const [active, setActive] = useState("active");
+  const [collection, setCollection] = useState("owner");
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (!property) return;
     setSpecial(property.subscriptionUnitPrice != null ? String(property.subscriptionUnitPrice) : "");
     setActive(property.disabled ? "disabled" : "active");
+    setCollection(property.is_paymentRecieveSelf === false ? "online" : "owner");
   }, [property]);
 
   const save = async () => {
@@ -39,7 +41,7 @@ export function PropertyEditDialog({
       const res = await apiFetch(`/api/admin/property/${property._id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subscriptionUnitPrice: special.trim() === "" ? null : Number(special), disabled: active === "disabled" }),
+        body: JSON.stringify({ subscriptionUnitPrice: special.trim() === "" ? null : Number(special), disabled: active === "disabled", collectOnline: collection === "online" }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data?.message);
@@ -102,6 +104,19 @@ export function PropertyEditDialog({
             <p className="text-xs text-muted-foreground">
               A special price replaces the plan price for this property, and the type discount does not apply. Leave it empty to use the plan price.
             </p>
+            <div className="grid gap-1.5">
+              <Label>Rent collection</Label>
+              <Select value={collection} onValueChange={setCollection}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="owner">Straight to the owner&apos;s bank or UPI</SelectItem>
+                  <SelectItem value="online">Online through Razorpay (allows UPI Autopay)</SelectItem>
+                </SelectContent>
+              </Select>
+              {collection === "online" && (
+                <p className="text-xs text-warning">Rent lands in the Rentities Razorpay account. You must pay it out to the owner.</p>
+              )}
+            </div>
           </div>
         )}
         <DialogFooter>

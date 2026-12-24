@@ -198,11 +198,7 @@ describe("POST /api/webhook/razerpay-invoice", () => {
     expect(Invoice.findOneAndUpdate).not.toHaveBeenCalled();
   });
 
-  // Known bug: Razorpay puts notes under payload.payment_link.entity.notes and the payment under
-  // payload.payment.entity, but the handler reads top-level `notes` and `payment`. A real
-  // payment_link.paid delivery crashes with 500 and the invoice is never marked paid.
-  // This test fails today (so it is marked `fails`); remove `.fails` once the handler is fixed.
-  it.fails("marks the invoice paid for a real payment_link.paid delivery", async () => {
+  it("marks the invoice paid for a real payment_link.paid delivery", async () => {
     const raw = JSON.stringify({
       entity: "event",
       event: "payment_link.paid",

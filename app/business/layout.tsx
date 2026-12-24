@@ -140,7 +140,7 @@ export default function BusinessLayout({ children }: { children: React.ReactNode
           <div className="flex shrink-0 items-center gap-1.5">
             {isOwner && <div className="hidden lg:block">{properties?.length ? propertySwitcher : setupButton}</div>}
             <Button variant="ghost" size="icon" aria-label="Notifications" onClick={() => router.push('/business/notifications')}>
-              <Bell size={20} />
+              <Bell className="size-5" />
             </Button>
             <button
               onClick={() => router.push('/business/profile')}

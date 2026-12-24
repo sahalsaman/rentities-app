@@ -1,4 +1,5 @@
 import { UserRoles } from '@/utils/contants';
+import { safeUser } from '@/lib/identity';
 import mongoose, { Schema, Types } from 'mongoose';
 
 const UserSchema = new Schema(
@@ -36,7 +37,18 @@ const UserSchema = new Schema(
     },
     note: { type: String },
     verificationIdCard: { type: String },
+    // For Aadhaar only the masked last 4 digits (see lib/identity.ts)
     verificationIdCardNumber: { type: String },
+    // Aadhaar e-KYC result (see lib/kyc.ts)
+    kyc: {
+      status: { type: String, enum: ["pending", "verified", "failed"] },
+      verificationId: { type: String },
+      nameOnId: { type: String },
+      last4: { type: String },
+      reason: { type: String },
+      consentAt: { type: Date },
+      verifiedAt: { type: Date },
+    },
     // Unguessable token for the public, no-login payment page: rentities.in/user/<payToken>/payments.
     // Set lazily the first time a payment link is sent (see utils/tenantPaymentLink.ts).
     payToken: { type: String, unique: true, sparse: true, index: true },
@@ -47,6 +59,9 @@ const UserSchema = new Schema(
   },
   { timestamps: true }
 );
+
+// Every JSON answer that holds a user, also one nested in a booking, leaves out login secrets.
+UserSchema.set('toJSON', { transform: (_doc, ret) => safeUser(ret) });
 
 const UserModel = mongoose.models.User || mongoose.model('User', UserSchema);
 export default UserModel;

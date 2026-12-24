@@ -41,6 +41,7 @@ export interface IUser {
   note?: string;
   verificationIdCard?: string;
   verificationIdCardNumber?: string;
+  kyc?: { status?: "pending" | "verified" | "failed"; nameOnId?: string; last4?: string; verifiedAt?: Date | string };
   disabled: boolean;
   deleted?: boolean;
   remark?: string;
@@ -115,6 +116,7 @@ export interface ISubscriptionPayment {
   unit_price: number;
   total_price: number;
   paymentMethod: string;
+  paidAt?: Date;
   razorpay_orderId?: string;
   razorpay_paymentId?: string;
   razorpay_signature?: string;
@@ -158,6 +160,8 @@ export interface IProperty {
   gmapLink?: string;
   status: PropertyStatus;
   category: PropertyType;
+  /** Shown on rentities.in/properties. Missing on older records, which count as shown. */
+  displayOnSite?: boolean;
   currency: string;
   disabled: boolean;
   deleted?: boolean;

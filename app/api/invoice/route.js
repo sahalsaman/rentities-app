@@ -105,6 +105,10 @@ export async function PUT(request) {
     delete body.businessId;
     // Only a payment marks the paid time; ordinary edits keep it unchanged.
     if (body.status === InvoiceStatus.PAID) body.paidAt = new Date();
+    delete body.autopayStatus;
+    if (body.status === InvoiceStatus.PAID && await InvoiceModel.exists({ _id: id, businessId: user.businessId, autopayStatus: "processing" })) {
+      return NextResponse.json({ message: "UPI Autopay is already collecting this invoice. Wait for the result, or the tenant could pay twice." }, { status: 409 });
+    }
     const updated = await InvoiceModel.findOneAndUpdate({ _id: id, businessId: user.businessId }, body, { new: true });
 
     if (!updated) {

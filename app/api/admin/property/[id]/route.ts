@@ -8,6 +8,7 @@ import { UserRoles } from "@/utils/contants";
  * Admin edits a property:
  *  - subscriptionUnitPrice: number sets a special per-unit price for this property; null or "" goes back to the plan price
  *  - disabled: true/false
+ *  - collectOnline: true = rent is paid into the Rentities Razorpay account (needed for UPI Autopay); false = straight to the owner
  */
 export async function PATCH(request: Request, { params }: { params: Promise<{ id: string }> }) {
   if ((getTokenValue(request) as any)?.role !== UserRoles.ADMIN)
@@ -28,6 +29,7 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
         updates.subscriptionUnitPrice = price;
       }
     }
+    if (typeof body.collectOnline === "boolean") updates.is_paymentRecieveSelf = !body.collectOnline;
     if (typeof body.disabled === "boolean") updates.disabled = body.disabled;
 
     const updated = await PropertyModel.findByIdAndUpdate(id, { $set: updates }, { new: true })

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Building2, DoorOpen, Mail, MapPin, MessageCircle, Phone, UserPlus } from "lucide-react";
+import { Building2, DoorOpen, FileSignature, Mail, MapPin, MessageCircle, Phone, UserPlus } from "lucide-react";
 
 import { apiFetch } from "@/lib/api";
 import { PageContainer } from "@/components/layout/page-container";
@@ -101,6 +101,9 @@ export default function Property() {
         <p className="text-sm text-muted-foreground">
           {[u.type, u.floor || "Ground floor"].filter(Boolean).join(" · ")}
         </p>
+        <Button variant="secondary" size="sm" className="mt-3" onClick={() => router.push("/user/agreement")}>
+          <FileSignature /> Rental agreement
+        </Button>
       </section>
 
       {(phone || o.email) && (

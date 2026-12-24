@@ -23,6 +23,7 @@ export enum PropertyType {
   LAND_SPACE = "Land Unit",
   REST_SPACE = "Rest Unit",
   RESORT = "Resort",
+  DORMITORY="Dormitory",
 }
 
 

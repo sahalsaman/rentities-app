@@ -1,6 +1,6 @@
 "use client";
 
-import { Building2, Users, Calendar, CalendarClock, BellRing, PlusIcon, BadgeDollarSign, QrCodeIcon, MessageSquareWarning, Share, MessageCircleMore, DoorOpen, ChartNoAxesCombined, type LucideIcon } from "lucide-react";
+import { Building2, Users, Calendar, CalendarClock, BellRing, PlusIcon, BadgeDollarSign, QrCodeIcon, MessageSquareWarning, Share, MessageCircleMore, DoorOpen, ChartNoAxesCombined, ChevronRight, MessageCircle, type LucideIcon } from "lucide-react";
 import { QRCodeCanvas } from "qrcode.react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
@@ -162,6 +162,18 @@ export default function OwnerDashboard() {
         <StatCard label="Tenants" value={status?.enrollments} icon={Users} onClick={() => router.push('/business/tenants')} />
         <StatCard label="On notice" value={status?.noticePeriod} icon={CalendarClock} onClick={() => router.push('/business/tenants')} />
       </div>
+
+      <button
+        onClick={() => router.push('/business/assistant')}
+        className="mt-4 flex w-full items-center gap-3 rounded-2xl border border-border bg-card p-4 text-left shadow-card transition-colors hover:border-primary/40 active:bg-muted"
+      >
+        <span className="grid size-11 shrink-0 place-items-center rounded-2xl bg-success-soft text-success"><MessageCircle size={22} /></span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">Ask the assistant</span>
+          <span className="block truncate text-sm text-muted-foreground">Try “who hasn&apos;t paid?” or “add tenant”</span>
+        </span>
+        <ChevronRight className="text-muted-foreground" size={20} />
+      </button>
 
       <section className="mt-6">
         <h2 className="mb-3 text-base font-bold">Quick actions</h2>

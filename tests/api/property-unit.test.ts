@@ -127,6 +127,14 @@ describe("/api/property", () => {
     expect(update).toEqual({ name: "Renamed", images: [{ url: "https://img/keep.jpg", delete_url: "keep" }] });
   });
 
+  it("saves the Display on the site choice when a property is edited", async () => {
+    const id = oid();
+    Property.findOne.mockResolvedValue({ images: [] });
+    Property.findOneAndUpdate.mockResolvedValue({ _id: id });
+    await propertyRoute.PUT(makeRequest(`/api/property?id=${id}`, { method: "PUT", token: ownerToken, body: { displayOnSite: false } }));
+    expect(Property.findOneAndUpdate.mock.calls[0][1]).toEqual({ displayOnSite: false });
+  });
+
   it("returns 404 when updating another business's property", async () => {
     Property.findOne.mockResolvedValue(null);
     const res = await propertyRoute.PUT(makeRequest(`/api/property?id=${oid()}`, { method: "PUT", token: ownerToken, body: {} }));

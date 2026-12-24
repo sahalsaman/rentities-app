@@ -32,7 +32,15 @@ export const env: any = {
     RAZORPAY_KEY_ID: process.env.RAZORPAY_KEY_ID,
     RAZORPAY_KEY_SECRET: process.env.RAZORPAY_KEY_SECRET,
     RAZORPAY_WEBHOOK_SECRET:process.env.RAZORPAY_WEBHOOK_SECRET,
+    // Used on UPI Autopay debits for tenants without an email (Razorpay requires one).
+    AUTOPAY_FALLBACK_EMAIL: process.env.AUTOPAY_FALLBACK_EMAIL || "hello@rentities.in",
     YOUR_RAZORPAY_VIRTUAL_ACCOUNT: process.env.YOUR_RAZORPAY_VIRTUAL_ACCOUNT,
+
+    // Cashfree Secure ID, for Aadhaar e-KYC through DigiLocker. These are not the payment gateway keys.
+    CASHFREE_VRS_CLIENT_ID: process.env.CASHFREE_VRS_CLIENT_ID,
+    CASHFREE_VRS_CLIENT_SECRET: process.env.CASHFREE_VRS_CLIENT_SECRET,
+    CASHFREE_VRS_PUBLIC_KEY: process.env.CASHFREE_VRS_PUBLIC_KEY,
+    CASHFREE_VRS_ENV: process.env.CASHFREE_VRS_ENV,
 
     PUBLIC_GOOGLE_MAPS_API_KEY:process.env.PUBLIC_GOOGLE_MAPS_API_KEY,
 

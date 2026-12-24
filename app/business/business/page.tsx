@@ -3,7 +3,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
-import { ArrowRight, BadgeIndianRupee, Building, ChevronRight, CircleDollarSign, Crown, Edit, Globe, Landmark, MapPin, Receipt, Users } from "lucide-react";
+import { ArrowRight, BadgeIndianRupee, Building, ChevronRight, CircleDollarSign, Crown, Edit, Globe, Landmark, MapPin, MessageCircle, Receipt, Users } from "lucide-react";
 import { UserRoles } from "@/utils/contants";
 import { IUser } from "@/app/types";
 import { useRouter } from "next/navigation";
@@ -40,7 +40,13 @@ export default function PropertiesPage() {
   ];
   if (!business) return <PageSkeleton rows={5} />;
 
+  const assistantOption = {
+    title: "Assistant",
+    path: "/business/assistant",
+    icon: <MessageCircle className="w-6 h-6 md:w-8 md:h-8 min-w-6 min-h-6" />,
+  };
   const ownerOptions = [
+    assistantOption,
     {
       title: "Properties",
       path: "/business/properties",
@@ -95,8 +101,8 @@ export default function PropertiesPage() {
 
 
         <div className="flex flex-col text-md">
-          {user?.role === UserRoles.OWNER &&
-            ownerOptions.map((item, idx) => (
+          {(user?.role === UserRoles.OWNER ? ownerOptions : user?.role === UserRoles.MANAGER ? [assistantOption] : [])
+            .map((item, idx) => (
               <a
                 key={idx}
                 className="p-4 border-b border-b-gray-200 cursor-pointer flex items-center gap-3"
@@ -105,8 +111,7 @@ export default function PropertiesPage() {
                 {item.icon && item.icon}
                 {item.title}
               </a>
-            ))
-          }
+            ))}
         </div>
 
       </div>

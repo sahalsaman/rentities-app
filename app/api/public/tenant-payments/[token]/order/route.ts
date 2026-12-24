@@ -33,6 +33,10 @@ export async function POST(req: Request, context: { params: Promise<{ token: str
       return NextResponse.json({ error: "This invoice is already settled." }, { status: 409, headers: noStore });
     }
 
+    if (invoice.autopayStatus === "processing") {
+      return NextResponse.json({ error: "UPI Autopay is already collecting this invoice." }, { status: 409, headers: noStore });
+    }
+
     const property: any = await PropertyModel.findById(invoice.propertyId, { name: 1, is_paymentRecieveSelf: 1 }).lean();
     if (property?.is_paymentRecieveSelf !== false) {
       return NextResponse.json(

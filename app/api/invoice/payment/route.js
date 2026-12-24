@@ -27,6 +27,10 @@ export async function POST(req) {
     });
     if (!booking) return NextResponse.json({ error: "Invalid booking reference" }, { status: 403 });
 
+    if (invoice.autopayStatus === "processing") {
+      return NextResponse.json({ error: "UPI Autopay is already collecting this invoice." }, { status: 409 });
+    }
+
     const razorpay = new Razorpay({
       key_id: env.RAZORPAY_KEY_ID,
       key_secret: env.RAZORPAY_KEY_SECRET,

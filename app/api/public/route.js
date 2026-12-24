@@ -114,7 +114,8 @@ async function getRecieveAccountDetail(id) {
 
 
 async function getProperties(search, category, city, page, limit) {
-  const query = { deleted: false, disabled: false };
+  // Only an explicit "off" hides a property, so records saved before this field existed stay listed.
+  const query = { deleted: false, disabled: false, displayOnSite: { $ne: false } };
 
   if (category) query.category = category;
   // Older records keep address fields at the top level; newer ones nest them under location.
@@ -233,7 +234,7 @@ async function getProperties(search, category, city, page, limit) {
 async function getPropertyDetail(propertyId) {
   if (!mongoose.Types.ObjectId.isValid(propertyId)) return { message: "Property not found" };
   const property = await PropertyModel.findOne(
-    { _id: propertyId, deleted: false, disabled: false },
+    { _id: propertyId, deleted: false, disabled: false, displayOnSite: { $ne: false } },
     {
       _id: 1,
       name: 1,

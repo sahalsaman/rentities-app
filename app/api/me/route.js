@@ -9,6 +9,7 @@ import { SelfRecieveBankOrUpiModel } from "@/models/SelfRecieveBankOrUpi";
 import { BusinessModel, SubscriptionPaymentModel } from "@/models/Business";
 import AnnouncementModel from "@/models/Announcement";
 import { UserRoles } from "@/utils/contants";
+import { safeIdNumber } from "@/lib/identity";
 
 export async function GET(request) {
   try {
@@ -47,7 +48,8 @@ export async function PUT(request) {
     }
 
     const body = await request.json();
-    const { firstName, lastName, email, address, verificationIdCard, verificationIdCardNumber } = body;
+    const { firstName, lastName, email, address, verificationIdCard } = body;
+    const verificationIdCardNumber = safeIdNumber(verificationIdCard, body.verificationIdCardNumber);
 
     const updatedUser = await UserModel.findByIdAndUpdate(
       user.id,
