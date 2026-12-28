@@ -16,6 +16,12 @@ const TypePriceSchema = new Schema(
     unitPrice: { type: Number, default: 0, min: 0 },
     description: { type: String, default: "" },
     features: [String],
+    // Modules in this plan (keys from lib/plan-modules.ts). Missing means the admin has not set them yet.
+    modules: { type: [String], default: undefined },
+    // Limits of this plan; empty means no limit. Properties are counted per owner, units and tenants per property.
+    maxProperties: { type: Number, default: null, min: 1 },
+    maxUnits: { type: Number, default: null, min: 1 },
+    maxTenants: { type: Number, default: null, min: 1 },
     // A new property of this type is free for its first trialDays days
     trialDays: { type: Number, default: 0, min: 0 },
     // Percentage off the per-unit price

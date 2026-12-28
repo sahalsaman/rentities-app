@@ -1,6 +1,6 @@
 'use client';
 import { formatDate } from '@/lib/format';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { User as UserIcon, Home, Bell, Users, ReceiptText, BriefcaseBusiness, DoorOpen } from 'lucide-react';
 import { DesktopNav, MobileTabBar, type NavItem } from '@/components/layout/mobile-tab-bar';
@@ -13,6 +13,10 @@ import { IProperty } from '../types';
 import { PropertyStatus, SubscritptionStatus, UserRoles } from '@/utils/contants';
 import SubscriptionPlan from './subscription-plan/page';
 import { Button } from '@/components/ui/button';
+import ModuleLocked from "@/components/ModuleLocked";
+import { PageSkeleton } from "@/components/Loader";
+import { usePlanAccess } from "@/hooks/use-plan-access";
+import { MODULE_PAGES } from "@/lib/plan-modules";
 import { app_config } from "@/app/app-config";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
@@ -87,6 +91,14 @@ export default function BusinessLayout({ children }: { children: React.ReactNode
 
 
   const isOwner = user?.role == UserRoles.OWNER;
+
+  // Pages of modules the plan leaves out are replaced by a note with a link to the plans
+  const pathname = usePathname();
+  const currentPropertyId = selectedPropertyId || prop?._id;
+  const planAccess = usePlanAccess(currentPropertyId);
+  const modulePage = MODULE_PAGES.find(({ path }) => pathname === path || pathname?.startsWith(`${path}/`));
+  const allowedModules = modulePage?.businessWide ? planAccess?.businessModules : planAccess?.modules;
+  const locked = modulePage && allowedModules && !allowedModules.includes(modulePage.module);
   const status = business?.subscription?.status;
   const bannerText =
     status === SubscritptionStatus.FREE && business?.subscription?.trialEndsAt && new Date(business.subscription.trialEndsAt) > new Date() ? `Free trial until ${formatDate(business.subscription.trialEndsAt)}`
@@ -163,7 +175,16 @@ export default function BusinessLayout({ children }: { children: React.ReactNode
 
       {status === SubscritptionStatus.EXPIRED
         ? <SubscriptionPlan />
-        : <main className="owner-surface">{children}</main>}
+        : <main className="owner-surface">
+            {modulePage && !planAccess ? <PageSkeleton rows={4} /> : locked ? (
+              <ModuleLocked
+                moduleKey={modulePage.module}
+                propertyName={modulePage.businessWide ? undefined : properties.find((p) => p._id === currentPropertyId)?.name}
+                planName={planAccess?.planName}
+                canChangePlan={isOwner}
+              />
+            ) : children}
+          </main>}
 
       <MobileTabBar items={navItems} />
     </div>

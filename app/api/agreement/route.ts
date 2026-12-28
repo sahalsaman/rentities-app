@@ -4,6 +4,7 @@ import { NextResponse } from "next/server";
 import connectMongoDB from "@/lib/db";
 import BookingModel from "@/models/Booking";
 import { agreementView, issueAgreement, latestAgreement } from "@/lib/agreement";
+import { moduleBlocked } from "@/lib/plan-access";
 import { unauthorized } from "@/lib/security";
 import { getTokenValue } from "@/utils/tokenHandler";
 import { BookingStatus, UserRoles } from "@/utils/contants";
@@ -36,6 +37,8 @@ export async function POST(request: Request) {
       .populate("propertyId").populate("unitId").populate("userId").populate("businessId").lean();
     if (!booking?.userId) return NextResponse.json({ message: "Booking not found" }, { status: 404 });
     if (booking.status === BookingStatus.CHECKED_OUT) return NextResponse.json({ message: "This tenant has already left" }, { status: 400 });
+    const blocked = await moduleBlocked(businessId, booking.propertyId?._id, "rentalAgreement");
+    if (blocked) return blocked;
     const agreement = await issueAgreement(
       {
         booking: { ...booking, businessId },

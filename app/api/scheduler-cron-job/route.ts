@@ -2,13 +2,15 @@ import connectMongoDB from "@/lib/db";
 import BookingModel from "@/models/Booking";
 import InvoiceModel from "@/models/Invoice";
 import { BookingStatus, InvoiceStatus, RentAmountType, UnitStatus, SubscritptionPlan, SubscritptionStatus, SubscritptionPaymentStatus } from "@/utils/contants";
-import { computeBusinessBill, getPricing } from "@/lib/subscription-billing";
+import { computeBusinessBill, getPricing, type Pricing } from "@/lib/subscription-billing";
 import { notifyAdmin } from "@/lib/admin-notify";
 import { sendInvoiceToWhatsApp } from "@/utils/sendToWhatsApp";
 import { NextResponse } from "next/server";
 import { BusinessModel, SubscriptionPaymentModel } from "@/models/Business";
 import { calculateDueDate, nextBillingDateAfter } from "@/utils/functions";
 import UnitModel from "@/models/Unit";
+import { planAllows } from "@/lib/plan-access";
+import { whatsappRentInvoiceOn } from "@/lib/property-reminders";
 import { runAutopay } from "@/lib/autopay";
 
 export async function GET(request: Request) {
@@ -48,7 +50,12 @@ export async function GET(request: Request) {
 
 
 
+/** The owner's own switch and the property's plan must both allow the message. */
+const canSendRentInvoice = (pricing: Pricing, property: any) =>
+  whatsappRentInvoiceOn(property) && planAllows(pricing, property, "whatsappRentInvoice");
+
 const generateInvoice = async () => {
+  const pricing = await getPricing();
   const startOfDay = new Date();
   startOfDay.setHours(0, 0, 0, 0);
 
@@ -110,12 +117,13 @@ const generateInvoice = async () => {
       nextBillingDate,
       lastInvoiceId: newInvoice._id
     })
-    await sendInvoiceToWhatsApp(booking, new_amount, invoiceId, dueDate);
+    if (canSendRentInvoice(pricing, booking.propertyId)) await sendInvoiceToWhatsApp(booking, new_amount, invoiceId, dueDate);
   }
   console.log("cron handle nvoice working.........", new Date());
 }
 
 const sendOverdueMessage = async () => {
+  const pricing = await getPricing();
   const invoices = await InvoiceModel.find({ disabled: false, status: InvoiceStatus.PENDING, autopayStatus: { $ne: "processing" } }).populate({
     path: "bookingId",
     populate: {
@@ -135,7 +143,7 @@ const sendOverdueMessage = async () => {
       }
       let booking = invoice?.bookingId
 
-      await sendInvoiceToWhatsApp(booking, invoice.amount, invoice.invoiceId, dueDate);
+      if (canSendRentInvoice(pricing, invoice.propertyId)) await sendInvoiceToWhatsApp(booking, invoice.amount, invoice.invoiceId, dueDate);
 
     }
   }

@@ -14,6 +14,7 @@ import { StatCard } from "@/components/ui/stat-card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { formatMoney } from "@/lib/format";
+import { usePlanAccess } from "@/hooks/use-plan-access";
 import { app_config } from "@/app/app-config";
 
 
@@ -33,6 +34,7 @@ export default function OwnerDashboard() {
     noticePeriod: 0
   });
   const current_property = localStorageServiceSelectedOptions.getItem()?.property
+  const planAccess = usePlanAccess(current_property?._id);
 
   const setQRcodeUrl = () => {
     setQrUrl(`${app_config.PUBLIC_BASE_URL}/user/booking/${current_property?._id}`);
@@ -82,6 +84,10 @@ export default function OwnerDashboard() {
   }, []);
 
   const openQR = () => {
+    if (planAccess?.modules && !planAccess.modules.includes("checkInQr")) {
+      toast.error("The QR code isn't part of this property's plan. Change the plan to use it.");
+      return;
+    }
     setQRcodeUrl();
     setQrOpen(true)
   }

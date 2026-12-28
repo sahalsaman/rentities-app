@@ -177,6 +177,16 @@ describe("POST /api/booking", () => {
     expect(sendInvoiceToWhatsApp).toHaveBeenCalledOnce();
   });
 
+  it("creates the invoices but sends no WhatsApp when the property's reminder is off", async () => {
+    vi.mocked(sendInvoiceToWhatsApp).mockClear();
+    Invoice.insertMany.mockClear();
+    const u = unit({ propertyId: { _id: oid(), name: "Green Villa", status: "Active", reminderSettings: { whatsappRentInvoice: false } } });
+    Unit.findById.mockReturnValue(query(u));
+    expect((await book({ unitId: u._id, userId: tenant._id, status: "Booked", amount: 8000 })).status).toBe(201);
+    expect(Invoice.insertMany).toHaveBeenCalledOnce();
+    expect(sendInvoiceToWhatsApp).not.toHaveBeenCalled();
+  });
+
   it("marks a shared unit partially booked until its last slot is taken", async () => {
     const u = unit({ noOfSlots: 3, currentBooking: 1, status: "Partially Booked" });
     Unit.findById.mockReturnValue(query(u));

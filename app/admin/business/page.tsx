@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { NewChip } from "@/components/admin/NewChip";
+import { useNewItems } from "@/components/admin/useNewItems";
 import { ListToolbar } from "@/components/admin/ListToolbar";
 import { ALL, FilterSelect, STATUS_OPTIONS, matches, recordStatus } from "@/components/admin/FilterSelect";
 import { SubscritptionStatus } from "@/utils/contants";
@@ -19,6 +21,8 @@ export default function BusinesssPage() {
   const [planFilter, setPlanFilter] = useState(ALL);
   const [selected, setSelected] = useState<any | null>(null);
   const itemsPerPage = 10;
+
+  const isNew = useNewItems("business", businesss);
 
   const fetchBusinesss = async () => {
     try { const res = await apiFetch("/api/business"); const data = await res.json(); setBusinesss(data || []); } finally { setLoading(false); }
@@ -69,6 +73,7 @@ export default function BusinesssPage() {
           <table className="min-w-full border border-border rounded-lg">
             <thead className="bg-muted">
               <tr>
+                <th className="px-4 py-3 text-left">No.</th>
                 <th className="px-4 py-3 text-left">Name</th>
                 <th className="px-4 py-3 text-left">Owner</th>
                 <th className="px-4 py-3 text-left">Plan & status</th>
@@ -79,10 +84,11 @@ export default function BusinesssPage() {
             </thead>
 
             <tbody>
-              {paginatedOrgs.map((org) => (
+              {paginatedOrgs.map((org, index) => (
                 <tr key={org._id} className="border-b hover:bg-canvas transition">
+                  <td className="px-4 py-3 text-muted-foreground">{(currentPage - 1) * itemsPerPage + index + 1}</td>
                   <td className="px-4 py-3">
-                    <p>{org.name}</p>
+                    <p>{org.name}<NewChip show={isNew(org)} /></p>
                     <p className="text-xs">{org.address || "—"}</p>
                   </td>
 

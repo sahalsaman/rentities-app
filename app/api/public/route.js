@@ -5,6 +5,7 @@ import PropertyModel from "@/models/Property";
 import UnitModel from "@/models/Unit"; // Ensure this exists
 import BookingModel from "@/models/Booking";
 import InvoiceModel from "@/models/Invoice";
+import { propertiesWithout } from "@/lib/plan-access";
 import { SelfRecieveBankOrUpiModel } from "@/models/SelfRecieveBankOrUpi";
 
 
@@ -116,6 +117,10 @@ async function getRecieveAccountDetail(id) {
 async function getProperties(search, category, city, page, limit) {
   // Only an explicit "off" hides a property, so records saved before this field existed stay listed.
   const query = { deleted: false, disabled: false, displayOnSite: { $ne: false } };
+
+  // Properties whose subscription plan has no web page are left out
+  const noWebPage = await propertiesWithout("propertyWebPage");
+  if (noWebPage.length) query.$nor = noWebPage;
 
   if (category) query.category = category;
   // Older records keep address fields at the top level; newer ones nest them under location.
@@ -233,8 +238,9 @@ async function getProperties(search, category, city, page, limit) {
 // 🔹 Function: Property Detail (with Units)
 async function getPropertyDetail(propertyId) {
   if (!mongoose.Types.ObjectId.isValid(propertyId)) return { message: "Property not found" };
+  const noWebPage = await propertiesWithout("propertyWebPage");
   const property = await PropertyModel.findOne(
-    { _id: propertyId, deleted: false, disabled: false, displayOnSite: { $ne: false } },
+    { _id: propertyId, deleted: false, disabled: false, displayOnSite: { $ne: false }, ...(noWebPage.length ? { $nor: noWebPage } : {}) },
     {
       _id: 1,
       name: 1,

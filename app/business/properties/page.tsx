@@ -3,6 +3,7 @@ import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import PropertyCard from "../../../components/PropertyCard";
 import PropertyFormModal from "../../../components/PropertyFormModal";
+import PropertySettingsModal from "../../../components/PropertySettingsModal";
 import DeleteConfirmModal from "../../../components/DeleteConfirmModal";
 import { apiFetch } from "@/lib/api";
 import { FullscreenLoader } from "@/components/Loader";
@@ -11,6 +12,7 @@ import localStorageServiceSelectedOptions from "@/utils/localStorageHandler";
 export default function PropertiesPage() {
   const [properties, setProperties] = useState([]);
   const [addEditOpen, setAddEditOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [selectedProperty, setSelectedProperty] = useState<any | null>(null);
   const [business, setBusiness] = useState<any | null>(null);
@@ -52,6 +54,7 @@ export default function PropertiesPage() {
             property={property}
             currentProperty={current_property}
             onEdit={(p: any) => { setSelectedProperty(p); setAddEditOpen(true); }}
+            onSettings={(p: any) => { setSelectedProperty(p); setSettingsOpen(true); }}
             onDelete={(p: any) => { setSelectedProperty(p); setDeleteOpen(true); }}
 
           />
@@ -71,6 +74,16 @@ export default function PropertiesPage() {
           // fetchProperties();
         }}
         initialData={selectedProperty}
+      />
+
+      <PropertySettingsModal
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        onSaved={() => {
+          setSettingsOpen(false);
+          fetchProperties();
+        }}
+        property={selectedProperty}
       />
 
       <DeleteConfirmModal

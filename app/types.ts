@@ -162,6 +162,8 @@ export interface IProperty {
   category: PropertyType;
   /** Shown on rentities.in/properties. Missing on older records, which count as shown. */
   displayOnSite?: boolean;
+  /** Automatic reminders. A missing value counts as on. */
+  reminderSettings?: { whatsappRentInvoice?: boolean };
   currency: string;
   disabled: boolean;
   deleted?: boolean;

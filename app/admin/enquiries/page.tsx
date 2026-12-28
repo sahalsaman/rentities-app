@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { NewChip } from "@/components/admin/NewChip";
+import { useNewItems } from "@/components/admin/useNewItems";
 import { ListToolbar } from "@/components/admin/ListToolbar";
 import { Button } from "@/components/ui/button";
 import LeadForm from "../leads/LeadForm";
@@ -16,6 +18,8 @@ export default function EnquiryPage() {
   const [statusFilter, setStatusFilter] = useState(ALL);
   const [editData, setEditData] = useState<any>(null);
   const size = 10;
+
+  const isNew = useNewItems("enquiries", enquiries);
 
   const fetchEnquiries = async () => {
     try { const res = await apiFetch("/api/enquiry"); const data = await res.json(); setEnquiries(Array?.isArray(data) ? data : []); } finally { setLoading(false); }
@@ -51,6 +55,7 @@ export default function EnquiryPage() {
         <table className="min-w-full border border-border rounded-lg">
           <thead className="bg-muted">
             <tr>
+              <th className="px-4 py-3 text-left">No.</th>
               <th className="px-4 py-3 text-left">Name</th>
               <th className="px-4 py-3 text-left">Email</th>
               <th className="px-4 py-3 text-left">Status</th>
@@ -60,10 +65,11 @@ export default function EnquiryPage() {
           </thead>
 
           <tbody>
-            {paginated.map((e:any) => (
+            {paginated.map((e: any, index) => (
               <tr key={e._id} className="border-b hover:bg-canvas">
+                <td className="px-4 py-3 text-muted-foreground">{(page - 1) * size + index + 1}</td>
                     <td className="px-4 py-3">
-                    <p> {e?.name || "—"}</p>
+                    <p> {e?.name || "—"}<NewChip show={isNew(e)} /></p>
                     <p className="text-xs"> {e?.countryCode || ""}
                       {" " + e?.phone || "—"}</p>
                   </td>

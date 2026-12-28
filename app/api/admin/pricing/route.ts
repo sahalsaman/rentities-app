@@ -14,7 +14,7 @@ export async function GET(request: Request) {
   return NextResponse.json(await getPricing());
 }
 
-// Save the plans of every property type: name, price per unit, description, features, trial days,
+// Save the plans of every property type: name, price per unit, description, modules, limits, features, trial days,
 // discount and which plan is the default. A type sent with no plans keeps one free "Standard" plan.
 export async function PUT(request: Request) {
   if (!isAdmin(request)) return NextResponse.json({ message: "Forbidden" }, { status: 403 });

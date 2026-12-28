@@ -111,6 +111,8 @@ describe("/api/webhook/whatsapp", () => {
   });
 });
 
+const noModules = { modules: null, maxProperties: null, maxUnits: null, maxTenants: null };
+
 describe("subscription billing", () => {
   it("fills in every property type and clamps bad values", async () => {
     Pricing.findOne.mockReturnValue(
@@ -131,6 +133,10 @@ describe("subscription billing", () => {
       features: ["a", "b"],
       trialDays: 14,
       discount: 100,
+      modules: null,
+      maxProperties: null,
+      maxUnits: null,
+      maxTenants: null,
     });
     expect(pricing.prices.find((p) => p.propertyType === "House")).toMatchObject({ planId: "standard", isDefault: true, unitPrice: 0, discount: 0 });
   });
@@ -158,8 +164,8 @@ describe("subscription billing", () => {
     const pricing = {
       currency: "₹",
       prices: [
-        { propertyType: "Hotel", planId: "standard", name: "Standard", isDefault: true, unitPrice: 100, discount: 10, trialDays: 0, description: "", features: [] },
-        { propertyType: "House", planId: "standard", name: "Standard", isDefault: true, unitPrice: 50, discount: 0, trialDays: 30, description: "", features: [] },
+        { propertyType: "Hotel", planId: "standard", name: "Standard", isDefault: true, unitPrice: 100, discount: 10, trialDays: 0, description: "", features: [], ...noModules },
+        { propertyType: "House", planId: "standard", name: "Standard", isDefault: true, unitPrice: 50, discount: 0, trialDays: 30, description: "", features: [], ...noModules },
       ],
     };
     const hotel = { _id: oid(), name: "Hotel A", category: "Hotel", createdAt: "2027-01-01" };
@@ -186,8 +192,8 @@ describe("subscription billing", () => {
     const pricing = {
       currency: "₹",
       prices: [
-        { propertyType: "Hotel", planId: "standard", name: "Standard", isDefault: true, unitPrice: 100, discount: 0, trialDays: 0, description: "", features: [] },
-        { propertyType: "Hotel", planId: "premium", name: "Premium", isDefault: false, unitPrice: 150, discount: 20, trialDays: 0, description: "", features: [] },
+        { propertyType: "Hotel", planId: "standard", name: "Standard", isDefault: true, unitPrice: 100, discount: 0, trialDays: 0, description: "", features: [], ...noModules },
+        { propertyType: "Hotel", planId: "premium", name: "Premium", isDefault: false, unitPrice: 150, discount: 20, trialDays: 0, description: "", features: [], ...noModules },
       ],
     };
     const picked = { _id: oid(), name: "A", category: "Hotel", createdAt: "2027-01-01", subscriptionPlanId: "premium" };

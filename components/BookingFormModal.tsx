@@ -149,7 +149,7 @@ export default function BookingAddEditModal({ open, onClose, onSave, editData, u
         }),
       });
       const result = await res.json();
-      if (!res.ok) throw new Error(result?.error || "Booking failed");
+      if (!res.ok) throw new Error(result?.error || result?.message || "Booking failed");
       toast.success("Booking added successfully");
       onSave(result);
     } catch (err: any) {

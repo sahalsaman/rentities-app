@@ -1,7 +1,8 @@
 import { NextResponse } from "next/server";
 import connectMongoDB from "@/lib/db";
 import PropertyModel from "@/models/Property";
-import { getPricing } from "@/lib/subscription-billing";
+import { propertyLimitMessage } from "@/lib/plan-access";
+import { getPricing, planForProperty } from "@/lib/subscription-billing";
 import { getTokenValue } from "@/utils/tokenHandler";
 import { UserRoles } from "@/utils/contants";
 
@@ -23,13 +24,18 @@ export async function PUT(request: Request) {
 
     await connectMongoDB();
     const property: any = await PropertyModel.findOne({ _id: propertyId, businessId: user.businessId, deleted: { $ne: true } })
-      .select("category")
+      .select("category subscriptionPlanId")
       .lean();
     if (!property) return NextResponse.json({ message: "Property not found" }, { status: 404 });
 
     const pricing = await getPricing();
     const plan = pricing.prices.find((p) => p.propertyType === property.category && p.planId === planId);
     if (!plan) return NextResponse.json({ message: "That plan is not available for this property type" }, { status: 400 });
+
+    if (planForProperty(pricing, property.category, property.subscriptionPlanId)?.planId !== plan.planId) {
+      const limitMessage = await propertyLimitMessage(user.businessId, property.category, plan.planId, propertyId);
+      if (limitMessage) return NextResponse.json({ message: limitMessage, code: "PLAN" }, { status: 403 });
+    }
 
     await PropertyModel.findOneAndUpdate(
       { _id: propertyId, businessId: user.businessId },

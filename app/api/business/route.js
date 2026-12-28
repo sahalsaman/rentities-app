@@ -14,7 +14,7 @@ export async function GET(request) {
     await connectMongoDB();
 
     if (user.role == UserRoles.ADMIN) {
-      let businesss = await BusinessModel.find().populate('owner', 'firstName lastName countryCode phone _id').lean();
+      let businesss = await BusinessModel.find().populate('owner', 'firstName lastName countryCode phone _id').sort({ createdAt: -1 }).lean();
       return NextResponse.json(businesss, { status: 200 });
     }
 

@@ -7,6 +7,7 @@ import BookingModel from "@/models/Booking";
 import { getTokenValue } from "@/utils/tokenHandler";
 import { SubscritptionStatus } from "@/utils/contants";
 import { BusinessModel } from "@/models/Business";
+import { unitLimitMessage } from "@/lib/plan-access";
 
 
 export async function GET(request) {
@@ -81,6 +82,9 @@ export async function POST(request) {
   const ownsProperty = mongoose.Types.ObjectId.isValid(body.propertyId)
     && await PropertyModel.exists({ _id: body.propertyId, businessId: user.businessId });
   if (!ownsProperty) return NextResponse.json({ message: "Property not found" }, { status: 404 });
+
+  const limitMessage = await unitLimitMessage(body.propertyId, body.isMultipleUnit ? Number(body.numberOfUnits) || 1 : 1);
+  if (limitMessage) return NextResponse.json({ message: limitMessage, code: "PLAN" }, { status: 403 });
 
   if (body.isMultipleUnit) {
    

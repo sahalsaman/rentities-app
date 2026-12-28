@@ -200,7 +200,7 @@ const [formData, setFormData] = useState<IProperty>({
 
       if (!res.ok) {
         const errorData = await res.json();
-        throw new Error(errorData.error || "Failed to save property");
+        throw new Error(errorData.error || (errorData.code === "PLAN" && errorData.message) || "Failed to save property");
       }
 
       toast.success(initialData?._id ? "Property updated successfully!" : "Property added successfully!");

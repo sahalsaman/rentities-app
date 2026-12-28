@@ -72,7 +72,7 @@ export default function UnitAddEditModal({ property, open, onClose, onSave, edit
       const result = await res.json();
 
       if (!res.ok) {
-        toast.error(result?.error || "Failed to save unit");
+        toast.error(result?.error || result?.message || "Failed to save unit");
         return;
       }
 

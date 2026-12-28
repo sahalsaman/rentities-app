@@ -4,6 +4,7 @@ import mongoose from "mongoose";
 import "@/models";
 import connectMongoDB from "@/lib/db";
 import InvoiceModel from "@/models/Invoice";
+import { moduleBlocked } from "@/lib/plan-access";
 import { getTokenValue } from "@/utils/tokenHandler";
 import { sendInvoiceEmail } from "@/utils/sendInvoiceEmail";
 
@@ -27,6 +28,8 @@ export async function POST(request: Request) {
       .lean();
 
     if (!invoice) return NextResponse.json({ message: "Invoice not found" }, { status: 404 });
+    const blocked = await moduleBlocked(user.businessId, invoice.propertyId?._id, "digitalInvoices");
+    if (blocked) return blocked;
 
     // One send per invoice per minute guards against double clicks.
     const minute = Math.floor(Date.now() / 60000);

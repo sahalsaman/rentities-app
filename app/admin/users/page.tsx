@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { NewChip } from "@/components/admin/NewChip";
+import { useNewItems } from "@/components/admin/useNewItems";
 import { ListToolbar } from "@/components/admin/ListToolbar";
 import { ALL, FilterSelect, STATUS_OPTIONS, matches, recordStatus } from "@/components/admin/FilterSelect";
 import { UserRoles } from "@/utils/contants";
@@ -18,6 +20,8 @@ export default function UsersPage() {
   const [statusFilter, setStatusFilter] = useState(ALL);
   const [selected, setSelected] = useState<any | null>(null);
   const itemsPerPage = 10;
+
+  const isNew = useNewItems("users", users);
 
   const fetchUsers = async () => {
     try { const res = await apiFetch("/api/admin/user"); const data = await res.json(); setUsers(data || []); } finally { setLoading(false); }
@@ -68,6 +72,7 @@ export default function UsersPage() {
           <table className="min-w-full border border-border rounded-lg">
             <thead className="bg-muted">
               <tr>
+                <th className="px-4 py-3 text-left">No.</th>
                 <th className="px-4 py-3 text-left">Name</th>
                 <th className="px-4 py-3 text-left">Address</th>
                 <th className="px-4 py-3 text-left">Role</th>
@@ -78,11 +83,12 @@ export default function UsersPage() {
             </thead>
 
             <tbody>
-              {paginatedOrgs.map((user) => (
+              {paginatedOrgs.map((user, index) => (
                 <tr key={user._id} className="border-b hover:bg-canvas transition">
+                  <td className="px-4 py-3 text-muted-foreground">{(currentPage - 1) * itemsPerPage + index + 1}</td>
                     <td className="px-4 py-3">
                     <p> {user?.firstName || "—"}
-                      {" " + user?.lastName || "—"}</p>
+                      {" " + user?.lastName || "—"}<NewChip show={user.role !== UserRoles.ADMIN && isNew(user)} /></p>
                     <p className="text-xs"> {user?.countryCode || "—"}
                       {" " + user?.phone || "—"}</p>
                   </td>

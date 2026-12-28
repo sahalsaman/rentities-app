@@ -10,6 +10,7 @@ import { UserRoles } from '@/utils/contants';
 import { isActivePath, type NavItem } from '@/components/layout/mobile-tab-bar';
 import { initials } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { ADMIN_SECTIONS, NEW_ITEMS_EVENT, type AdminSection, type NewItemCounts } from '@/lib/admin-new-items';
 
 const navigation: NavItem[] = [
   { title: 'Overview', path: '/admin/dashboard', icon: LayoutDashboard },
@@ -23,6 +24,8 @@ const navigation: NavItem[] = [
   { title: 'Notifications', path: '/admin/notifications', icon: Bell },
 ];
 
+const sectionFor = (path: string) => (Object.keys(ADMIN_SECTIONS) as AdminSection[]).find((key) => ADMIN_SECTIONS[key] === path);
+
 /** SaaS admin console. data-theme="admin" switches every token to black and white. */
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -31,6 +34,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [unread, setUnread] = useState(0);
+  const [newItems, setNewItems] = useState<NewItemCounts>({});
 
   // Unread admin notifications for the header bell; refreshed on navigation and when the list changes.
   useEffect(() => {
@@ -42,6 +46,27 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     load();
     window.addEventListener('admin-notifications-changed', load);
     return () => window.removeEventListener('admin-notifications-changed', load);
+  }, [pathname]);
+
+  // Records not seen yet, per list; refreshed on navigation, after a list is opened and when the admin comes back to the tab.
+  useEffect(() => {
+    let latest = 0;
+    const load = () => {
+      const request = ++latest;
+      fetch('/api/admin/new-items', { credentials: 'include' })
+        .then((r) => (r.ok ? r.json() : null))
+        // Skip an answer that a newer request has overtaken.
+        .then((d) => d && request === latest && setNewItems(d.counts || {}))
+        .catch(() => {});
+    };
+    load();
+    window.addEventListener(NEW_ITEMS_EVENT, load);
+    window.addEventListener('focus', load);
+    return () => {
+      latest = -1;
+      window.removeEventListener(NEW_ITEMS_EVENT, load);
+      window.removeEventListener('focus', load);
+    };
   }, [pathname]);
 
   useEffect(() => {
@@ -81,6 +106,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       <nav className="flex-1 space-y-0.5 px-3" aria-label="Admin">
         {navigation.map(({ title, path, icon: Icon }) => {
           const active = isActivePath(pathname, path);
+          const section = sectionFor(path);
+          const newCount = (section && newItems[section]) || 0;
           return (
             <Link
               key={path}
@@ -93,6 +120,17 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             >
               <Icon size={18} />
               {title}
+              {newCount > 0 && (
+                <span
+                  aria-label={`${newCount} new`}
+                  className={cn(
+                    'ml-auto grid min-w-5 place-items-center rounded-full px-1.5 text-xs font-bold leading-5',
+                    active ? 'bg-ink text-white' : 'bg-card text-ink'
+                  )}
+                >
+                  {newCount > 99 ? '99+' : newCount}
+                </span>
+              )}
             </Link>
           );
         })}

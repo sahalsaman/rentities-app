@@ -7,6 +7,8 @@ import { SubscritptionStatus, UserRoles } from "@/utils/contants";
 import { BusinessModel } from "@/models/Business";
 import { deleteFromCloudinary, uploadToCloudinary } from "@/utils/upload_image";
 import { env } from "@/environment";
+import { propertyLimitMessage } from "@/lib/plan-access";
+import { reminderSettingsUpdate } from "@/lib/property-reminders";
 
 
 
@@ -27,7 +29,7 @@ export async function GET(request) {
     await connectMongoDB();
 
     if (user.role == UserRoles.ADMIN) {
-      let properties = await PropertyModel.find().populate('businessId', 'name').lean();
+      let properties = await PropertyModel.find().populate('businessId', 'name').sort({ createdAt: -1 }).lean();
       return NextResponse.json(properties, { status: 200 });
     }
     const filter = {
@@ -77,6 +79,9 @@ export async function POST(request) {
     if (!business?.subscription || business?.subscription?.status === SubscritptionStatus.EXPIRED) {
       return NextResponse.json({ message: "Business subscription expired" }, { status: 403 });
     }
+
+    const limitMessage = await propertyLimitMessage(user.businessId, body.category);
+    if (limitMessage) return NextResponse.json({ message: limitMessage, code: "PLAN" }, { status: 403 });
 
     if (!body.selctedSelfRecieveBankOrUpi) {
       delete body.selctedSelfRecieveBankOrUpi;
@@ -134,14 +139,23 @@ export async function PUT(request) {
 
   await connectMongoDB();
   const body = await request.json();
-  const allowedFields = ["name", "description", "amenities", "services", "location", "floor", "status", "category", "currency", "is_paymentRecieveSelf", "selctedSelfRecieveBankOrUpi", "new_images", "existingImages", "displayOnSite"];
+  const allowedFields = ["name", "description", "amenities", "services", "location", "floor", "status", "category", "currency", "is_paymentRecieveSelf", "selctedSelfRecieveBankOrUpi", "new_images", "existingImages", "displayOnSite", "reminderSettings"];
   for (const key of Object.keys(body)) if (!allowedFields.includes(key)) delete body[key];
+  if ("reminderSettings" in body) {
+    Object.assign(body, reminderSettingsUpdate(body.reminderSettings));
+    delete body.reminderSettings;
+  }
   try {
     const existinProperty = await PropertyModel.findOne(
       { _id: id, businessId: user.businessId }
     );
     if (!existinProperty) {
       return NextResponse.json({ message: "Not found " }, { status: 404 });
+    }
+    if (body.category && body.category !== existinProperty.category) {
+      // Another type has its own plans and limits
+      const limitMessage = await propertyLimitMessage(user.businessId, body.category, existinProperty.subscriptionPlanId, id);
+      if (limitMessage) return NextResponse.json({ message: limitMessage, code: "PLAN" }, { status: 403 });
     }
     if (body?.new_images?.length) {
       const uploadedImages = [];

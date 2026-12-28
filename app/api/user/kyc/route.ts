@@ -4,10 +4,14 @@ import UserModel from "@/models/User";
 import Notification from "@/models/Notification";
 import { getTenantContext } from "@/lib/tenant-booking";
 import { kycAvailable, readAadhaarCheck, startAadhaarCheck } from "@/lib/kyc";
+import { propertyHasModule } from "@/lib/plan-access";
 import { allowRateLimit, unauthorized } from "@/lib/security";
 
-const view = (kyc: any) => ({
-  available: kycAvailable(),
+/** Offered when the service is set up and the plan of the tenant's property includes it. */
+const offered = async (booking: any) => kycAvailable() && (!booking || (await propertyHasModule(booking.propertyId, "tenantIdCheck")));
+
+const view = (kyc: any, available = kycAvailable()) => ({
+  available,
   status: kyc?.status || "none",
   nameOnId: kyc?.nameOnId,
   last4: kyc?.last4,
@@ -28,7 +32,7 @@ export async function GET(request: Request) {
   const ctx = await tenant(request);
   if (!ctx) return unauthorized();
   const { user, booking } = ctx;
-  if (user.kyc?.status !== "pending" || !kycAvailable()) return NextResponse.json(view(user.kyc));
+  if (user.kyc?.status !== "pending" || !kycAvailable()) return NextResponse.json(view(user.kyc, await offered(booking)));
 
   try {
     const result = await readAadhaarCheck(user.kyc.verificationId);
@@ -61,8 +65,8 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   const ctx = await tenant(request);
   if (!ctx) return unauthorized();
-  const { user } = ctx;
-  if (!kycAvailable()) return NextResponse.json({ message: "ID verification isn't available yet" }, { status: 503 });
+  const { user, booking } = ctx;
+  if (!(await offered(booking))) return NextResponse.json({ message: "ID verification isn't available yet" }, { status: 503 });
   const body = await request.json().catch(() => ({}));
   if (body.consent !== true) return NextResponse.json({ message: "Your consent is needed first" }, { status: 400 });
   if (user.kyc?.status === "verified") return NextResponse.json({ message: "You are already verified" }, { status: 409 });
@@ -87,5 +91,5 @@ export async function DELETE(request: Request) {
   await UserModel.findByIdAndUpdate(ctx.user._id, {
     $unset: { kyc: 1, ...(verified ? { verificationIdCard: 1, verificationIdCardNumber: 1 } : {}) },
   });
-  return NextResponse.json(view(null));
+  return NextResponse.json(view(null, await offered(ctx.booking)));
 }

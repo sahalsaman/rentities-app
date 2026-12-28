@@ -1,6 +1,6 @@
 'use client';
 
-import { ArrowRight, Edit, Pencil, Trash2 } from 'lucide-react';
+import { ArrowRight, Edit, Pencil, Settings, Trash2 } from 'lucide-react';
 import { IProperty } from '@/app/types';
 import { useRouter } from 'next/navigation';
 import { Badge } from '@/components/ui/badge';
@@ -10,10 +10,11 @@ interface Props {
   property: IProperty;
   currentProperty: IProperty;
   onEdit: (property: IProperty) => void;
+  onSettings: (property: IProperty) => void;
   onDelete: (property: IProperty) => void;
 }
 
-export default function PropertyCard({ property, currentProperty,onEdit, onDelete }: Props) {
+export default function PropertyCard({ property, currentProperty, onEdit, onSettings, onDelete }: Props) {
 
   const router = useRouter();
   const firstImage: any = property.images?.[0];
@@ -40,7 +41,10 @@ export default function PropertyCard({ property, currentProperty,onEdit, onDelet
             <h2 className="text-lg font-semibold mt-1">{property.name}</h2>
             <div className='flex  gap-3'>
 
-              <Button size="icon" variant="outline" onClick={() => onEdit(property)}>
+              <Button size="icon" variant="outline" aria-label={`Settings for ${property.name}`} onClick={() => onSettings(property)}>
+                <Settings className="w-4 h-4" />
+              </Button>
+              <Button size="icon" variant="outline" aria-label={`Edit ${property.name}`} onClick={() => onEdit(property)}>
                 <Edit className="w-4 h-4" />
               </Button>
               <button

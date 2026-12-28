@@ -4,6 +4,7 @@ import AnnouncementModel from "@/models/Announcement";
 import Notification from "@/models/Notification";
 import BookingModel from "@/models/Booking";
 import { AnnouncementType, BookingStatus } from "@/utils/contants";
+import { moduleBlocked } from "@/lib/plan-access";
 import { getTokenValue } from "@/utils/tokenHandler";
 
 export async function GET(request) {
@@ -39,6 +40,8 @@ export async function POST(request) {
     }
 
     const body = await request.json();
+    const blocked = await moduleBlocked(user.businessId, body.propertyId, "announcements");
+    if (blocked) return blocked;
 
     const newAnnouncement = new AnnouncementModel({
       ...body,

@@ -13,9 +13,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
+import PlanModulesFields from "@/components/admin/PlanModulesFields";
+import { LIVE_MODULE_KEYS, PLAN_LIMITS, extraFeatures, normalizeLimits, planContents, type PlanLimitKey, type PlanLimits } from "@/lib/plan-modules";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-type TypePrice = {
+type TypePrice = PlanLimits & {
   propertyType: string;
   planId: string;
   name: string;
@@ -23,14 +25,17 @@ type TypePrice = {
   unitPrice: number;
   description: string;
   features: string[];
+  modules: string[] | null;
   trialDays: number;
   discount: number;
 };
-type Draft = Omit<TypePrice, "unitPrice" | "trialDays" | "discount" | "features"> & {
+type Draft = Omit<TypePrice, "unitPrice" | "trialDays" | "discount" | "features" | "modules" | PlanLimitKey> & {
   unitPrice: string;
   trialDays: string;
   discount: string;
   features: string;
+  modules: string[];
+  limits: Record<PlanLimitKey, string>;
   // Index of the plan in `prices` being edited; -1 for a new plan
   index: number;
 };
@@ -41,10 +46,14 @@ const toDraft = (p: TypePrice, index: number): Draft => ({
   unitPrice: String(p.unitPrice ?? 0),
   trialDays: String(p.trialDays ?? 0),
   discount: String(p.discount ?? 0),
-  features: (p.features || []).join("\n"),
+  features: extraFeatures(p.features || []).join("\n"),
+  // A plan whose modules were never set starts with everything on, which is what its owners have today
+  modules: p.modules ?? LIVE_MODULE_KEYS,
+  limits: Object.fromEntries(PLAN_LIMITS.map(({ key }) => [key, String(p[key] ?? "")])) as Record<PlanLimitKey, string>,
 });
-const fromDraft = ({ index: _index, ...d }: Draft): TypePrice => ({
+const fromDraft = ({ index: _index, limits, ...d }: Draft): TypePrice => ({
   ...d,
+  ...normalizeLimits(limits),
   name: d.name.trim(),
   unitPrice: Number(d.unitPrice) || 0,
   trialDays: Number(d.trialDays) || 0,
@@ -54,7 +63,7 @@ const fromDraft = ({ index: _index, ...d }: Draft): TypePrice => ({
 
 /**
  * Admin sets the plans of each property type: name, price per unit, description, features,
- * trial days, discount, and which plan is the default. Owners can move a property to any plan of its type.
+ * modules, limits, trial days, discount, and which plan is the default. Owners can move a property to any plan of its type.
  */
 export default function AdminPricingPage() {
   const [prices, setPrices] = useState<TypePrice[]>([]);
@@ -114,7 +123,7 @@ export default function AdminPricingPage() {
   const newPlan = (propertyType: string) =>
     setDraft(
       toDraft(
-        { propertyType, planId: "", name: "", isDefault: false, unitPrice: 0, description: "", features: [], trialDays: 0, discount: 0 },
+        { propertyType, planId: "", name: "", isDefault: false, unitPrice: 0, description: "", features: [], modules: null, trialDays: 0, discount: 0, ...normalizeLimits({}) },
         -1
       )
     );
@@ -147,6 +156,7 @@ export default function AdminPricingPage() {
             {prices.map((p, index) => {
               if (p.propertyType !== type) return null;
               const free = !(p.unitPrice > 0);
+              const contents = planContents(p);
               return (
                 <Card key={`${type}-${p.planId || index}`} className="py-0">
                   <CardContent className="flex h-full flex-col p-4">
@@ -179,9 +189,9 @@ export default function AdminPricingPage() {
 
                     <p className="text-sm text-muted-foreground">{p.description || "No description yet."}</p>
 
-                    {p.features.length > 0 && (
+                    {contents.length > 0 && (
                       <ul className="mt-3 space-y-1.5 text-sm">
-                        {p.features.map((f, i) => (
+                        {contents.map((f, i) => (
                           <li key={i} className="flex items-start gap-2">
                             <Check className="mt-0.5 size-4 shrink-0" />
                             <span>{f}</span>
@@ -189,6 +199,7 @@ export default function AdminPricingPage() {
                         ))}
                       </ul>
                     )}
+                    {!p.modules && <p className="mt-3 text-xs text-muted-foreground">Modules not set yet. Edit the plan to choose them.</p>}
                   </CardContent>
                 </Card>
               );
@@ -227,9 +238,17 @@ export default function AdminPricingPage() {
               <Label htmlFor="description">Description</Label>
               <Textarea id="description" rows={2} {...field("description")} />
             </div>
+            {draft && (
+              <PlanModulesFields
+                limits={draft.limits}
+                modules={draft.modules}
+                onLimitChange={(key, value) => setDraft((d) => (d ? { ...d, limits: { ...d.limits, [key]: value } } : d))}
+                onModulesChange={(modules) => setDraft((d) => (d ? { ...d, modules } : d))}
+              />
+            )}
             <div className="grid gap-1.5">
-              <Label htmlFor="features">Features (one per line)</Label>
-              <Textarea id="features" rows={5} {...field("features")} />
+              <Label htmlFor="features">Extra features (one per line)</Label>
+              <Textarea id="features" rows={3} placeholder="Anything not in the list above" {...field("features")} />
             </div>
             <div className="flex items-center justify-between gap-3">
               <Label htmlFor="isDefault">Default plan for {draft?.propertyType}</Label>

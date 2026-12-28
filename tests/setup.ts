@@ -20,6 +20,9 @@ process.env.CRON_SECRET = "cron-secret";
 // Never open a real database connection.
 vi.mock("@/lib/db", () => ({ default: vi.fn(async () => ({})) }));
 
+// No saved prices: every plan is unset, so nothing is limited. Tests about plans mock this model themselves.
+vi.mock("@/models/SubscriptionPricing", () => ({ default: { findOne: () => ({ lean: async () => null }) } }));
+
 // Any real HTTP call made through fetch fails the test. Tests that expect a call replace this with their own mock.
 const blockedFetch = () => {
   throw new Error("Real network call attempted in a test. Mock fetch for this test.");

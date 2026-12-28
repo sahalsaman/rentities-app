@@ -3,6 +3,7 @@ import PropertyModel from "@/models/Property";
 import SubscriptionPricingModel from "@/models/SubscriptionPricing";
 import { PUT as changePlan } from "@/app/api/subscription/property-plan/route";
 import { PUT as savePricing } from "@/app/api/admin/pricing/route";
+import { extraFeatures, planContents } from "@/lib/plan-modules";
 import { makeRequest, oid, query, signToken } from "../helpers/mocks";
 
 vi.mock("@/models/Property", async () => ({ default: (await import("../helpers/mocks")).makeModel() }));
@@ -84,5 +85,61 @@ describe("PUT /api/admin/pricing", () => {
       ["Hotel", "standard", true],
       ["Hotel", "premium-plus", false],
     ]);
+  });
+
+  it("saves modules and limits, and leaves plans without modules unset", async () => {
+    Pricing.findOneAndUpdate.mockResolvedValue({});
+    Pricing.findOne.mockReturnValue(query(null));
+    const admin = signToken({ id: oid(), role: "Admin" });
+    const res = await savePricing(
+      makeRequest("/api/admin/pricing", {
+        method: "PUT",
+        token: admin,
+        body: {
+          prices: [
+            {
+              propertyType: "Hotel",
+              name: "Standard",
+              isDefault: true,
+              // smsRentInvoice is not live yet and "nope" does not exist
+              modules: ["announcements", "whatsappRentInvoice", "announcements", "smsRentInvoice", "nope"],
+              maxTenants: "50",
+              maxUnits: 0,
+              maxProperties: "",
+              features: ["Announcements", "Automated rent collection with reminders", "Priority support", "priority support"],
+            },
+            { propertyType: "Hotel", name: "Old", features: ["Announcements"] },
+          ],
+        },
+      })
+    );
+    expect(res.status).toBe(200);
+    const [standard, old] = Pricing.findOneAndUpdate.mock.calls.at(-1)[1].$set.prices;
+    expect(standard).toMatchObject({
+      modules: ["whatsappRentInvoice", "announcements"],
+      maxTenants: 50,
+      maxUnits: null,
+      maxProperties: null,
+      features: ["Priority support"],
+    });
+    expect(old).toMatchObject({ modules: null, features: ["Announcements"] });
+  });
+});
+
+describe("plan contents", () => {
+  it("lists limits, modules and extra features", () => {
+    expect(
+      planContents({ maxProperties: 1, maxUnits: 20, maxTenants: null, modules: ["whatsappRentInvoice", "analytics"], features: ["Priority support"] })
+    ).toEqual([
+      "Up to 1 property",
+      "Up to 20 units per property",
+      "Rent invoice reminder: WhatsApp message",
+      "Advanced analytics dashboard",
+      "Priority support",
+    ]);
+  });
+
+  it("keeps extra features written in another script", () => {
+    expect(extraFeatures(["മുൻഗണന", "സഹായം", "സഹായം"])).toEqual(["മുൻഗണന", "സഹായം"]);
   });
 });

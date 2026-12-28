@@ -14,8 +14,9 @@ import { SubscriptionInvoiceLines } from "@/components/SubscriptionInvoiceLines"
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { SubscritptionStatus } from "@/utils/contants";
 import { cn } from "@/lib/utils";
+import { planContents, type PlanLimits } from "@/lib/plan-modules";
 
-type Plan = {
+type Plan = PlanLimits & {
   propertyType: string;
   planId: string;
   name: string;
@@ -23,6 +24,7 @@ type Plan = {
   unitPrice: number;
   description: string;
   features: string[];
+  modules: string[] | null;
   trialDays: number;
   discount: number;
 };
@@ -210,9 +212,9 @@ export default function SubscriptionPlan() {
                           </span>
                         )}
                         {plan.description && <span className="mt-1 block text-sm text-muted-foreground">{plan.description}</span>}
-                        {plan.features?.length > 0 && (
+                        {planContents(plan).length > 0 && (
                           <span className="mt-1 block text-sm text-muted-foreground">
-                            {plan.features.map((f, i) => (
+                            {planContents(plan).map((f, i) => (
                               <span key={i} className="block">• {f}</span>
                             ))}
                           </span>

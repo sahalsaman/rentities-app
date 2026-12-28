@@ -2,6 +2,7 @@ import SubscriptionPricingModel from "@/models/SubscriptionPricing";
 import PropertyModel from "@/models/Property";
 import UnitModel from "@/models/Unit";
 import { PropertyType } from "@/utils/contants";
+import { extraFeatures, normalizeLimits, normalizeModules, type PlanLimits } from "@/lib/plan-modules";
 
 /**
  * Server-only helpers for per-property-type subscription billing.
@@ -13,7 +14,7 @@ import { PropertyType } from "@/utils/contants";
 
 export const DEFAULT_PLAN_ID = "standard";
 
-export type TypePrice = {
+export type TypePrice = PlanLimits & {
   propertyType: string;
   planId: string;
   name: string;
@@ -21,6 +22,7 @@ export type TypePrice = {
   unitPrice: number;
   description: string;
   features: string[];
+  modules: string[] | null; // keys from lib/plan-modules.ts; null until the admin sets them
   trialDays: number;
   discount: number; // percent off unitPrice
 };
@@ -56,6 +58,10 @@ export function makePlanId(name: string, taken: Set<string>) {
 
 /** Cleans one stored or submitted plan. planId is left as given (may be empty). */
 export function normalizePlan(p: any, propertyType: string): TypePrice {
+  const modules = normalizeModules(p?.modules);
+  const features: string[] = (Array.isArray(p?.features) ? p.features : [])
+    .map((f: unknown) => String(f || "").trim())
+    .filter(Boolean);
   return {
     propertyType,
     planId: String(p?.planId || "").trim(),
@@ -63,10 +69,10 @@ export function normalizePlan(p: any, propertyType: string): TypePrice {
     isDefault: !!p?.isDefault,
     unitPrice: Math.max(0, Number(p?.unitPrice) || 0),
     description: String(p?.description || "").trim().slice(0, 500),
-    features: (Array.isArray(p?.features) ? p.features : [])
-      .map((f: unknown) => String(f || "").trim())
-      .filter(Boolean)
-      .slice(0, 20),
+    // Until a plan has modules, its feature lines are the only description of what it includes
+    features: (modules ? extraFeatures(features) : features).slice(0, 20),
+    modules,
+    ...normalizeLimits(p),
     trialDays: Math.max(0, Math.round(Number(p?.trialDays) || 0)),
     discount: clampPercent(p?.discount),
   };

@@ -6,6 +6,7 @@ import ComplaintModel from "@/models/Complaint";
 import Notification from "@/models/Notification";
 import UserModel from "@/models/User";
 import { getTokenValue } from "@/utils/tokenHandler";
+import { propertyHasModule } from "@/lib/plan-access";
 import { getTenantContext } from "@/lib/tenant-booking";
 import { COMPLAINT_CATEGORIES, ComplaintStatus, UserRoles } from "@/utils/contants";
 
@@ -60,6 +61,8 @@ export async function POST(request) {
     const ctx = await getTenantContext(request);
     if (!ctx) return NextResponse.json({ message: "Only tenants can raise complaints" }, { status: 401 });
     if (!ctx.booking) return NextResponse.json({ message: "You need an active booking to raise a complaint" }, { status: 400 });
+    if (!(await propertyHasModule(ctx.booking.propertyId, "complaints")))
+      return NextResponse.json({ message: "Your property doesn't take complaints in the app. Please contact the owner." }, { status: 403 });
 
     const body = await request.json();
     const title = String(body.title || "").trim();

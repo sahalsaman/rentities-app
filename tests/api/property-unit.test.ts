@@ -135,6 +135,21 @@ describe("/api/property", () => {
     expect(Property.findOneAndUpdate.mock.calls[0][1]).toEqual({ displayOnSite: false });
   });
 
+  it("saves the WhatsApp reminder switch and ignores reminders that aren't live yet", async () => {
+    const id = oid();
+    Property.findOne.mockResolvedValue({ images: [] });
+    Property.findOneAndUpdate.mockReset().mockResolvedValue({ _id: id });
+    await propertyRoute.PUT(
+      makeRequest(`/api/property?id=${id}`, {
+        method: "PUT",
+        token: ownerToken,
+        body: { reminderSettings: { whatsappRentInvoice: false, smsRentInvoice: true, other: 1 } },
+      })
+    );
+    expect(Property.findOneAndUpdate.mock.calls[0][0]).toEqual({ _id: id, businessId });
+    expect(Property.findOneAndUpdate.mock.calls[0][1]).toEqual({ "reminderSettings.whatsappRentInvoice": false });
+  });
+
   it("returns 404 when updating another business's property", async () => {
     Property.findOne.mockResolvedValue(null);
     const res = await propertyRoute.PUT(makeRequest(`/api/property?id=${oid()}`, { method: "PUT", token: ownerToken, body: {} }));

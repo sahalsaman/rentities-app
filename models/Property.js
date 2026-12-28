@@ -34,6 +34,10 @@ const PropertySchema = new Schema(
     deleted: { type: Boolean, required: true, default: false },
     // Shown on the public website (rentities.in/properties). Older records without a value count as shown.
     displayOnSite: { type: Boolean, default: true },
+    // Automatic reminders for this property's tenants (lib/property-reminders.ts). Older records without a value count as on.
+    reminderSettings: {
+      whatsappRentInvoice: { type: Boolean, default: true },
+    },
     managers: [{ type: Types.ObjectId, ref: "User" }],
     selctedSelfRecieveBankOrUpi: { type: Types.ObjectId, ref: "SelfRecieveBankOrUpi", default: null },
     is_paymentRecieveSelf: { type: Boolean, default: true },

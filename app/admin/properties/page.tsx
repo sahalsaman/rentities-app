@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { NewChip } from "@/components/admin/NewChip";
+import { useNewItems } from "@/components/admin/useNewItems";
 import { ListToolbar } from "@/components/admin/ListToolbar";
 import { ALL, FilterSelect, STATUS_OPTIONS, matches, recordStatus } from "@/components/admin/FilterSelect";
 import { PropertyType } from "@/utils/contants";
@@ -21,6 +23,8 @@ export default function PropertiesPage() {
   const [pricing, setPricing] = useState<any[]>([]);
   useEffect(() => { apiFetch("/api/admin/pricing").then((r) => r.json()).then((d) => setPricing(d?.prices || [])).catch(() => {}); }, []);
   const itemsPerPage = 10;
+
+  const isNew = useNewItems("properties", properties);
 
   const fetchProperties = async () => {
     try { const res = await apiFetch("/api/property"); const data = await res.json(); setProperties(data || []); } finally { setLoading(false); }
@@ -76,6 +80,7 @@ export default function PropertiesPage() {
           <table className="min-w-full border border-border rounded-lg">
             <thead className="bg-muted">
               <tr>
+                <th className="px-4 py-3 text-left">No.</th>
                 <th className="px-4 py-3 text-left">Name</th>
                 <th className="px-4 py-3 text-left">Category</th>
                 <th className="px-4 py-3 text-left">Business</th>
@@ -85,10 +90,11 @@ export default function PropertiesPage() {
             </thead>
 
             <tbody>
-              {paginatedOrgs.map((pro) => (
+              {paginatedOrgs.map((pro, index) => (
                 <tr key={pro._id} className="border-b hover:bg-canvas transition">
+                  <td className="px-4 py-3 text-muted-foreground">{(currentPage - 1) * itemsPerPage + index + 1}</td>
                   <td className="px-4 py-3">
-                    <p>{pro.name}</p>
+                    <p>{pro.name}<NewChip show={isNew(pro)} /></p>
                     <p className="text-xs">{pro?.address}</p>
                   </td>
                   <td className="px-4 py-3">{pro.category || "—"}{pro.subscriptionUnitPrice != null ? <span className="block text-xs text-muted-foreground">Special price ₹{pro.subscriptionUnitPrice}/unit</span> : null}</td>

@@ -2,6 +2,8 @@
 import { useState, useEffect } from "react";
 import { apiFetch } from "@/lib/api";
 import { PageSkeleton } from "@/components/Loader";
+import { NewChip } from "@/components/admin/NewChip";
+import { useNewItems } from "@/components/admin/useNewItems";
 import { ListToolbar } from "@/components/admin/ListToolbar";
 import { ALL, FilterSelect, matches } from "@/components/admin/FilterSelect";
 import { LeadStatus } from "@/utils/contants";
@@ -17,6 +19,8 @@ export default function LeadsPage() {
   const [loading, setLoading] = useState(true);
   const [statusFilter, setStatusFilter] = useState(ALL);
   const size = 10;
+
+  const isNew = useNewItems("leads", leads);
 
   const fetchLeads = async () => {
     try { const res = await apiFetch("/api/admin/lead"); const data = await res.json(); setLeads(Array.isArray(data) ? data : []); } finally { setLoading(false); }
@@ -53,6 +57,7 @@ export default function LeadsPage() {
         <table className="min-w-full border border-border rounded-lg">
           <thead className="bg-muted text-left">
             <tr>
+              <th className="px-4 py-3">No.</th>
               <th className="px-4 py-3">Name</th>
               <th className="px-4 py-3">Lead From</th>
               <th className="px-4 py-3">Assign</th>
@@ -63,10 +68,11 @@ export default function LeadsPage() {
           </thead>
 
           <tbody>
-            {paginated.map((l) => (
+            {paginated.map((l, index) => (
               <tr key={l._id} className="border-b hover:bg-canvas">
+                <td className="px-4 py-3 text-muted-foreground">{(page - 1) * size + index + 1}</td>
                      <td className="px-4 py-3">
-                    <p> {l?.name || "—"}</p>
+                    <p> {l?.name || "—"}<NewChip show={isNew(l)} /></p>
                     <p className="text-xs"> {l?.countryCode || "—"}
                       {" " + l?.phone || "—"}</p>
                   </td>

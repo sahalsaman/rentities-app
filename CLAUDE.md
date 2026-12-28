@@ -229,6 +229,30 @@ Property create/update API: `src/app/api/property/route.js`.
 - Image uploads are base64 strings in `new_images`; API uploads them to Cloudinary.
 - `existingImages` is only a transport field and is removed before persistence.
 
+## Property reminder settings
+
+- The settings button on a property card opens `PropertySettingsModal`. The list, including the "Soon" ones, is in `lib/property-reminders.ts`.
+- `reminderSettings.whatsappRentInvoice === false` stops every automatic invoice message for that property (daily job and new bookings). A missing
+  value means on. Reminders the owner sends by hand through the assistant still go out.
+
+## Subscription plan modules
+
+- `lib/plan-modules.ts` lists what a plan can include and its limits (`maxProperties` per owner, `maxUnits` and `maxTenants` per property;
+  `null` is no limit). The admin sets them in the plan form under Admin > Pricing; owners see them when they change plan.
+- `modules: null` means the admin has not set the plan yet. Reminder modules come from `lib/property-reminders.ts`; "Soon" ones can't be ticked.
+- `lib/plan-access.ts` blocks owners outside their plan. A plan belongs to a property; managers and the assistant are business-wide and open when
+  any property's plan has them. Call `moduleBlocked` or a `...LimitMessage` helper in every new API that adds something a module covers.
+- Only new use is blocked. Existing units, tenants, managers, agreements and running Autopay stay as they are.
+- `app/business/layout.tsx` locks the pages in `MODULE_PAGES`; add new module pages there.
+
+## New items in the admin console
+
+- `lib/admin-new-items.ts` lists the admin tables that count new records. `models/AdminSeen.js` keeps, per admin and table, the creation time
+  of the newest record seen; anything created later is new. An admin who has never opened a table sees every record in it as new.
+- The sidebar count comes from `GET /api/admin/new-items`. Opening a table calls `useNewItems`, which marks it as seen and shows the "New" chips
+  until the admin leaves the page.
+- Enquiries and Leads show the same `Lead` records but are marked as seen separately.
+
 ## Loading UI
 
 Shared tenant skeleton: `src/app/user/loading.tsx`.

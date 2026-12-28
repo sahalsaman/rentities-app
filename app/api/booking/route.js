@@ -7,6 +7,7 @@ import { getTokenValue } from "@/utils/tokenHandler";
 import UnitModel from "@/models/Unit";
 import { BookingStatus, UnitStatus } from "@/utils/contants";
 import { nextBillingDateAfter } from "@/utils/functions";
+import { tenantLimitMessage } from "@/lib/plan-access";
 import { createBooking } from "@/lib/create-booking";
 import { issueAgreement, latestAgreement, termsChanged } from "@/lib/agreement";
 import { BusinessModel } from "@/models/Business";
@@ -113,6 +114,11 @@ export async function PUT(request) {
     }
 
     const unit = existingBooking?.unitId
+
+    if (existingBooking.status === BookingStatus.CHECKED_OUT && body.status && body.status !== BookingStatus.CHECKED_OUT) {
+      const limitMessage = await tenantLimitMessage(existingBooking.propertyId);
+      if (limitMessage) return NextResponse.json({ message: limitMessage, code: "PLAN" }, { status: 403 });
+    }
 
     body.nextBillingDate = null;
 

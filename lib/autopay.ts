@@ -10,6 +10,7 @@ import Notification from "@/models/Notification";
 import PropertyModel from "@/models/Property";
 import UserModel from "@/models/User";
 import { notifyAdmin } from "@/lib/admin-notify";
+import { propertyHasModule } from "@/lib/plan-access";
 import { formatMoney } from "@/lib/format";
 import { BookingStatus, InvoiceStatus, TransactionType } from "@/utils/contants";
 import { ensurePayToken } from "@/utils/tenantPaymentLink";
@@ -80,6 +81,9 @@ export async function bookingAutopay(booking: any, property?: any): Promise<Auto
   else if (!configured()) reason = "Autopay isn't switched on yet.";
   else if (booking.status !== BookingStatus.CHECKED_IN || !booking.frequency) reason = "Autopay is only for tenants who are checked in and pay rent regularly.";
   else if (rent < 1 || rent > MANDATE_LIMIT) reason = `Autopay works for rent up to ${formatMoney(MANDATE_LIMIT)}.`;
+  // An Autopay that is already on keeps collecting; the plan only decides whether a new one can start.
+  else if (!live && !(await propertyHasModule(booking.propertyId?._id || booking.propertyId, "automaticRentCollection")))
+    reason = "Autopay isn't available for this property.";
 
   return {
     status: mandate?.status || "off",

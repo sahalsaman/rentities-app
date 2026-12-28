@@ -6,6 +6,7 @@ import { BusinessModel } from "@/models/Business";
 import { getTokenValue } from "@/utils/tokenHandler";
 import { UserRoles } from "@/utils/contants";
 import PropertyModel from "@/models/Property";
+import { moduleBlocked } from "@/lib/plan-access";
 import { defaultData } from "@/utils/data";
 
 // 📍 GET all managers for current org
@@ -50,6 +51,8 @@ export async function POST(request) {
     if (!firstName || !phone) {
       return NextResponse.json({ message: "Missing required fields" }, { status: 400 });
     }
+    const blocked = await moduleBlocked(businessId, null, "managerAccess");
+    if (blocked) return blocked;
 
     const newManager = await UserModel.create({
       firstName,
@@ -101,6 +104,13 @@ export async function PUT(request) {
 
     if (!existingManager) {
       return NextResponse.json({ message: "Manager not found or unauthorized" }, { status: 404 });
+    }
+
+    // Details can always be corrected; giving a manager another property needs the module.
+    const current = (existingManager.properties || []).map(String);
+    if ((properties || []).some((id) => !current.includes(String(id)))) {
+      const blocked = await moduleBlocked(user.businessId, null, "managerAccess");
+      if (blocked) return blocked;
     }
 
     // ✅ Update allowed fields
