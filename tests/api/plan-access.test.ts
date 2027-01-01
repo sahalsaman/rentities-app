@@ -69,7 +69,7 @@ describe("modules", () => {
     const get = async (id: string) => (await access(makeRequest(`/api/subscription/access?propertyId=${id}`, { token: owner }))).json();
     expect(await get(basic._id)).toEqual({ planName: "Basic", modules: ["digitalInvoices"], businessModules: expect.arrayContaining(["analytics"]) });
     owned = [basic, house];
-    expect(await get(house._id)).toEqual({ planName: "Standard", modules: null, businessModules: null });
+    expect(await get(house._id)).toEqual({ planName: "Free", modules: null, businessModules: null });
     expect((await access(makeRequest("/api/subscription/access"))).status).toBe(401);
   });
 
@@ -108,7 +108,7 @@ describe("limits", () => {
     const res = await addUnit(makeRequest("/api/unit", { method: "POST", token: owner, body: { propertyId: basic._id, isMultipleUnit: true, numberOfUnits: 3 } }));
     expect(res.status).toBe(403);
     expect((await res.json()).message).toContain("you have 8. You can add 2 more.");
-    expect(Unit.create).not.toHaveBeenCalled();
+    expect(Unit.insertMany).not.toHaveBeenCalled();
   });
 
   it("count current tenants, also when one who left is checked in again", async () => {

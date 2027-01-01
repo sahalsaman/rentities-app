@@ -187,7 +187,7 @@ describe("/api/unit", () => {
     Property.exists.mockResolvedValue(null);
     const res = await unitRoute.POST(makeRequest("/api/unit", { method: "POST", token: ownerToken, body: { propertyId, name: "1" } }));
     expect(res.status).toBe(404);
-    expect(Unit.create).not.toHaveBeenCalled();
+    expect(Unit.insertMany).not.toHaveBeenCalled();
   });
 
   it("blocks adding units when the subscription has expired", async () => {
@@ -196,27 +196,57 @@ describe("/api/unit", () => {
     expect(res.status).toBe(403);
   });
 
-  it("creates several numbered units at once", async () => {
+  const addUnits = (body: object) =>
+    unitRoute.POST(makeRequest("/api/unit", { method: "POST", token: ownerToken, body: { propertyId, isMultipleUnit: true, ...body } }));
+
+  it("creates several units with the same details, numbered from the starting room number", async () => {
     Property.exists.mockResolvedValue({ _id: propertyId });
-    Unit.create.mockImplementation(async (doc: any) => doc);
-    const res = await unitRoute.POST(
-      makeRequest("/api/unit", {
-        method: "POST",
-        token: ownerToken,
-        body: { propertyId, isMultipleUnit: true, numberOfUnits: 3, amount: 5000 },
-      })
-    );
+    Unit.insertMany.mockImplementation(async (docs: any) => docs);
+    Unit.find.mockReturnValue(query([]));
+    const res = await addUnits({ numberOfUnits: 3, amount: 5000 });
     expect(res.status).toBe(201);
-    const units = await res.json();
-    expect(units.map((u: any) => u.name)).toEqual(["1", "2", "3"]);
-    expect(units[0]).toEqual({ propertyId, amount: 5000, businessId, name: "1" });
+    expect(await res.json()).toEqual(["1", "2", "3"].map((name) => ({ propertyId, amount: 5000, businessId, name })));
+
+    expect((await (await addUnits({ numberOfUnits: 2, name: "101" })).json()).map((u: any) => u.name)).toEqual(["101", "102"]);
+    expect((await addUnits({ numberOfUnits: 2, name: "G1" })).status).toBe(400);
+  });
+
+  it("refuses room numbers already used in the property and adds none of them", async () => {
+    Property.exists.mockResolvedValue({ _id: propertyId });
+    Unit.insertMany.mockClear();
+    Unit.find.mockReturnValue(query([{ name: "2" }, { name: "10" }, { name: "G1" }, {}]));
+    const res = await addUnits({ numberOfUnits: 3, name: "1" });
+    expect(res.status).toBe(409);
+    expect((await res.json()).message).toBe("Room 2 already exists in this property. You can start from 11.");
+    expect((await addUnits({ name: "g1" })).status).toBe(409);
+    expect(Unit.insertMany).not.toHaveBeenCalled();
+  });
+
+  it("refuses renaming a unit to a used room number, but not saving it unchanged", async () => {
+    const id = oid();
+    const put = (name: string) => unitRoute.PUT(makeRequest(`/api/unit?id=${id}`, { method: "PUT", token: ownerToken, body: { name } }));
+    Unit.findOne.mockResolvedValue({ _id: id, propertyId, name: "3" });
+    Unit.find.mockReturnValue(query([{ _id: id, name: "3" }, { _id: oid(), name: "4" }, { _id: oid(), name: "3" }]));
+    Unit.findOneAndUpdate.mockReset().mockResolvedValue({ _id: id });
+    expect((await put("4")).status).toBe(409);
+    expect(Unit.findOneAndUpdate).not.toHaveBeenCalled();
+    expect((await put("3")).status).toBe(200);
+    Unit.findOne.mockReset();
+  });
+
+  it("refuses a number of units it can't create", async () => {
+    Property.exists.mockResolvedValue({ _id: propertyId });
+    Unit.insertMany.mockClear();
+    for (const numberOfUnits of [0, -1, 1.5, "many", 101]) expect((await addUnits({ numberOfUnits })).status).toBe(400);
+    expect(Unit.insertMany).not.toHaveBeenCalled();
   });
 
   it("creates a single unit", async () => {
     Property.exists.mockResolvedValue({ _id: propertyId });
-    Unit.create.mockImplementation(async (doc: any) => doc);
+    Unit.insertMany.mockImplementation(async (docs: any) => docs);
+    Unit.find.mockReturnValue(query([]));
     const res = await unitRoute.POST(makeRequest("/api/unit", { method: "POST", token: ownerToken, body: { propertyId, name: "G1" } }));
-    expect(await res.json()).toEqual({ propertyId, name: "G1", businessId });
+    expect(await res.json()).toEqual([{ propertyId, name: "G1", businessId }]);
   });
 
   it("updates and deletes units only within the business", async () => {

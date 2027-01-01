@@ -206,7 +206,7 @@ export default function SubscriptionPlan() {
                         {current && <span className="block text-sm font-bold tabular-nums">{planPrice(plan)}</span>}
                         {(plan.trialDays > 0 || plan.discount > 0) && (
                           <span className="mt-1 block text-xs font-medium text-primary">
-                            {[plan.trialDays > 0 ? `${plan.trialDays}-day free trial` : "", plan.discount > 0 ? `${plan.discount}% off` : ""]
+                            {[plan.trialDays > 0 ? `${plan.trialDays} ${plan.trialDays === 1 ? "day" : "days"} free` : "", plan.discount > 0 ? `${plan.discount}% off` : ""]
                               .filter(Boolean)
                               .join(" · ")}
                           </span>

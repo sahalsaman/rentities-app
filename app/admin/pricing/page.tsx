@@ -179,7 +179,7 @@ export default function AdminPricingPage() {
                     {(p.trialDays > 0 || p.discount > 0) && (
                       <div className="mb-2 flex flex-wrap gap-1.5">
                         {p.trialDays > 0 && (
-                          <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium">{p.trialDays}-day trial</span>
+                          <span className="rounded-full border border-border px-2 py-0.5 text-xs font-medium">{p.trialDays} {p.trialDays === 1 ? "day" : "days"} free</span>
                         )}
                         {p.discount > 0 && (
                           <span className="rounded-full bg-ink px-2 py-0.5 text-xs font-medium text-ink-foreground">{p.discount}% off</span>
@@ -226,7 +226,7 @@ export default function AdminPricingPage() {
                 <Input id="unitPrice" type="number" min={0} inputMode="decimal" {...field("unitPrice")} />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="trialDays">Trial days</Label>
+                <Label htmlFor="trialDays">Free days</Label>
                 <Input id="trialDays" type="number" min={0} inputMode="numeric" {...field("trialDays")} />
               </div>
               <div className="grid gap-1.5">
@@ -259,7 +259,7 @@ export default function AdminPricingPage() {
               />
             </div>
             <p className="text-xs text-muted-foreground">
-              Properties that have not picked a plan are billed on the default plan. Trial days count from when a property is added; it is billed at {formatMoney(0, currency)} until then.
+              Properties that have not picked a plan are billed on the default plan. Free days count from when a property is added; it is billed at {formatMoney(0, currency)} until then.
             </p>
           </div>
           <DialogFooter>

@@ -14,6 +14,13 @@ import { extraFeatures, normalizeLimits, normalizeModules, type PlanLimits } fro
 
 export const DEFAULT_PLAN_ID = "standard";
 
+/** The plans of a property type the admin has not set up yet. New properties start on the first one. */
+export const STARTER_PLANS = [
+  { planId: "free", name: "Free", unitPrice: 0, isDefault: true },
+  { planId: "standard", name: "Standard", unitPrice: 29 },
+  { planId: "pro", name: "Pro", unitPrice: 49 },
+];
+
 export type TypePrice = PlanLimits & {
   propertyType: string;
   planId: string;
@@ -96,7 +103,7 @@ export function finishTypePlans(plans: TypePrice[]): TypePrice[] {
   return [out[defaultIndex], ...out.filter((_, i) => i !== defaultIndex)].filter(Boolean);
 }
 
-/** Returns every plan, with every PropertyType present (a type with no plans gets one free "Standard" plan). */
+/** Returns every plan, with every PropertyType present (a type with no plans gets the starter plans). */
 export async function getPricing(): Promise<Pricing> {
   const doc: any = await SubscriptionPricingModel.findOne({ key: "default" }).lean();
   const stored = new Map<string, any[]>();
@@ -106,8 +113,7 @@ export async function getPricing(): Promise<Pricing> {
   }
   return {
     prices: Object.values(PropertyType).flatMap((type) => {
-      const plans = (stored.get(type) || []).map((p) => normalizePlan(p, type));
-      return finishTypePlans(plans.length ? plans : [normalizePlan({}, type)]);
+      return finishTypePlans((stored.get(type) || STARTER_PLANS).map((p) => normalizePlan(p, type)));
     }),
     currency: doc?.currency || "₹",
   };

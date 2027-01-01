@@ -138,7 +138,12 @@ describe("subscription billing", () => {
       maxUnits: null,
       maxTenants: null,
     });
-    expect(pricing.prices.find((p) => p.propertyType === "House")).toMatchObject({ planId: "standard", isDefault: true, unitPrice: 0, discount: 0 });
+    // A type with no saved plans gets Free, Standard and Pro, starting on Free
+    expect(pricing.prices.filter((p) => p.propertyType === "House").map((p) => [p.planId, p.name, p.unitPrice, p.isDefault])).toEqual([
+      ["free", "Free", 0, true],
+      ["standard", "Standard", 29, false],
+      ["pro", "Pro", 49, false],
+    ]);
   });
 
   it("keeps several plans per type with one default listed first", async () => {

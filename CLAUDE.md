@@ -253,6 +253,9 @@ Property create/update API: `src/app/api/property/route.js`.
   until the admin leaves the page.
 - Enquiries and Leads show the same `Lead` records but are marked as seen separately.
 
+- Every property type has three plans: Free, Standard (₹29) and Pro (₹49) per unit a month. `STARTER_PLANS` in `lib/subscription-billing.ts`
+  covers types with none saved; `scripts/set-plans.mjs` sets them in a database. The free days of a plan are its `trialDays`.
+
 ## Loading UI
 
 Shared tenant skeleton: `src/app/user/loading.tsx`.
